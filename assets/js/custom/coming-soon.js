@@ -1,0 +1,1 @@
+$(".alert-dismissible").fadeOut(0); 

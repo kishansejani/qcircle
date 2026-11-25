@@ -1,0 +1,132 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Profile extends CI_Controller
+{    
+    public function __construct() 
+    {
+        parent::__construct();
+        if($this->session->userdata('validated') != true)            
+        {
+            redirect('login');
+        }        
+        $this->load->helper('url'); 
+        $this->load->model('Login_model');
+        $this->load->model('Login_model','category'); 
+    }
+    
+    public function index()
+    {
+        $this->load->helper('url'); 
+        $this->load->library('session');
+        $data["extra_js"] = array("profile");
+        $data['controller'] = base_url('profile');
+        $data['page_title'] = "My Profile - Q Circle";
+        $data['heading'] = "My Profile";
+        $data["country_array"] = $this->Login_model->country_array(1, 'array');
+        $data['main_content'] = 'Masters/profile'; 
+        $this->load->view('main_content', $data);
+    } 
+
+    public function getStateList()
+    {
+        $states = array();
+        $country_id = $this->input->post('country_id');
+        if($country_id){
+            $con['conditions'] = array('country_id'=>$country_id);
+            $states = $this->Login_model->getStates($con);
+        }
+        
+        echo json_encode($states); 
+    }
+
+    public function getCityList()
+    {
+        $cities = array();
+        $state_id = $this->input->post('state_id');
+        if($state_id){
+            $con['conditions'] = array('state_id'=>$state_id);
+            $cities = $this->Login_model->getCities($con);
+        }
+        echo json_encode($cities); 
+    }
+
+
+    // public function getCities()
+    // {
+    //     $cities = array();
+    //     $um_state = $this->input->post('um_state');
+
+    //     if($um_state)
+    //     {
+    //         $con['conditions'] = array('state_id'=>$um_state);
+    //         $cities = $this->Common->city_array($con);
+    //     }
+    //     echo json_encode($cities);
+    // }
+
+    public function update_data()
+    {
+        date_default_timezone_set('Asia/Calcutta');
+        $formatInput = 'd M, Y';
+        $formatOutput = 'Y-m-d'; 
+        $this->load->library('upload');         
+        $u_country = $this->input->post('u_country');   
+        //$s_dob = date("Y-m-d", strtotime($this->input->post('s_dob'))); 
+        $s_dob = DateTime::createFromFormat($formatInput, $this->input->post('s_dob'))->format($formatOutput);
+         
+        $s_id = $this->input->post('um_id');  
+        $data = array( 
+            's_name' => $this->input->post('um_name'),  
+            's_mobile1' => $this->input->post('um_mobile1'),  
+            // 's_mobile2' => $this->input->post('um_mobile2'),  
+            's_gst' => $this->input->post('s_gst'),  
+            's_country' => $this->input->post('s_country'),  
+            's_state' => $this->input->post('s_state'),  
+            's_city' => $this->input->post('s_city'),  
+            's_pincode' => $this->input->post('s_pincode'),  
+            's_dob' => $s_dob,  
+            'update_uid' => $this->session->userdata('user_id'),
+            'update_date' => date("Y-m-d H:i:s"),    
+        );
+        $this->category->update_user_data(array('s_id ' => $s_id), $data); 
+        $response = array("status" => "ok", "heading" => "Update", "message" => "Profile Update Successfully."); 
+        echo json_encode($response);
+        die;     
+    }  
+
+    public function update_password() 
+    {
+        $res = array(); 
+        if(count($_POST) > 0)
+        {    
+            $s_id  = $this->session->userdata('user_id'); 
+            $current_password = $this->input->post('current_password');
+            $new_password = $this->input->post('password');
+            $s_p_v = $this->db->query("SELECT s_id , s_p_v from ". TBL_STAKEHOLDER ." where s_id ='$s_id '")->row()->s_p_v;
+            if ($current_password == $new_password) 
+            {
+                $res['status'] = 'alert'; 
+                $res['message'] = 'Current password & New password do not same.';
+            }
+            elseif ($current_password != $s_p_v) 
+            {
+                $res['status'] = 'fail'; 
+                $res['message'] = 'Sorry! Current password is wrong.';
+            }            
+            else
+            {
+                $data=array(
+                    "s_p_v"  => $new_password, 
+                    "s_password"  => md5($new_password), 
+                );  
+                $this->category->update_user_data(array('s_id ' => $s_id ), $data);
+                $res['status']  = 'ok';   
+                $res['message'] = 'Password Change successfully.'; 
+            }           
+        }
+        header("Content-Type: application/json");
+        echo json_encode($res);
+        exit;
+    }  
+}

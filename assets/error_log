@@ -1,0 +1,44 @@
+[22-Nov-2024 11:01:06 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[22-Nov-2024 11:01:23 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[22-Nov-2024 11:01:51 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[03-Jan-2025 07:43:50 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[03-Jan-2025 07:44:06 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[03-Jan-2025 07:44:17 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[03-Jan-2025 07:44:21 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[03-Jan-2025 07:45:47 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[04-Jan-2025 12:21:13 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[24-Jan-2025 06:17:14 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49
+[15-Mar-2025 12:10:37 UTC] PHP Fatal error:  Uncaught Error: Call to undefined function get_magic_quotes_gpc() in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php:49
+Stack trace:
+#0 {main}
+  thrown in /home/unitechc/qcircle.narmadagroupofcompany.com/assets/phpminiadmin.php on line 49

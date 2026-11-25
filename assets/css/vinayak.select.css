@@ -1,0 +1,149 @@
+.um_sm_id { width: 100% !important; }
+.vinayak-selection-list { width: 95% !important; }
+.vinayak-selection-area{ width: 100% !important; }
+.vinayak-selection-area
+.vinayak-selection-label-default {
+	cursor: pointer;
+    border: 1px solid #cccccc;
+    min-height: 20px;
+    padding: 8px 5px;
+}
+
+.vinayak-selection-area
+.vinayak-selection-label-material {
+	cursor: pointer;
+    border: 1px solid #cccccc;
+    min-height: 36px;
+    padding: 5px 5px;
+}
+
+.vinayak-selection-area
+.vinayak-selection-label
+.vinayak-label {
+	float: left;
+	padding: 0px 4px;
+}
+
+.vinayak-selection-area
+.vinayak-selection-label {
+	cursor: pointer;
+}
+
+.vinayak-toggle-selection {
+	float: right;
+	cursor: pointer;
+}
+
+.vinayak-selection-area .vinayak-selection-list {
+	display: none;
+	position: absolute;
+	background: white;
+	border: 1px solid #dedede;
+	z-index: 1;
+}
+.vinayak-clear{display: none;}
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list {
+	list-style: none;
+	padding: 3px 0px;
+	max-height: 150px;
+    overflow-y: auto;
+    margin-bottom: 0rem;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.vinayak-list-item {
+	text-align: left;
+    cursor: pointer;
+    padding: 0px 10px;	
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.vinayak-list-group {
+	text-align: left;
+    padding: 0px 10px;
+    font-weight: bold;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.vinayak-item-pad {
+    padding-left: 30px;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.vinayak-item-noresult {
+    display: none;
+    color: #ff6060;
+    font-weight: bold;
+    text-align: center;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.vinayak-list-item:hover {
+	background: #d7d7d7;
+}
+
+
+.vinayak-select-operations,
+.vinayak-selection-area
+.vinayak-selection-list
+.vinayak-select-input {
+	display: none;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.active {
+	background: #ececec;
+	color:#000;
+	font-weight: normal;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+ul.vinayak-list
+li.vinayak-item-pad.active {
+	font-weight: normal;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+.vinayak-select-search-area {
+	padding: 3px 5px;
+    border: 1px solid #dedede;
+    text-align: center;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+.vinayak-select-search-area
+.vinayak-selection-search {
+	width: 98%;
+    padding: 3px 7px;
+    border: 1px solid #d4d4d4;
+}
+
+.vinayak-selection-area
+.vinayak-selection-list
+.vinayak-select-operations {
+	padding: 3px 5px;
+    border: 1px solid #dedede;
+    text-align: right;
+}
+
+.vinayak-select-clear,
+.vinayak-select-close {
+	margin: 0px 4px;
+}
