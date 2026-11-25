@@ -17,8 +17,8 @@ date_default_timezone_set('Asia/Kolkata');
 | environments.
 |
 */
-$config['base_url'] = 'https://synergyhospital.co.in/qcircle/';
-$config['front_url'] = 'https://synergyhospital.co.in/qcircle/';
+$config['base_url'] = 'http://qcircle.test/';
+$config['front_url'] = 'http://qcircle.test/';
 /*
 |--------------------------------------------------------------------------
 | Index File
