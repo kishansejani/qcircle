@@ -6,7 +6,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | A customer is every registered stakeholder except the Administrator.
 | The joining date is add_date (falls back to the `date` column when add_date is empty).
 */
-class New_Customers_Model extends CI_Model
+class Notification_Model extends CI_Model
 {
 	const JOINED = 'COALESCE(s.add_date, s.date)';
 

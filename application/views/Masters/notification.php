@@ -20,22 +20,22 @@
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <form method="get" action="<?php echo base_url('new-customers'); ?>" class="form-inline" id="report_form">
+                                        <form method="get" action="<?php echo base_url('notification/' . $report); ?>" class="form-inline" id="report_form">
                                             <label for="report" class="mr-2">Report</label>
-                                            <?php echo form_dropdown('report', $reports, $report, 'class="form-control mr-3" id="report"'); ?>
+                                            <?php echo form_dropdown('', $reports, $report, 'class="form-control mr-3" id="report"'); /* not sent: the report is in the address (notification/<report>) */ ?>
                                             <label for="from" class="mr-2">From Month</label>
                                             <input type="month" class="form-control mr-3" id="from" name="from" value="<?php echo html_escape($from); ?>" max="<?php echo date('Y-m'); ?>">
                                             <label for="to" class="mr-2">To Month</label>
                                             <input type="month" class="form-control mr-2" id="to" name="to" value="<?php echo html_escape($to); ?>">
                                             <button type="submit" class="btn btn-primary waves-effect waves-light mr-2">Show</button>
-                                            <a href="<?php echo base_url('new-customers') . '?report=' . rawurlencode($report); ?>" class="btn btn-secondary waves-effect waves-light"><?php echo ($default_months > 1) ? 'Last ' . (int) $default_months . ' Months' : 'Current Month'; ?></a>
+                                            <a href="<?php echo base_url('notification/' . $report); ?>" class="btn btn-secondary waves-effect waves-light"><?php echo ($default_months > 1) ? 'Last ' . (int) $default_months . ' Months' : 'Current Month'; ?></a>
                                         </form>
 <?php if(isset($generic['limit'])) { /* QA6 - Dilation: time limit in minutes */ ?>
                                         <div class="form-inline mt-2"><label for="limit" class="mr-2">Exceed Limit (minutes)</label><input type="number" min="1" class="form-control mr-2" id="limit" name="limit" form="report_form" value="<?php echo (int) $generic['limit']; ?>" style="width:110px"><small class="text-muted">press Show after changing it</small></div>
 <?php } ?>
 <?php if(isset($generic)) { ?>
                                         <p class="text-muted mb-0 mt-2"><?php echo html_escape($generic['note']); ?> Keep "To Month" empty to see only one month.</p>
-<?php } elseif($report === 'leave-average') { ?>
+<?php } elseif($report === 'leave') { ?>
                                         <p class="text-muted mb-0 mt-2">Leaves of every Personnel and Doctor in each month (by leave date). Average = total leaves &divide; number of months. Keep "To Month" empty to see only one month.</p>
 <?php } else { ?>
                                         <p class="text-muted mb-0 mt-2">Keep "To Month" empty to see only one month. Customers = every registered stakeholder except the Administrator, counted by their joining date.</p>
@@ -45,7 +45,7 @@
                             </div>
                         </div>
 
-<?php if($report === 'leave-average') { ?>
+<?php if($report === 'leave') { ?>
                         <!-- Average - Four Month (Leave) -->
                         <div class="row">
                             <div class="col-sm-6 col-xl-3">
@@ -262,7 +262,10 @@
     $('#data_info').DataTable({ paging: false, searching: false, info: false, order: [] });
     $('.report-table').DataTable({ paging: false, searching: false, info: false, order: [] });
     // Picking another report shows it for its default months.
-    $('#report').on('change', function () { $('#from').val(''); $('#to').val(''); $('#report_form').submit(); });
+    // Picking another report opens it at its own address with its default months: notification/<report>.
+    $('#report').on('change', function () { window.location.href = BASEURL + 'notification/' + encodeURIComponent($(this).val()); });
+    // Keep the address clean: empty From / To / Limit are not added to it.
+    $('#report_form').on('submit', function () { $(this).find('#from, #to, #limit').each(function () { if (!this.value) { this.disabled = true; } }); });
     </script>
 </body>
 </html>

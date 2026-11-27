@@ -180,7 +180,7 @@
                                     <a href="<?php echo base_url('inventory-i'); ?>" class="dropdown-item">Inventory I</a> 
                                     <a href="<?php echo base_url('inventory-ii'); ?>" class="dropdown-item">Inventory II</a> 
                                     <a href="<?php echo base_url('feedback'); ?>" class="dropdown-item">Feedback</a>
-                                    <a href="<?php echo base_url('new-customers'); ?>" class="dropdown-item">Notification</a> 
+                                    <a href="<?php echo base_url('notification'); ?>" class="dropdown-item">Notification</a> 
                                 </div>  
                             </div>
                         </li>  

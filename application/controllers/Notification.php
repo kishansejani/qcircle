@@ -1,13 +1,14 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 
 /*
-| Q1 - Stakeholder report "New Customers - One Month", shown in the menu as "Notification".
+| Notification page (menu: Qcircle > Notification), Administrator only. One report per module of the client's sheet.
+| First report: Q1 - Stakeholder "New Customers - One Month".
 | For the chosen month, or From - To months: customers before the first month, how many joined in the
 | range, the percentage increase (new / before x 100), and one row per month.
 | Second report in the dropdown: Q4 - Leave "Average - Four Month" (leaves per person per month, total, average).
 | Administrator only, like the rest of the Qcircle menu.
 */
-class New_Customers extends CI_Controller
+class Notification extends CI_Controller
 {
 	public function __construct()
 	{
@@ -20,20 +21,24 @@ class New_Customers extends CI_Controller
 		{
 			show_error('You are not allowed to view this report.', 403, 'Access denied');
 		}
-		$this->load->model('New_Customers_Model', 'report');
+		$this->load->model('Notification_Model', 'report');
 		$this->load->model('Notification_Reports_Model', 'nr');
 	}
 
-	public function index()
+	// URL: notification/<report>?from=YYYY-MM&to=YYYY-MM  (e.g. notification/schedule)
+	public function index($report = NULL)
 	{
 		date_default_timezone_set('Asia/Calcutta');
 
 		// Which report: the dropdown in front of the month filter.
 		$reports = self::reports();
-		$report = $this->input->get('report');
+		if($report === NULL)
+		{
+			$report = $this->input->get('report');
+		}
 		if(!is_string($report) OR !isset($reports[$report]))
 		{
-			$report = 'new-customers';
+			$report = 'stakeholder';
 		}
 
 		// Months to report on: ?from=YYYY-MM&to=YYYY-MM. Only "from" given = that one month.
@@ -71,11 +76,11 @@ class New_Customers extends CI_Controller
 		$data['months'] = $this->months($start, $end);
 
 		$data['default_months'] = isset($defaults[$report]) ? $defaults[$report] : 1;
-		if($report === 'leave-average')
+		if($report === 'leave')
 		{
 			$this->leave_average($data, $start, $end);
 		}
-		elseif($report === 'new-customers')
+		elseif($report === 'stakeholder')
 		{
 			$this->new_customers($data, $start, $end);
 		}
@@ -87,7 +92,7 @@ class New_Customers extends CI_Controller
 
 		$data['page_title'] = "Notification - Q Circle";
 		$data['heading'] = "Notification";
-		$data['main_content'] = 'Masters/new-customers';
+		$data['main_content'] = 'Masters/notification';
 		$this->load->view('main_content', $data);
 	}
 
@@ -95,8 +100,8 @@ class New_Customers extends CI_Controller
 	public static function reports()
 	{
 		return array(
-			'new-customers' => 'Stakeholder',
-			'leave-average' => 'Leave',
+			'stakeholder' => 'Stakeholder',
+			'leave' => 'Leave',
 			'task' => 'Task',
 			'schedule' => 'Schedule',
 			'expense-i' => 'Expense I',
@@ -126,7 +131,7 @@ class New_Customers extends CI_Controller
 	public static function default_months()
 	{
 		return array(
-			'new-customers' => 1, 'leave-average' => 4, 'task' => 6, 'schedule' => 3, 'expense-i' => 3, 'expense-ii' => 3,
+			'stakeholder' => 1, 'leave' => 4, 'task' => 6, 'schedule' => 3, 'expense-i' => 3, 'expense-ii' => 3,
 			'income' => 6, 'profit' => 1, 'inventory-i' => 3, 'feedback' => 3, 'patient-appointment' => 3, 'dilation' => 3,
 			'diagnostic-test' => 6, 'blood-collection' => 4, 'diagnosis-referral' => 6, 'optical-lens' => 1, 'optical-frame' => 1,
 			'optical-delivery' => 3, 'counselling' => 3, 'pharmacy' => 4, 'order' => 3, 'space-profit' => 6, 'preference' => 6, 'product' => 1,
@@ -812,6 +817,23 @@ class New_Customers extends CI_Controller
 			),
 			'note' => 'Stock = Inventory I balance (Credit − Debit) at the end of the last selected month. Hit = stock ≤ the product\'s Order level.',
 		);
+	}
+
+	// Old address /new-customers?report=... (before the page was renamed): send to the new address.
+	public function legacy()
+	{
+		$old = array('new-customers' => 'stakeholder', 'leave-average' => 'leave');
+		$report = (string) $this->input->get('report');
+		$report = isset($old[$report]) ? $old[$report] : $report;
+		$reports = self::reports();
+		if(!isset($reports[$report])) $report = 'stakeholder';
+		$query = array();
+		foreach(array('from', 'to', 'limit') as $k)
+		{
+			$v = $this->input->get($k);
+			if(is_string($v) && $v !== '') $query[$k] = $v;
+		}
+		redirect(base_url('notification/' . $report) . ($query ? '?' . http_build_query($query) : ''), 'location', 301);
 	}
 
 	// "YYYY-MM" or NULL.
