@@ -121,13 +121,13 @@
                                                     <th>Date</th>
                                                     <th>Name</th>
                                                     <th>Identification</th>
-                                                    <th>Contact</th> 
-                                                    <th>Frame</th>  
+                                                    <?php if(rule_can_view('5')) { // Contact: View "5" (QA15 - Optical Delivery) ?><th>Contact</th><?php } ?>
+                                                    <th>Frame</th>
                                                     <!-- <th>Mail II</th>  -->
-                                                    <th>Accept</th> 
-                                                    <th>Delivery II</th> 
-                                                    <th>Feedback</th> 
-                                                    <th>Conversion</th>  
+                                                    <th>Accept</th>
+                                                    <th>Delivery II</th>
+                                                    <?php if(rule_can_view('Administrator')) { // Feedback: View "Administrator" ?><th>Feedback</th><?php } ?>
+                                                    <?php if(rule_can_view('5')) { // Conversion: View "5" ?><th>Conversion</th><?php } ?>
                                                     <th>Edit</th>  
                                                 </tr>
                                             </thead>

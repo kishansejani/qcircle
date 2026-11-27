@@ -30,6 +30,8 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
+            // Q9 - Expense I: Add - 7.
+            if (typeof EXPENSE_I_ACCESS !== 'undefined' && EXPENSE_I_ACCESS.add)
             $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
         },
 
@@ -55,7 +57,55 @@ function add_data()
     $(".modal-title").html('Add Expense I');
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
+    $('#em1_bill').attr('required', 'required');
     $("#em1_p_id").val('').trigger('change');
+}
+
+// Q9 - Expense I: Edit - 7 (Vertical ... Amount), 6 (Verification). Fields the user may not edit stay disabled.
+function fill_options($select, list, valueKey, textKey, firstText, selected)
+{
+    $select.html('<option value="">' + firstText + '</option>');
+    $(list).each(function ()
+    {
+        $select.append($('<option />').attr('value', this[valueKey]).text(this[textKey]));
+    });
+    $select.val(selected);
+}
+
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $(".modal-title").html('Edit Expense I');
+    $("#submit").html('Update');
+    $('#submit').attr('disabled', false);
+    $('#em1_bill').removeAttr('required');
+    $.ajax({
+        url: BASEURL + 'expense-i/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('[name="em1_id"]').val(data.em1_id);
+            $('#em1_p_id').val(data.em1_p_id);
+            $('#em1_eh_id').val(data.em1_eh_id);
+            fill_options($('#em1_esh_id'), data.sub_heads, 'esh_id', 'esh_name', 'Select Sub Head', data.em1_esh_id);
+            fill_options($('#em1_sp_id'), data.products, 'p_id', 'p_name', 'Select Product', data.em1_sp_id);
+            $('#em1_s_id').val(data.em1_s_id);
+            $('#em1_p_mode').val(data.em1_p_mode);
+            $('[name="em1_order"]').val(data.em1_order);
+            $('[name="em1_qty"]').val(data.em1_qty);
+            $('[name="em1_rate"]').val(data.em1_rate);
+            $('[name="em1_gst"]').val(data.em1_gst);
+            $('[name="em1_amount"]').val(data.em1_amount);
+            $('[name="em1_exp_date"]').val(data.em1_exp_date);
+            $('#em1_verification').val(data.em1_verification);
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 }
 
 $('#form').submit(function (e) 
@@ -114,6 +164,10 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(1000);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                $('#submit').text('Save');
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');
             }
         });
         return false;
@@ -137,6 +191,10 @@ function paid(id)
             } else {
                 alert('Status Update Fail');
             }
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
+            reload_table();
         }
     });
 } 
@@ -187,6 +245,13 @@ $(document).on("click", ".delete_btn", function (event)
                             })
                             reload_table();
                         }
+                    },
+                    error: function (jqXHR) {
+                        Swal.fire({
+                            title: "Cancelled",
+                            text: (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : "Record can't delete.",
+                            icon: "error"
+                        })
                     },
                     complete: function () {
                         $('.dataTables_processing').css('visibility', 'hidden');

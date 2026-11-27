@@ -11,6 +11,11 @@ class Feedback extends CI_Controller
 		}
 		$this->load->helper('url');
 		$this->load->model('Feedback_model', 'feedback');
+		// Q16 - Feedback: Vertical / Feedback Average are viewed by Personnel (and the Administrator); nobody else opens it.
+		if(!rule_can_view('Personnel'))
+		{
+			show_error('You are not allowed to open Feedback.', 403, 'Access denied');
+		}
 	}	
 
 	public function index()
@@ -30,7 +35,7 @@ class Feedback extends CI_Controller
         $no = $_POST['start'] + 1;
         foreach ($list as $feedback) {
             $row = array();
-            $row[] = $feedback->v_name; 
+            $row[] = html_escape($feedback->v_name); 
 
             /********** Contact Lens **********/
             if($feedback->v_id == "2")
@@ -39,7 +44,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_PA .' where p_od_feedback IS NOT NULL AND p_ol_p_id IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -53,7 +58,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_PA .' where p_od_feedback IS NOT NULL AND p_of_p_id IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -67,7 +72,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_COUNSELLING .' where sy_feedback IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -81,7 +86,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_TRAVEL .' where t_feedback IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -112,7 +117,7 @@ class Feedback extends CI_Controller
                 }
                 if($s_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($s_total / $s_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($s_total / $s_count), 2));
                 }
                 else
                 {
@@ -128,7 +133,7 @@ class Feedback extends CI_Controller
                 $blood_count = $this->db->query('SELECT * FROM '. TBL_BLOOD_TEST .' where bt_feedback IS NOT NULL ')->num_rows();
                 if($blood_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($blood_total / $blood_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($blood_total / $blood_count), 2));
                 }
                 else
                 {
@@ -142,7 +147,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_PA .' where pa_feedback IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -156,7 +161,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_PA .' where p_ph_vertical_short_code="HP" AND p_ph_feedback IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -170,7 +175,7 @@ class Feedback extends CI_Controller
                 $optical_count = $this->db->query('SELECT * FROM '. TBL_PA .' where p_ph_vertical_short_code="PY" AND p_ph_feedback IS NOT NULL ')->num_rows();
                 if($optical_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($optical_total / $optical_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($optical_total / $optical_count), 2));
                 }
                 else
                 {
@@ -201,7 +206,7 @@ class Feedback extends CI_Controller
                 }
                 if($mjsb_count > 0)
                 {
-                    $row[] = '<a type="button" data-id="'.$feedback->v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.round(($mjsb_total / $mjsb_count), 2).'</a> ';;
+                    $row[] = $this->average_cell($feedback->v_id, round(($mjsb_total / $mjsb_count), 2));
                 }
                 else
                 {
@@ -225,16 +230,31 @@ class Feedback extends CI_Controller
         echo json_encode($output);
     }
 
+    // Feedback Average cell: a link to the Date / Feedback details for those who may view them (Q16 - Feedback: View Administrator).
+    private function average_cell($v_id, $average)
+    {
+        if(rule_can_view('Administrator'))
+        {
+            return '<a type="button" data-id="'.(int) $v_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$average.'</a> ';
+        }
+        return $average;
+    }
+
     function get_details() 
     { 
+        // Q16 - Feedback: Date / Feedback are viewed by the Administrator only.
+        if(!rule_can_view('Administrator'))
+        {
+            deny_json('You are not allowed to view feedback details.');
+        }
         $html = '';
         if ($this->input->post('vertical') > 0) 
         {
-            $v_id = $this->input->post('vertical');
+            $v_id = (int) $this->input->post('vertical');
             $vertical_name = $this->db->query("SELECT v_id, v_name  from ". TBL_VERTICAL ." Where v_id='".$v_id."' ")->row()->v_name;
 
             // $quality_services_info = $this->category->get_details($id); 
-            $heading = $vertical_name." Feedback Details"; 
+            $heading = html_escape($vertical_name)." Feedback Details"; 
 
             $html .= '<table id="view-details-table-2" width="100%" style="vertical-align:text-top;">'; 
             $html .= '<tr><th>Date</th><th>Feedback</th></tr>';   
@@ -249,7 +269,7 @@ class Feedback extends CI_Controller
                         $p_od_feedback_date_time = date("d-m-Y", strtotime($pa_data['p_od_feedback_date_time']));
                         $p_od_feedback = $pa_data['p_od_feedback']; 
 
-                    $html .= '<tr><td>' . $p_od_feedback_date_time . '</td><td>' . $p_od_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $p_od_feedback_date_time . '</td><td>' . html_escape($p_od_feedback) . '</td></tr>';   
 
                 }
             }
@@ -263,7 +283,7 @@ class Feedback extends CI_Controller
                         $p_od_feedback_date_time = date("d-m-Y", strtotime($pa_data['p_od_feedback_date_time']));
                         $p_od_feedback = $pa_data['p_od_feedback']; 
 
-                    $html .= '<tr><td>' . $p_od_feedback_date_time . '</td><td>' . $p_od_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $p_od_feedback_date_time . '</td><td>' . html_escape($p_od_feedback) . '</td></tr>';   
 
                 }
             }
@@ -277,7 +297,7 @@ class Feedback extends CI_Controller
                         $sy_feedback_date_time = date("d-m-Y", strtotime($pa_data['sy_feedback_date_time']));
                         $sy_feedback = $pa_data['sy_feedback']; 
 
-                    $html .= '<tr><td>' . $sy_feedback_date_time . '</td><td>' . $sy_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $sy_feedback_date_time . '</td><td>' . html_escape($sy_feedback) . '</td></tr>';   
 
                 }
             }
@@ -291,7 +311,7 @@ class Feedback extends CI_Controller
                         $t_feedback_date_time = date("d-m-Y", strtotime($pa_data['t_feedback_date_time']));
                         $t_feedback = $pa_data['t_feedback']; 
 
-                    $html .= '<tr><td>' . $t_feedback_date_time . '</td><td>' . $t_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $t_feedback_date_time . '</td><td>' . html_escape($t_feedback) . '</td></tr>';   
 
                 }
             }
@@ -314,7 +334,7 @@ class Feedback extends CI_Controller
                                 $s_feedback = $mjsb2_data['s_feedback']; 
                                 $s_company_name = "Product Id => ".$mjsb2_data['s_company_name']." Date Time"; 
 
-                            $html .= '<tr><td>' . $s_feedback_date_time . '</td><td>' . $s_feedback . '</td></tr>';   
+                            $html .= '<tr><td>' . $s_feedback_date_time . '</td><td>' . html_escape($s_feedback) . '</td></tr>';   
 
                         }
                     }
@@ -331,7 +351,7 @@ class Feedback extends CI_Controller
                         $bt_feedback_date_time = date("d-m-Y", strtotime($pa_data['bt_feedback_date_time']));
                         $bt_feedback = $pa_data['bt_feedback']; 
 
-                    $html .= '<tr><td>' . $bt_feedback_date_time . '</td><td>' . $bt_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $bt_feedback_date_time . '</td><td>' . html_escape($bt_feedback) . '</td></tr>';   
 
                 }
             }
@@ -345,7 +365,7 @@ class Feedback extends CI_Controller
                         $pa_feedback_date_time = date("d-m-Y", strtotime($pa_data['pa_feedback_date_time']));
                         $pa_feedback = $pa_data['pa_feedback']; 
 
-                    $html .= '<tr><td>' . $pa_feedback_date_time . '</td><td>' . $pa_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $pa_feedback_date_time . '</td><td>' . html_escape($pa_feedback) . '</td></tr>';   
 
                 }
             }
@@ -359,7 +379,7 @@ class Feedback extends CI_Controller
                         $p_ph_feedback_date_time = date("d-m-Y", strtotime($pa_data['p_ph_feedback_date_time']));
                         $p_ph_feedback = $pa_data['p_ph_feedback']; 
 
-                    $html .= '<tr><td>' . $p_ph_feedback_date_time . '</td><td>' . $p_ph_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $p_ph_feedback_date_time . '</td><td>' . html_escape($p_ph_feedback) . '</td></tr>';   
 
                 }
             }
@@ -373,7 +393,7 @@ class Feedback extends CI_Controller
                         $p_ph_feedback_date_time = date("d-m-Y", strtotime($pa_data['p_ph_feedback_date_time']));
                         $p_ph_feedback = $pa_data['p_ph_feedback']; 
 
-                    $html .= '<tr><td>' . $p_ph_feedback_date_time . '</td><td>' . $p_ph_feedback . '</td></tr>';   
+                    $html .= '<tr><td>' . $p_ph_feedback_date_time . '</td><td>' . html_escape($p_ph_feedback) . '</td></tr>';   
 
                 }
             }
@@ -396,7 +416,7 @@ class Feedback extends CI_Controller
                                 $o_p_feedback = $mjsb2_data['o_p_feedback']; 
                                 $o_p_id = "Product Id => ".$mjsb2_data['o_p_id']." Date Time"; 
 
-                            $html .= '<tr><td>' . $o_p_feedback_date_time . '</td><td>' . $o_p_feedback . '</td></tr>';   
+                            $html .= '<tr><td>' . $o_p_feedback_date_time . '</td><td>' . html_escape($o_p_feedback) . '</td></tr>';   
 
                         }
                     }

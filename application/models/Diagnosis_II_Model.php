@@ -16,6 +16,7 @@ class Diagnosis_II_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		$column = array('c.pa_d2_date', 'sh.s_name','sh.s_code','c.pa_id');
+		if(rule_can_view('Administrator')) $column[] = 'c.pa_id'; // QA9 - Diagnosis II: Delete column (not sortable)
 		$this->db->select('c.*, sh.s_name, sh.s_code') 
 		->from(TBL_PA . ' c')    
 		->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = c.pa_s_id', 'LEFT') 

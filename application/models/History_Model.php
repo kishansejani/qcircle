@@ -16,7 +16,7 @@ class History_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		$column = array('a.pa_date', 'sh.s_name','d.pa_h_d_name','s.pa_h_s_name');
+		$column = array('a.pa_date', 'sh.s_name','sh.s_code','d.pa_h_d_name','s.pa_h_s_name','a.pa_id');
 		$this->db->select('a.*, sh.s_name, sh.s_code,    d.pa_h_d_name, s.pa_h_s_name') 
 		->from(TBL_PA . ' a')     
 		

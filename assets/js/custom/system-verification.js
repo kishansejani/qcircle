@@ -24,7 +24,7 @@ $(document).ready(function ()
         },
         //Set column definition initialisation properties.
         "columnDefs": [{
-            "targets": [-1],
+            "targets": [4, -1],
             "orderable": false, //set not orderable            
         }, ],
 
@@ -34,7 +34,7 @@ $(document).ready(function ()
         },
         "createdRow": function( row, data, dataIndex)
         {
-            if( data[4] ==  `No`){
+            if( data[5] ==  `No`){
                 $('td', row).css('background-color', '#EE324D');
                 $('td', row).css('color', '#ffffff');
                 $('td i', row).css('color', '#ffffff');
@@ -62,6 +62,34 @@ function add_data()
     $('#form')[0].reset();
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
+    $('[name="sv_id"]').val('');
+}
+
+// Q13 - System Verification: Edit - Administrator (Date I, Date II, Amount, Verification II; Credit is recalculated).
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $('#submit').attr('disabled', false);
+    $("#submit").html('Update');
+    $.ajax({
+        url: BASEURL + 'system-verification/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('[name="sv_id"]').val(data.sv_id);
+            $('[name="sv_date_1"]').val(data.sv_date_1);
+            $('[name="sv_date_2"]').val(data.sv_date_2);
+            $('[name="sv_credit_1"]').val(data.sv_credit_1);
+            $('[name="sv_amount"]').val(data.sv_amount);
+            $('#sv_verification').val(data.sv_verification);
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 }
  
 
@@ -117,6 +145,11 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(500);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                $('#submit').text('Save');
+                $('#submit').attr('disabled', false);
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');
             }
         });
         return false;
@@ -171,6 +204,13 @@ $(document).on("click", ".delete_btn", function (event)
                             })
                             reload_table();
                         }
+                    },
+                    error: function (jqXHR) {
+                        Swal.fire({
+                            title: "Cancelled",
+                            text: (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : "Record can't delete.",
+                            icon: "error"
+                        })
                     },
                     complete: function () {
                         $('.dataTables_processing').css('visibility', 'hidden');

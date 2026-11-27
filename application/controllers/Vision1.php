@@ -12,6 +12,12 @@ class Vision1 extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Vision1_Model');
         $this->load->model('Vision1_Model','category'); 
+        // Master 3 - Vision: Vision 1 - Add / Edit / View "Administrator": nobody else opens the page or calls its endpoints.
+        // (Other modules read this master through the Common model, not through this controller.)
+        if(!is_admin_user())
+        {
+            show_error('You are not allowed to open Vision 1.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -34,8 +40,9 @@ class Vision1 extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;
-            $row[] = $category->pa_v_vim_name; 
-            $row[] = '<a class="delete_btn" data-id="'.$category->pa_v_vim_id.'"><i class="bx bx-trash"></i></a>';  
+            $row[] = html_escape($category->pa_v_vim_name); 
+            // Edit "Administrator" (Master 3 - Vision: Vision 1).
+            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_v_vim_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>&nbsp;&nbsp;<a class="delete_btn" data-id="'.$category->pa_v_vim_id.'"><i class="bx bx-trash"></i></a>';  
             $data[] = $row;
         }
         $output = array(
@@ -74,6 +81,41 @@ class Vision1 extends CI_Controller
         echo json_encode($response);
         die;
     } 
+
+    // Edit "Administrator" (Master 3 - Vision: Vision 1).
+    public function ajax_edit($id)
+    {
+        $row = $this->category->get_by_id((int) $id);
+        if(!$row)
+        {
+            $this->output->set_status_header(404);
+            echo json_encode(array("status" => "not", "message" => "Record not found."));
+            die;
+        }
+        echo json_encode(array('id' => $row->pa_v_vim_id, 'name' => $row->pa_v_vim_name));
+        die;
+    }
+
+    public function ajax_update()
+    {
+        $id = (int) $this->input->post('id');
+        $name = ucwords(strtolower($this->input->post('name')));
+        if($id <= 0 || !$this->category->get_by_id($id))
+        {
+            $response = array("status" => "not", "heading" => "Not Update", "message" => "Record not found.");
+        }
+        elseif($this->db->query("select pa_v_vim_id from ". TBL_V_VISION1 ." where pa_v_vim_name = ? and pa_v_vim_id != ?", array($name, $id))->row())
+        {
+            $response = array("status" => "not", "heading" => "Not Update", "message" => "Data Already Exist.");
+        }
+        else
+        {
+            $this->category->update(array('pa_v_vim_id' => $id), array('pa_v_vim_name' => $name));
+            $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully.");
+        }
+        echo json_encode($response);
+        die;
+    }
 
     public function ajax_delete($id)
     {     

@@ -17,7 +17,11 @@ class Pharmacy_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			$column = array('p.pa_date','sh.s_name','sh.s_code','ph.p_name','p.p_ph_p_amount','p.p_ph_accept','p.p_ph_delivery2','p.p_ph_feedback','p.pa_id','p.pa_id');	
+			// Same order as the list columns (QA18 - Pharmacy): Feedback View "Administrator", Conversion View "5".
+			$column = array('p.pa_date','sh.s_name','sh.s_code','ph.p_name','p.p_ph_p_amount','p.p_ph_accept','p.p_ph_delivery2');
+			if(rule_can_view('Administrator')) { $column[] = 'p.p_ph_feedback'; }
+			if(rule_can_view('5')) { $column[] = 'p.pa_id'; }
+			$column[] = 'p.pa_id';
 			$this->db->select('p.*, sh.s_name, sh.s_code, ph.p_name, d.s_name as doctor') 
 			->from(TBL_PA . ' p')     
 			->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = p.pa_s_id', 'LEFT') 

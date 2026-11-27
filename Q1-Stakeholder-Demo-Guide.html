@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q1 – Stakeholder | Local Demo Guide</title>
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --brand:#2563eb; --ok:#059669; --warn:#b45309; --bg:#f9fafb; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); background: var(--bg); margin: 0; line-height: 1.6; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; background: #fff; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 36px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 16px; margin: 20px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  code { background: #f3f4f6; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+  .box { border-left: 4px solid var(--brand); background: #eff6ff; padding: 10px 14px; margin: 12px 0; border-radius: 4px; }
+  .warn { border-left-color: var(--warn); background: #fffbeb; }
+  .okbox { border-left-color: var(--ok); background: #ecfdf5; }
+  ol.steps > li { margin-bottom: 6px; }
+  .expect { color: var(--ok); font-weight: 600; }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e0e7ff; color: #3730a3; }
+  .check { width: 34px; text-align: center; }
+  .cred td:nth-child(3), .cred td:nth-child(4) { font-family: Consolas, monospace; font-weight: 600; }
+  @media print { body { background:#fff; } .wrap { padding: 0; } h2 { page-break-after: avoid; } table { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Q1 – Stakeholder: Local Demo Guide</h1>
+<p class="sub">Excel <b>"App [U].xlsx"</b> ma aapela Add / Edit / View na niyam pramane Stakeholder module kaam kare che ke nahi, e demo ma step-by-step kai rite batavvu.<br>
+Website (local): <code>http://qcircle.test</code> &nbsp;|&nbsp; Taiyar thayu: 26 Nov 2026</p>
+
+<div class="box warn"><b>Dhyan:</b> Aa document ma <b>local (test) database</b> na login che. Aa document live server par ke bija koi ne aapvanu nathi.</div>
+
+<!-- ============================================================ -->
+<h2>1. Excel no niyam (Q1 – Stakeholder)</h2>
+<table>
+  <tr><th>Field</th><th>Add (kon bhare)</th><th>Edit (kon badle)</th><th>View (kon jove)</th></tr>
+  <tr><td>Name, Contact, Country, State, City, Pin, Birth Date</td><td>User</td><td>All</td><td>All</td></tr>
+  <tr><td>Designation</td><td>User</td><td>All</td><td>All</td></tr>
+  <tr><td>Identification</td><td>Application</td><td>Application</td><td>All</td></tr>
+  <tr><td>Password</td><td>User</td><td>All</td><td>All</td></tr>
+  <tr><td>Good Service Tax (GST)</td><td>User</td><td>Supplier</td><td>Supplier</td></tr>
+  <tr><td>Business I</td><td>Application [Counselling: Lens]</td><td>Application</td><td>Personnel 6</td></tr>
+  <tr><td>Business II</td><td>Administrator</td><td>Administrator</td><td>Personnel 6 (+ Admin)</td></tr>
+</table>
+
+<h3>Shabdo no arth</h3>
+<table>
+  <tr><th>Shabd</th><th>Arth</th></tr>
+  <tr><td><b>User</b></td><td>Je vyakti potanu account banave che, e pote.</td></tr>
+  <tr><td><b>All</b></td><td>Login thayela badha users, potana record mate.</td></tr>
+  <tr><td><b>Application</b></td><td>Koi manas nahi, <b>software pote</b> automatic bhare. Jem ke Identification no number 0001, 0002…</td></tr>
+  <tr><td><b>Supplier</b></td><td>Designation = Supplier hoy evo stakeholder.</td></tr>
+  <tr><td><b>Administrator</b></td><td>Admin account (Vivan Maheshwari, username <code>Qcircle</code>).</td></tr>
+  <tr><td><b>Personnel 6</b></td><td>Employee number 6, etle Identification <code>0006</code> (Aishwarya Nair). Khali aa ek j vyakti.</td></tr>
+  <tr><td><b>Application [Counselling: Lens]</b></td><td>Business I system pote nakki kare che: je stakeholder (patient) na Counselling ma <b>Eye Surgery no product</b> (lens / package) hoy ane <b>Accept = Yes</b> hoy, ene Business I = <b>Yes</b>. Baki badha ne No. Koi manas ene badli shakto nathi. Counselling umero, Accept badlo ke delete karo, to Business I pote badlai jay che.</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>2. Demo mate login details</h2>
+<div class="box">Login page: <code>http://qcircle.test/login</code><br>
+Aa system ma login <b>email thi nahi</b>, pan <b>Username = Identification code</b> ane <b>Password</b> thi thay che.</div>
+
+<table class="cred">
+  <tr><th>Role</th><th>Naam</th><th>Username</th><th>Password</th><th>Demo ma shu batavvanu</th></tr>
+  <tr><td><span class="tag">Administrator</span></td><td>Vivan Maheshwari</td><td>Qcircle</td><td>Tia1122*</td><td>Business II switch, Add Stakeholder, badha records</td></tr>
+  <tr><td><span class="tag">Personnel 6</span></td><td>Aishwarya Nair</td><td>0006</td><td>65654-Abc</td><td>Business I ane Business II <b>khali jovanu</b></td></tr>
+  <tr><td><span class="tag">Saamanya user</span></td><td>Lata Xyz</td><td>0007</td><td>Lata-x123</td><td>Business I / II <b>na dekhay</b>, GST na dekhay</td></tr>
+  <tr><td><span class="tag">Supplier</span></td><td>Demo Supplier</td><td>0016</td><td>Supp-1234</td><td>GST dekhay ane badlay (GST: 24ABCDE1234F1Z5)</td></tr>
+</table>
+<p><small>Demo Supplier pehle thi banavi didho che (Contact 9000000101, Rajkot). Step 1 ma navo register karvo hoy to e alag Contact number thi karo.</small></p>
+
+<div class="box okbox"><b>Tip:</b> Be user ek sathe batavva hoy to ek user <b>normal browser window</b> ma ane bijo <b>Incognito / Private window</b> ma login karo. Login session 2 kalak chale che, demo pehla fari login kari lejo.</div>
+
+<div class="box warn"><b>Note:</b> Upar menu ma <b>Stakeholder</b> link khali Admin ne j dekhay che. 0006 ane 0007 mate e page seedhu URL thi kholvanu: <code>http://qcircle.test/stakeholder</code></div>
+
+<!-- ============================================================ -->
+<h2>3. Demo na steps</h2>
+
+<h3>Step 1 – Navu account (Add = User, Identification = Application)</h3>
+<ol class="steps">
+  <li><code>http://qcircle.test/sign-up</code> kholo (logout hoy tyare), athva Login page par <b>"Signup Now"</b> dabavo.</li>
+  <li>Designation ma pehla <b>Personnel</b> pasand karo → <span class="expect">GST nu field dekhatu nathi.</span></li>
+  <li>Have Designation <b>Supplier</b> karo → <span class="expect">GST nu field dekhay ane farajiyat bane.</span></li>
+  <li>Name (5 akshar thi vadhu), Contact (10 ank), Country, State, City, Pin, Birth Date, GST ane Password bharo. Register karo.</li>
+  <li><span class="expect">Screen par "Please note down your username is 00XX" aave.</span> Aa number <b>system e pote aapyo</b> (Application). Form ma Identification bharvanu koi field nathi.</li>
+  <li>Aagal na GST steps mate taiyar <b>Demo Supplier (0016)</b> vaparo. Aa navu account demo pachhi delete kari shakay.</li>
+</ol>
+
+<h3>Step 2 – Admin list ma navo record (Identification = Application)</h3>
+<ol class="steps">
+  <li><b>Admin</b> (<code>Qcircle</code>) thi login karo → Menu: <b>Qcircle → Stakeholder</b>.</li>
+  <li><span class="expect">Step 1 ma register thayelo navo stakeholder list ma sauthi upar, system e aapela agad na number (jem ke 00XX) sathe dekhay che.</span></li>
+  <li><i>Note: Stakeholder page par "Add New" button nathi (original code ma pan nahotu). Navo stakeholder khali Sign-up thi j ummerai che, je Excel na "Add: User" ne anusar che.</i></li>
+</ol>
+
+<h3>Step 3 – Potani details badlvi (Edit = All)</h3>
+<ol class="steps">
+  <li><b>0007</b> (Lata Xyz) thi login karo → upar jamne photo par click → <b>Profile</b>.</li>
+  <li><span class="expect">Profile khulta Country, State ane City potani saved value sathe aave che.</span></li>
+  <li>Name, Contact, Country, State, City, Pin, Birth Date badlo → Save. <span class="expect">"Profile Update Successfully." aave. Page refresh karta navi details dekhay.</span></li>
+  <li><b>Designation</b> dropdown kholo. <span class="expect">Emaa khali Personnel, Customer, Supplier, Doctor j che</span> (Admin jevo option nathi).</li>
+  <li>Password badlo (Change Password). <span class="expect">"Password Change successfully." aave. Navo password thi login thay.</span></li>
+  <li><span class="expect">Identification (username) koi jagya e badli shakatu nathi</span>, khali dekhay che.</li>
+  <li><b>Admin</b> na Profile ma jao. <span class="expect">Admin no Designation badli shakato nathi</span> (khali vanchi shakay).</li>
+</ol>
+<div class="box">Stakeholder list ma koi na record nu Edit button nathi. Darek user <b>potanu j</b> record Profile mathi edit kare che. Koi bija na record ma badlav moklvano prayatna kare, to server rokhi de che: "You can only update your own details."</div>
+
+<h3>Step 4 – GST (Edit / View = Supplier)</h3>
+<ol class="steps">
+  <li><b>0007</b> na Profile ma → <span class="expect">GST nu field dekhatu nathi</span> (kemke e Personnel che).</li>
+  <li><b>Demo Supplier</b> (<code>0016</code>) thi login karo → Profile. <span class="expect">GST nu field dekhay che ane value bhareli che.</span></li>
+  <li>GST badli Save karo → refresh. <span class="expect">Navi GST value dekhay.</span></li>
+  <li><b>Admin</b> → Stakeholder list ma Supplier na <b>Identification number par click</b> karo (View popup). <span class="expect">Popup ma GST ni line che.</span></li>
+  <li>Koi Personnel/Doctor na number par click karo. <span class="expect">Popup ma GST ni line nathi.</span></li>
+  <li>List na Search box ma GST number lakho. <span class="expect">Koi result nathi aavtu</span> (GST thi search band che).</li>
+</ol>
+
+<h3>Step 5 – Business II (Add / Edit = Administrator)</h3>
+<ol class="steps">
+  <li><b>Admin</b> → Stakeholder list. <span class="expect">"Business II" ni column ma darek record par switch che. "Business I" ni column nathi.</span></li>
+  <li>Koi ek record (jem ke 0007) nu Business II switch <b>On</b> karo. <span class="expect">Table reload thay, switch On rahe.</span></li>
+</ol>
+
+<h3>Step 6 – Business I ane II jovanu (View = Personnel 6)</h3>
+<ol class="steps">
+  <li>Incognito window ma <b>0006</b> (Aishwarya Nair) thi login karo → <code>http://qcircle.test/stakeholder</code>.</li>
+  <li><span class="expect">"Business I" ane "Business II" banne column dekhay che.</span></li>
+  <li><span class="expect">Banne ma khali Yes / No no badge che, switch nathi.</span> Etle 0006 jovi shake, badli na shake.</li>
+  <li>Step 5 ma je record On karyu hatu, ema <span class="expect">Business II = Yes</span> dekhay che.</li>
+  <li>Koi record na number par click karo (View popup). <span class="expect">Popup ma Business I ane Business II ni line dekhay che.</span></li>
+  <li><b>Business I automatic:</b> <span class="expect">0001 (Nidhi Jadeja) ne Business I = Yes</span> dekhay che. Kemke ena Counselling ma "Alcon Clareon Vivity" (Eye Surgery) che ane Accept = Yes che. Baki badha ne No.</li>
+  <li>Batavvu hoy to: Counselling ma navi entry (Eye Surgery product, Accept = Yes) karo, e patient ne Business I = Yes thai jashe.</li>
+  <li>Have Admin window ma e j switch <b>Off</b> karo → 0006 window refresh. <span class="expect">Have "No" dekhay che.</span></li>
+</ol>
+
+<h3>Step 7 – Bija users ne Business na dekhay</h3>
+<ol class="steps">
+  <li><b>0007</b> thi login karo → <code>http://qcircle.test/stakeholder</code>.</li>
+  <li><span class="expect">"Business I" ane "Business II" ni koi column nathi.</span></li>
+  <li>Koi record na number par click karo. <span class="expect">Popup ma Business I / II ni line nathi.</span></li>
+</ol>
+
+<!-- ============================================================ -->
+<h2>4. "Notification" report (New Customers – One Month)</h2>
+<ol class="steps">
+  <li><b>Admin</b> → Menu: <b>Qcircle → Feedback ni niche "Notification"</b>.</li>
+  <li><span class="expect">Upar "From Month" ane "To Month" che, ane 4 card che: Before, New in, Increase %, Total.</span></li>
+  <li>From = <b>October 2026</b>, To khali rakho → Show. <span class="expect">Before 14, New 1, Increase 7.14 %. Niche table ma khali Oct 2026 ni 1 line.</span></li>
+  <li>From = <b>May 2026</b>, To = <b>December 2026</b> → Show. <span class="expect">Before 4, New 12, Increase 300 %, Total 16. Niche table ma May thi Dec, 8 mahina ni line.</span></li>
+  <li>"Current Month" dabavo → <span class="expect">khali chalu mahino.</span></li>
+  <li><b>0007</b> thi <code>http://qcircle.test/new-customers</code> kholo. <span class="expect">"Access denied" aave</span> (report khali Admin mate che).</li>
+</ol>
+<p><small>Ganatri: Increase % = (pasand karela mahina ma nava ÷ From mahina pehla na kul) × 100. Customer = Admin sivay na badha stakeholder.</small></p>
+
+<!-- ============================================================ -->
+<h2>5. Demo checklist (tick karta jao)</h2>
+<table>
+  <tr><th class="check">✓</th><th>Shu check karyu</th><th>Excel niyam</th></tr>
+  <tr><td class="check">☐</td><td>Register ma Identification field nathi, number automatic male</td><td>Identification – Add: Application</td></tr>
+  <tr><td class="check">☐</td><td>Admin Add form ma Identification field nathi</td><td>Identification – Add: Application</td></tr>
+  <tr><td class="check">☐</td><td>User potani Name / Contact / City / Pin / Birth Date badli shake</td><td>Edit: All</td></tr>
+  <tr><td class="check">☐</td><td>User potano Designation badli shake (Admin nahi)</td><td>Designation – Edit: All</td></tr>
+  <tr><td class="check">☐</td><td>User potano Password badli shake</td><td>Password – Edit: All</td></tr>
+  <tr><td class="check">☐</td><td>GST khali Supplier ne dekhay / badlay</td><td>GST – Edit/View: Supplier</td></tr>
+  <tr><td class="check">☐</td><td>Admin ne Business II switch male</td><td>Business II – Add/Edit: Administrator</td></tr>
+  <tr><td class="check">☐</td><td>0006 ne Business I ane II dekhay, badli na shake</td><td>View: Personnel 6</td></tr>
+  <tr><td class="check">☐</td><td>0007 ne Business I / II na dekhay</td><td>View: Personnel 6 (khali)</td></tr>
+  <tr><td class="check">☐</td><td>Business I koi badli na shake</td><td>Business I – Edit: Application</td></tr>
+  <tr><td class="check">☐</td><td>Counselling (Eye Surgery + Accept) vala patient ne Business I = Yes</td><td>Business I – Add: Application [Counselling: Lens]</td></tr>
+  <tr><td class="check">☐</td><td>Notification report: ek mahino ane From–To mahina sacha aankda batave, khali Admin ne khule</td><td>New Customers – One Month</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2>6. Demo pachhi</h2>
+<ul>
+  <li>Demo Supplier (0016) rakhvo hoy to rakho. Step 1 / 2 ma banavela bija demo accounts ane Business II switch pachhi mul jevi kari do, jethi local data saaf rahe.</li>
+  <li>0007 no password ke details badli hoy to pachhi juni kari do (upar table vali).</li>
+</ul>
+<div class="box warn"><b>Live server mate:</b> aa code live par mukta pehla database ma <code>sql/2026_11_26_stakeholder_business2.sql</code> chalavvi farajiyat che. Teni vagar Business II kaam nahi kare.<br>
+Live par mukya pachhi browser ma ek vaar <b>Ctrl + F5</b> karo, jethi navi <code>profile.js</code> (City sudharo) load thay.<br>
+Aaj nu kaam <b>haju commit nathi karyu</b>.</div>
+
+<h3>Status</h3>
+<p>Excel na Q1 – Stakeholder na badha niyam (Business I no automatic niyam pan) puru thayu che.</p>
+
+</div>
+</body>
+</html>

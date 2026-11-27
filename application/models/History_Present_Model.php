@@ -55,6 +55,8 @@ class History_Present_Model extends CI_Model {
 	}
 	public function get_by_id($id)
 	{
+		$this->db->from($this->table);
+		$this->db->where('pa_h_pm_id', $id);
 		$query = $this->db->get();
 		return $query->row();
 	}

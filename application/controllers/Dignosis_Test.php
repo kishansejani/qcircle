@@ -46,11 +46,12 @@ class Dignosis_Test extends CI_Controller
             $dt_accept = "";
             $date = "";
             $dt_report = "";
-            $sql_dt = "select dt_id, pa_id, dt_test, dt_price, dt_report, dt_accept, date  from ". TBL_DIAGNOSIS_TEST ." where pa_id='$category->pa_id' order by add_date desc limit 1"; 
+            $sql_dt = "select dt_id, pa_id, dt_test, dt_price, dt_report, dt_accept, add_uid, date  from ". TBL_DIAGNOSIS_TEST ." where pa_id='$category->pa_id' order by add_date desc limit 1"; 
             $res_dt = $this->db->query($sql_dt);
             foreach ($res_dt->result_array() as $dt_data)
             {
-                $new_dt_id = $dt_data['dt_id']; 
+                $new_dt_id = $dt_data['dt_id'];
+                $last_row = (object) $dt_data; 
                 $dt_price = $dt_data['dt_price']; 
                 $dt_accept = $dt_data['dt_accept']; 
                 $date = $dt_data['date']; 
@@ -81,7 +82,9 @@ class Dignosis_Test extends CI_Controller
                 $row[] = '---';
             }  
             
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$new_dt_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>';
+            // QA10 - Diagnostic Test: Edit only for users who may change at least one field.
+            $row[] = (isset($last_row) && in_array(TRUE, $this->_editable($last_row, $category->pa_s_id), TRUE)) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$new_dt_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
+            unset($last_row);
             $data[] = $row;
         }
         $output = array(
@@ -101,8 +104,33 @@ class Dignosis_Test extends CI_Controller
         echo json_encode($data);
     } 
 
+    // QA10 - Diagnostic Test: Product - Add Doctor, Edit 21; Rate - Application (product price); Accept - Edit All (own record:
+    // the user who added it or the patient; the Administrator any); Report - Edit 21; Name - Application on edit.
+    private function _editable($row, $pa_s_id = NULL)
+    {
+        $uid = (int) $this->session->userdata('user_id');
+        if ($pa_s_id === NULL)
+        {
+            $pa = $this->db->query('SELECT pa_s_id FROM ' . TBL_PA . ' WHERE pa_id = ?', array((int) $row->pa_id))->row();
+            $pa_s_id = $pa ? $pa->pa_s_id : 0;
+        }
+        $own = (int) $row->add_uid === $uid || (int) $pa_s_id === $uid;
+        return array(
+            'dt_test' => rule_can_change('21'),
+            'dt_accept' => rule_can_change('All') && ($own || is_admin_user()),
+            'dt_report' => rule_can_change('21'),
+        );
+    }
+
     public function ajax_edit($id)
     {
+        $row = $this->category->get_by_id((int) $id);
+        $editable = $row ? $this->_editable($row) : array();
+        if(!in_array(TRUE, $editable, TRUE))
+        {
+            deny_json('You are not allowed to change this Diagnostic Test.');
+        }
+        $id = (int) $id;
         // $data['cg_data'] = $this->category->get_by_id($id); 
         // $data['pa_id'] =  $data['cg_data']->pa_id;
 
@@ -130,7 +158,8 @@ class Dignosis_Test extends CI_Controller
         $data['dt_test'] =  $dt_test;  
         $data['dt_price'] =  $dt_price;  
         $data['dt_accept'] =  $dt_accept;  
-        $data['dt_report'] =  $dt_report;  
+        $data['dt_report'] =  $dt_report;
+        $data['editable'] = $editable; // QA10 - Diagnostic Test
         echo json_encode($data);
     }
  
@@ -138,6 +167,50 @@ class Dignosis_Test extends CI_Controller
     {        
         date_default_timezone_set('Asia/Calcutta');
         $dt_id = $this->input->post('dt_id');
+        // QA10 - Diagnostic Test: Add by Doctor; on edit keep every field the user may not change.
+        $old = $dt_id > 0 ? $this->category->get_by_id((int) $dt_id) : NULL;
+        if($dt_id > 0 && !$old) deny_json('Diagnostic Test not found.');
+        if(!$old)
+        {
+            if(!rule_can_change('Doctor')) deny_json('You are not allowed to add a Diagnostic Test.');
+        }
+        else
+        {
+            $editable = $this->_editable($old);
+            if(!in_array(TRUE, $editable, TRUE)) deny_json('You are not allowed to change this Diagnostic Test.');
+            if(!$editable['dt_test']) $_POST['dt_test'] = $old->dt_test;
+            if(!$editable['dt_accept']) $_POST['dt_accept'] = $old->dt_accept;
+            if(!$editable['dt_report']) { unset($_FILES['dt_report']); $_POST['get_dt_report'] = $old->dt_report; }
+            $_POST['pa_id'] = $old->pa_id;
+        }
+        // Lock - Diagnostic Test: all data must be pinned (every field this user sets at this step is required),
+        // and the Report can be uploaded only after the customer accepts.
+        $_POST['get_dt_report'] = $old ? (string) $old->dt_report : ''; // the saved report, never a file name from the form
+        $has_report_file = !empty($_FILES['dt_report']['name']) && count(array_filter((array) $_FILES['dt_report']['name'])) > 0;
+        $accept = (string) $this->input->post('dt_accept');
+        $missing = array();
+        if(!$old && (int) $this->input->post('pa_id') <= 0) $missing[] = 'Name';
+        if((!$old || $editable['dt_test']) && (int) $this->input->post('dt_test') <= 0) $missing[] = 'Product';
+        if((!$old || $editable['dt_accept']) && !in_array($accept, array('Yes', 'No'), TRUE)) $missing[] = 'Accept';
+        if($missing)
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Please fill all fields: ".implode(', ', $missing)."."));
+            die;
+        }
+        if($has_report_file && $accept !== 'Yes')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Report can be uploaded only after the customer accepts."));
+            die;
+        }
+        if($accept === 'Yes' && (!$old || $editable['dt_report']) && !$has_report_file && $this->input->post('get_dt_report') === '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Please upload the Report."));
+            die;
+        }
+        // Rate (Application): the product's price; an unchanged product keeps its saved rate.
+        $product = $this->db->query('SELECT p_price, p_gst FROM ' . TBL_PRODUCTS . ' WHERE p_id = ?', array((int) $this->input->post('dt_test')))->row();
+        $_POST['dt_price'] = ($old && (string) $this->input->post('dt_test') === (string) $old->dt_test) ? $old->dt_price : ($product ? $product->p_price : '');
+        $_POST['dt_gst'] = $product ? $product->p_gst : '';
         $this->load->library('upload');
         $get_dt_report = $this->input->post('get_dt_report'); 
 
@@ -192,6 +265,7 @@ class Dignosis_Test extends CI_Controller
 
         if($dt_id > 0)
         {
+            unset($data['add_uid']); // keep who added it (owner for Accept)
             $this->category->update(array('dt_id' => $this->input->post('dt_id')), $data); 
             $im_unique_id = $this->input->post('dt_id');
         }

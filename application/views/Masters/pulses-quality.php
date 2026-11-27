@@ -28,7 +28,8 @@
                                                         </button>
                                                     </div>
                                                     <div class="modal-body">
-    <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>     
+    <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>
+        <?php echo form_input(array("name"=>"pq_id", "id"=>"pq_id", "type"=>"hidden")); ?>     
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
             <?php echo form_label('Clean', 'pq_clean'); ?>
             <?php echo form_dropdown('pq_clean', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="pq_clean", "tabindex"=>"1"'); ?>
@@ -69,8 +70,12 @@
                                                     <th>Clean</th>
                                                     <th>Seal</th>
                                                     <th>Colour</th>
-                                                    <th>Verification</th> 
-                                                    <th>Delete</th>
+<?php if(rule_can_view('4')) { /* QB2 - Pulses - Quality: Verification is viewed by employee 4 (and the Administrator) */ ?>
+                                                    <th>Verification</th>
+<?php } ?>
+<?php if(rule_can_change('31') || rule_can_view('Administrator')) { /* Edit: employee 31; Delete: Administrator */ ?>
+                                                    <th>Action</th>
+<?php } ?>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -82,6 +87,11 @@
                         </div> 
                     </div> 
                 </div>                
-    <?php $this->load->view('include/footer'); ?>  
+    <script>
+        // QB2 - Pulses - Quality: Add by a Producer; Action column (Edit by employee 31, Delete by the Administrator).
+        var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer') ? 'true' : 'false'; ?>;
+        var QUALITY_HAS_ACTION = <?php echo (rule_can_change('31') || rule_can_view('Administrator')) ? 'true' : 'false'; ?>;
+    </script>
+    <?php $this->load->view('include/footer'); ?>
 </body>
 </html>

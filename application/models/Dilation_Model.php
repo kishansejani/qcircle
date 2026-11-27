@@ -15,7 +15,7 @@ class Dilation_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		$column = array('c.pa_date', 'sh.s_name','c.pa_dilation','c.pa_dilation1','c.pa_dilation2','c.pa_dilation3');
+		$column = array('c.pa_date', 'sh.s_name','sh.s_code','c.pa_dilation','c.pa_dilation1','c.pa_dilation2','c.pa_dilation3');
 		$this->db->select('c.*, sh.s_name, sh.s_code') 
 		->from(TBL_PA . ' c')     
 		// ->join(TBL_H_PRODUCT . ' hp', 'hp.hp_id = c.pa_product', 'LEFT') 

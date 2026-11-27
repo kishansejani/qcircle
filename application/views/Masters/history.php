@@ -43,7 +43,9 @@
                                                     <th>Identification</th> 
                                                     <th>Diastolic</th> 
                                                     <th>Systolic</th>  
+                                                    <?php if(!empty($can_view_edit)) { // QA3 - History: Edit column - View: 3 ?>
                                                     <th>Edit</th>  
+                                                    <?php } ?>
                                                 </tr>
                                             </thead>
                                             <tbody>

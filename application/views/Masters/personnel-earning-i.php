@@ -31,21 +31,17 @@
                                     <div class="card-body">  
 <form class="custom-validation" action="#" id="form" name="form" method="post" enctype="multipart/form-data" accept-charset="utf-8" autocomplete="off">
     <div class="row"> 
-       <?php
-    $user_id = $this->session->userdata('user_id'); 
-    $u_type = $this->session->userdata('u_type'); 
-
-    if($u_type == "Admin") 
-    {
-?>  
+<?php if(rule_can_view('Administrator') && rule_can_change('Administrator')) { /* Q7 - Personnel Earning I: Personnel [Filter] - View / Edit Administrator */ ?>
         <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
             <?php echo form_dropdown('s_name', array('' => 'Select Personnel') + $stakeholder_array, '', 'class="form-control" tabindex="1" required id="s_name"'); ?>
             <ul class="parsley-errors-list filled" id="parsley-id-1"><li class="parsley-required">This field is required.</li></ul>
         </div>
-<?php }  ?>         
-       <!--  <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
+<?php } ?>
+<?php if(rule_can_view('Administrator') && rule_can_change('Administrator')) { /* Q7 - Personnel Earning I: Product [Filter] - View / Edit Administrator */ ?>
+        <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
             <?php echo form_dropdown('p_id', array('' => 'Select Product') + $product_array, '', 'class="form-control" tabindex="2" id="p_id"'); ?>
-        </div> -->
+        </div>
+<?php } ?>
         <div class="form-group col-sm-12 col-md-3 col-lg-3 col-xl-3"> 
             <div class="input-daterange input-group" id="datepicker6" data-date-format="dd M, yyyy" data-date-autoclose="true" data-provide="datepicker" data-date-container='#datepicker6'>
                 <input type="text" class="form-control" name="from_date" id="from_date" placeholder="Start Date" tabindex="3"/>
@@ -64,12 +60,7 @@
  </form>
                                         <style type="text/css"> 
                                         #data_info_filter { display:none; }                                      
-<?php
-    $user_id = $this->session->userdata('user_id'); 
-    $u_type = $this->session->userdata('u_type'); 
-    if($u_type == "Admin") 
-    {                                            
-?>
+<?php if(rule_can_view('Administrator')) { /* the Administrator sees every column (9) */ ?>
 #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:10%; text-align: left; }
 #data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:12%; text-align: left; }
 #data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:8%; text-align: left; }
@@ -79,35 +70,31 @@
 #data_info thead tr th:nth-child(7), #data_info tbody tr td:nth-child(7)  {width:8%; text-align: right; }
 #data_info thead tr th:nth-child(8), #data_info tbody tr td:nth-child(8)  {width:10%; text-align: right; }
 #data_info thead tr th:nth-child(9), #data_info tbody tr td:nth-child(9)  {width:10%; text-align: right; }
-<?php } else { ?>
-#data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:15%; text-align: left; }
-#data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:25%; text-align: left; }
-#data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:25%; text-align: left; }
-#data_info thead tr th:nth-child(4), #data_info tbody tr td:nth-child(4)  {width:10%; text-align: right; }
-#data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5)  {width:10%; text-align: right; }
+<?php } else { /* Personnel: every column except Personnel (8) */ ?>
+#data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:10%; text-align: left; }
+#data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:15%; text-align: left; }
+#data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:10%; text-align: left; }
+#data_info thead tr th:nth-child(4), #data_info tbody tr td:nth-child(4)  {width:15%; text-align: left; }
+#data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5)  {width:20%; text-align: left; }
 #data_info thead tr th:nth-child(6), #data_info tbody tr td:nth-child(6)  {width:10%; text-align: right; }
+#data_info thead tr th:nth-child(7), #data_info tbody tr td:nth-child(7)  {width:10%; text-align: right; }
+#data_info thead tr th:nth-child(8), #data_info tbody tr td:nth-child(8)  {width:10%; text-align: right; }
 <?php } ?> 
                                         </style>
                                         <table id="data_info" class="table table-bordered dt-responsive nowrap">
                                             <thead>
                                                 <tr>
-                                                    <th>Date</th>
-<?php
-    $user_id = $this->session->userdata('user_id'); 
-    $u_type = $this->session->userdata('u_type'); 
-
-    if($u_type == "Admin") 
-    {
-?>        
-                                                    <th>Name</th>
-                                                    <th>Identification</th>
-                                                    <th>Personnel</th>
-<?php }  ?>                                                    
-                                                    <th>Vertical</th>
-                                                    <th>Product</th>
-                                                    <th>Quantity</th>
-                                                    <th>Personnel Rate</th> 
-                                                    <th>Amount</th>  
+<?php /* Q7 - Personnel Earning I: View - Personnel; Personnel: Administrator. data-col = key of the search list (personnel-earning-i.js) */ ?>
+<?php if(rule_can_view('Personnel')) { ?>                                                    <th data-col="date">Date</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="name">Name</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="identification">Identification</th>
+<?php } if(rule_can_view('Administrator')) { ?>                                                    <th data-col="personnel">Personnel</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="vertical">Vertical</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="product">Product</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="qty">Quantity</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="rate">Personnel Rate</th>
+<?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="amount">Amount</th>
+<?php } ?>
                                                 </tr>
                                             </thead>
                                             <tbody>

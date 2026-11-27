@@ -11,7 +11,12 @@ class Income extends CI_Controller
         }        
 		$this->load->helper('url'); 
 		$this->load->model('Income_Master_Model');
-        $this->load->model('Income_Master_Model','category'); 
+        $this->load->model('Income_Master_Model','category');
+        // Q11 - Income: Date ... Amount, Verification - View: Administrator; Bill - View: 3 - 5 - 6 - 7.
+        if(!rule_can_view('Administrator') && !rule_can_view('3 - 5 - 6 - 7'))
+        {
+            show_error('You are not allowed to open Income.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -34,26 +39,42 @@ class Income extends CI_Controller
         $no = $_POST['start'] + 1;
         foreach ($list as $category) {
             $row = array();
-            $date = date("d-m-Y", strtotime($category->add_date));
-            $row[] = '<a type="button" data-id="'.$category->im_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$date.'</a> ';
-            $row[] = $category->s_name;
-            $row[] = $category->s_code; 
-            $row[] = $category->v_name; 
-            $row[] = $category->p_name;  
-            $row[] = $category->im_pa_amount;
-            $row[] = "---";
-            if($category->im_verification == 'Yes')   
+            $im_id = (int) $category->im_id;
+            // Q11 - Income: Date, Name, Identification, Vertical, Product, Amount - View: Administrator.
+            if(rule_can_view('Administrator'))
+            {
+                $date = date("d-m-Y", strtotime($category->add_date));
+                $row[] = '<a type="button" data-id="'.$im_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$date.'</a> ';
+                $row[] = html_escape($category->s_name);
+                $row[] = html_escape($category->s_code);
+                $row[] = html_escape($category->v_name);
+                $row[] = html_escape($category->p_name);
+                $row[] = html_escape($category->im_pa_amount);
+            }
+            // Bill - View: 3 - 5 - 6 - 7.
+            if(rule_can_view('3 - 5 - 6 - 7'))
+            {
+                $row[] = "---";
+            }
+            // Verification - View / Add / Edit: Administrator.
+            if(!rule_can_view('Administrator'))
+            {
+                // not shown
+            }
+            elseif(!rule_can_change('Administrator'))
+                $row[] = html_escape($category->im_verification);
+            elseif($category->im_verification == 'Yes')   
                 $row[] = '<div class="disable_div"> 
                 <div class="square-switch">
-                    <input type="checkbox" id="square-switch1'.$category->im_id .'" switch="bool" checked onclick="l_warning_1_deactive('."'".$category->im_id ."'".')"/>
-                    <label for="square-switch1'.$category->im_id .'" data-on-label="Yes"></label>
+                    <input type="checkbox" id="square-switch1'.$im_id.'" switch="bool" checked onclick="l_warning_1_deactive('."'".$im_id."'".')"/>
+                    <label for="square-switch1'.$im_id.'" data-on-label="Yes"></label>
                 </div>
             </div>';   
             else 
             $row[] = '<div class=""> 
                 <div class="square-switch">
-                    <input type="checkbox" id="square-switch1'.$category->im_id .'" switch="bool" onclick="verification('."'".$category->im_id ."'".')"/>
-                    <label for="square-switch1'.$category->im_id .'" data-off-label="No"></label>
+                    <input type="checkbox" id="square-switch1'.$im_id.'" switch="bool" onclick="verification('."'".$im_id."'".')"/>
+                    <label for="square-switch1'.$im_id.'" data-off-label="No"></label>
                 </div>
             </div>'; 
             $data[] = $row;
@@ -67,22 +88,30 @@ class Income extends CI_Controller
         echo json_encode($output);
     } 
 
+    // Q11 - Income: Verification - Add / Edit: Administrator.
     public function verification($id)
     {
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can verify Income.');
+        }
         date_default_timezone_set('Asia/Calcutta');
         $update_date = date("Y-m-d H:i:s");
-        $user_id = $this->session->userdata('user_id'); 
-        $sql = "update ". TBL_INCOME ." set im_verification='Yes', update_uid='".$user_id."', update_date='".$update_date."' where im_id ='".$id."'";   
-
-        $res = $this->db->query($sql);
+        $user_id = $this->session->userdata('user_id');
+        $this->db->where('im_id', (int) $id)->update(TBL_INCOME, array('im_verification' => 'Yes', 'update_uid' => $user_id, 'update_date' => $update_date));
 
         $response = array("status" => "ok", "heading" => "Update.", "message" => "Data Update Successfully.");
         echo json_encode($response);  
         die;
     }
 
-    function get_details() 
+    function get_details()
     {
+        // Q11 - Income: every detail shown here is View: Administrator.
+        if(!rule_can_view('Administrator'))
+        {
+            deny_json('You are not allowed to view Income details.');
+        }
         $html = '';
         if ($this->input->post('id') > 0) 
         {
@@ -90,14 +119,14 @@ class Income extends CI_Controller
             $quality_services_info = $this->category->get_details($id); 
 
             $f_date = date("d-m-Y", strtotime($quality_services_info->add_date)); 
-            $heading = $f_date." ".$quality_services_info->shname." Details"; 
+            $heading = $f_date." ".html_escape($quality_services_info->shname)." Details"; 
 
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
-            $html .= '<tr><th>Name</th><td>:</td><td>' . $quality_services_info->shname . '</td><th>Vertical</th><td>:</td><td>' . $quality_services_info->v_name . '</td></tr>';  
-            $html .= '<tr><th>Product</th><td>:</td><td>' . $quality_services_info->p_name . '</td><th>Qty</th><td>:</td><td>' . $quality_services_info->im_pa_qty . '</td></tr>';    
-            $html .= '<tr><th>Rate </th><td>:</td><td>' . $quality_services_info->im_pa_rate . '</td><th>GST </th><td>:</td><td>' . $quality_services_info->im_pa_gst . '</td></tr>';   
-            $html .= '<tr><th>Amount </th><td>:</td><td>' . $quality_services_info->im_pa_amount . '</td><th>Verification </th><td>:</td><td>' . $quality_services_info->im_verification . '</td></tr>';
+            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . html_escape($quality_services_info->s_code) . '</td></tr>';   
+            $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->shname) . '</td><th>Vertical</th><td>:</td><td>' . html_escape($quality_services_info->v_name) . '</td></tr>';  
+            $html .= '<tr><th>Product</th><td>:</td><td>' . html_escape($quality_services_info->p_name) . '</td><th>Qty</th><td>:</td><td>' . html_escape($quality_services_info->im_pa_qty) . '</td></tr>';    
+            $html .= '<tr><th>Rate </th><td>:</td><td>' . html_escape($quality_services_info->im_pa_rate) . '</td><th>GST </th><td>:</td><td>' . html_escape($quality_services_info->im_pa_gst) . '</td></tr>';   
+            $html .= '<tr><th>Amount </th><td>:</td><td>' . html_escape($quality_services_info->im_pa_amount) . '</td><th>Verification </th><td>:</td><td>' . html_escape($quality_services_info->im_verification) . '</td></tr>';
  
 
             $html .= '</table>';

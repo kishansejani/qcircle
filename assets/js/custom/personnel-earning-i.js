@@ -8,17 +8,8 @@ $(document).ready(function ()
         return {
             init:function(){
                $("#data_info").DataTable({
-                     "aoColumns": [
-                                {"mData": "date"},
-                                {"mData": "name"},
-                                {"mData": "identification"},
-                                {"mData": "personnel"}, 
-                                {"mData": "vertical"}, 
-                                {"mData": "product"}, 
-                                {"mData": "qty"},
-                                {"mData": "rate"}, 
-                                {"mData": "amount"}, 
-                    ],
+                     // Q7 - Personnel Earning I: only the columns of the table header (shown per the access rules).
+                     "aoColumns": $('#data_info thead th').map(function () { return {"mData": $(this).data('col')}; }).get(),
                     "lengthChange": true,
                     "iDisplayLength": 10,
                     "bDestroy": true,
@@ -31,8 +22,8 @@ $(document).ready(function ()
                     "fnServerData": function ( sSource, aoData, fnCallback ) {                             
                         aoData.push( { "name": "from_date", "value": $("#from_date").val() } );
                         aoData.push( { "name": "to_date", "value": $("#to_date").val() } );                             
-                        aoData.push( { "name": "s_name", "value": $("#s_name").val() } );                             
-                        // aoData.push( { "name": "p_id", "value": $("#p_id").val() } );                             
+                        aoData.push( { "name": "s_name", "value": $("#s_name").val() } );
+                        aoData.push( { "name": "p_id", "value": $("#p_id").val() } );
                         $.ajax( {
                             "dataType": 'json', 
                             "type": "POST", 
@@ -57,7 +48,8 @@ $(document).ready(function ()
 
     $(document).on('click', '#filter-search', function() 
     {  
-        var x = document.forms["form"]["s_name"].value;
+        // Personnel [Filter] is shown to the Administrator only; other users search by date.
+        var x = $("#s_name").length ? $("#s_name").val() : "-";
         if(x == "")
         {
             $(".parsley-errors-list").fadeIn(100); 
@@ -75,7 +67,7 @@ $(document).ready(function ()
         $(".parsley-errors-list").fadeOut(100);
         $('#from_date').val(''); 
         $('#to_date').val('');  
-        // $('#p_id').val(''); 
+        $('#p_id').val('');
         $('#s_name').val(''); 
     });
 

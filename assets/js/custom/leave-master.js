@@ -82,7 +82,8 @@ function edit_data(id)
             $('#modal').modal('show');
         },
         error: function (jqXHR, textStatus, errorThrown) {
-            alert('Error! Get data from database.');
+            $('.modal').modal('hide');
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
         }
     });
 }
@@ -310,7 +311,7 @@ $(document).on("click", ".delete_btn", function (event)
                             var tbl_name = returnData.tbl_name;
                             Swal.fire({
                                 title: "Cancelled",
-                                text: "Record can't delete, Because they are used in " + tbl_name + ".",
+                                text: returnData.message ? returnData.message : "Record can't delete, Because they are used in " + tbl_name + ".",
                                 icon: "error"
                             })
                             reload_table();

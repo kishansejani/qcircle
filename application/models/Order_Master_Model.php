@@ -17,7 +17,9 @@ class Order_Master_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			$column = array('t.add_date','sh.s_name','sh.s_code','s.p_name','t.o_p_price','t.o_p_qty','t.o_p_amount','t.o_p_subscribe','t.o_p_accept','t.o_p_feedback','t.t_id');
+			// Sortable column for each list column, in the order Order_Master::ajax_list shows them (QB1 - Order).			
+			$column = array('t.add_date','sh.s_name','sh.s_code','s.p_name','t.o_p_qty','t.o_p_price','t.o_p_amount','t.o_p_subscribe','t.o_p_accept');
+			if(rule_can_view('Administrator')) $column[] = 't.o_p_feedback'; // Feedback: View Administrator
 			$this->db->select('t.*, sh.s_name, sh.s_code, s.p_name, s.p_unit, s.p_price')
 			->from(TBL_AGRI_ORDER . ' t')
 			->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = t.add_uid', 'LEFT')
@@ -51,9 +53,9 @@ class Order_Master_Model extends CI_Model {
 			->like('t.o_p_subscribe', $term);	
 		 
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{
@@ -97,6 +99,11 @@ class Order_Master_Model extends CI_Model {
 		$this->db->where('t_id',$id);
 		$query = $this->db->get();
 		return $query->row();
+	}
+	// One order by its id (QB1 - Order: owner checks for Accept / Feedback / Edit).
+	public function get_order($id)
+	{
+		return $this->db->where('o_id', (int) $id)->get($this->table)->row();
 	}
 	public function get_product_data($id)
 	{

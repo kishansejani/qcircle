@@ -60,7 +60,7 @@
             <?php echo form_label('Amount', 'p_ol_p_amount'); ?>
             <?php echo form_input(array("name"=>"p_ol_p_amount", "id"=>"p_ol_p_amount", "class"=>"form-control", "required"=>"required", "readonly"=>"readonly"))?> 
         </div>   
-        <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12  ml-1">
+        <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12  ml-1" id="presentation_div">
             <?php echo form_label('Presentation', 'presentation'); ?>
             <div class="custom-control custom-radio  custom-control-right ml-2"> 
                 <input type="radio" id="p_img1" name="p_img_doc" class="custom-control-input p_img_doc" value="Old" checked>
@@ -105,7 +105,7 @@
                                                     <th>Date</th>
                                                     <th>Name</th>
                                                     <th>Identification</th>
-                                                    <th>Contact</th> 
+                                                    <?php if(rule_can_view('5')) { // Contact: View "5" (QA13 - Optical Lens) ?><th>Contact</th><?php } ?>
                                                     <th>Product</th>    
                                                     <th>Lens [Manufacturer]</th> 
                                                     <th>Lens [Kind]</th> 

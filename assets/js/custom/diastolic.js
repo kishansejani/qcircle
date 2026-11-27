@@ -55,7 +55,33 @@ function add_data()
     $(".modal-title").html('Add Data');
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
+    $('#form [name="id"]').val('');
 } 
+
+// Edit "Administrator" (Master 2 - History: Diastolic).
+function edit_data(id) 
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    if (!$('#form [name="id"]').length) { $('#form').append('<input type="hidden" name="id">'); }
+    $.ajax({
+        url: BASEURL + 'diastolic/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('#form [name="id"]').val(data.id);
+            $('[name="name"]').val(data.name);
+            $(".modal-title").html('Edit Data');
+            $('#submit').attr('disabled', false);
+            $("#submit").html('Update');
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
+}
 
 $('#form').submit(function (e) 
 {

@@ -16,7 +16,7 @@ class Surgery_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		$column = array('c.cg_date_2', 'sh.s_name','qp.p_name','c.cg_diopter','c.cg_eye','d.d_r_name','c.cg_aust_anti','c.cg_id');
+		$column = array('c.cg_date_2', 'sh.s_name','sh.s_code','qp.p_name','c.cg_diopter','c.cg_eye','d.s_name','c.sy_feedback','c.cg_id'); // same order as the list columns (QA17 - Surgery)
 		$this->db->select('c.*, sh.s_name, sh.s_code, qp.p_name, qp.p_price, d.s_name as doctor, di.d_name, e.e_name');
 		$this->db->from(TBL_COUNSELLING . ' c');
 		$this->db->join(TBL_PRODUCTS . ' qp', 'qp.p_id = c.cg_qp_id', 'LEFT');

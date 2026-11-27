@@ -36,17 +36,23 @@
                                         <table id="data_info" class="table table-bordered dt-responsive nowrap">
                                             <thead>
                                                 <tr> 
+<?php if(rule_can_view('Administrator')) { /* Q11 - Income: Date ... Amount - View: Administrator */ ?>
                                                     <th>Date</th>
                                                     <th>Name</th>
-                                                    <th>Identification</th> 
-                                                    <th>Vertical</th> 
-                                                    <th>Product</th> 
+                                                    <th>Identification</th>
+                                                    <th>Vertical</th>
+                                                    <th>Product</th>
                                                     <!-- <th>Qty</th>  -->
-                                                    <!-- <th>Rate</th> 
+                                                    <!-- <th>Rate</th>
                                                     <th>GST</th>  -->
-                                                    <th>Amount</th> 
-                                                    <th>Bill</th> 
-                                                    <th>Verification</th>  
+                                                    <th>Amount</th>
+<?php } ?>
+<?php if(rule_can_view('3 - 5 - 6 - 7')) { /* Q11 - Income: Bill - View: 3 - 5 - 6 - 7 */ ?>
+                                                    <th>Bill</th>
+<?php } ?>
+<?php if(rule_can_view('Administrator')) { /* Q11 - Income: Verification - View: Administrator */ ?>
+                                                    <th>Verification</th>
+<?php } ?>  
                                                 </tr>
                                             </thead>
                                             <tbody>

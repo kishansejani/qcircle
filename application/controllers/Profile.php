@@ -72,24 +72,72 @@ class Profile extends CI_Controller
         $formatOutput = 'Y-m-d'; 
         $this->load->library('upload');         
         $u_country = $this->input->post('u_country');   
+        // Lock - Stakeholder: "All data must be pinned" - every profile field the user edits is required.
+        $own = $this->db->select('s_type')->where('s_id', (int) $this->session->userdata('user_id'))->get(TBL_STAKEHOLDER)->row();
+        $required = array('um_name' => 'Name', 'um_mobile1' => 'Contact', 's_country' => 'Country', 's_state' => 'State', 's_city' => 'City',
+            's_pincode' => 'Pin', 's_dob' => 'Birth Date');
+        if($own && can_change_designation($own->s_type))
+        {
+            $required['s_type'] = 'Designation';
+        }
+        $check_type = ($own && can_change_designation($own->s_type)) ? $this->input->post('s_type') : ($own ? $own->s_type : NULL);
+        if(is_supplier_type($check_type))
+        {
+            $required['s_gst'] = 'Good Service Tax';
+        }
+        foreach($required as $field => $label)
+        {
+            if(trim((string) $this->input->post($field)) === '')
+            {
+                echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => $label." is required."));
+                die;
+            }
+        }
+        if(!DateTime::createFromFormat($formatInput, (string) $this->input->post('s_dob')))
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Birth Date is not valid."));
+            die;
+        }
         //$s_dob = date("Y-m-d", strtotime($this->input->post('s_dob'))); 
         $s_dob = DateTime::createFromFormat($formatInput, $this->input->post('s_dob'))->format($formatOutput);
          
-        $s_id = $this->input->post('um_id');  
-        $data = array( 
-            's_name' => $this->input->post('um_name'),  
-            's_mobile1' => $this->input->post('um_mobile1'),  
-            // 's_mobile2' => $this->input->post('um_mobile2'),  
-            's_gst' => $this->input->post('s_gst'),  
+        // Q1 - Stakeholder "Edit: All" = every user edits their own record, so always the logged-in user (the posted um_id is ignored).
+        $s_id = (int) $this->session->userdata('user_id');
+        $data = array(
+            's_name' => $this->input->post('um_name'),
+            's_mobile1' => $this->input->post('um_mobile1'),
+            // 's_mobile2' => $this->input->post('um_mobile2'),
             's_country' => $this->input->post('s_country'),  
             's_state' => $this->input->post('s_state'),  
             's_city' => $this->input->post('s_city'),  
             's_pincode' => $this->input->post('s_pincode'),  
             's_dob' => $s_dob,  
             'update_uid' => $this->session->userdata('user_id'),
-            'update_date' => date("Y-m-d H:i:s"),    
+            'update_date' => date("Y-m-d H:i:s"),
         );
-        $this->category->update_user_data(array('s_id ' => $s_id), $data); 
+        $target = $this->db->select('s_type')->where('s_id', (int) $s_id)->get(TBL_STAKEHOLDER)->row();
+        $new_type = $target ? $target->s_type : NULL;
+
+        // Designation: editable by everyone, limited to the sign-up choices; an Admin account keeps its designation (Q1 - Stakeholder).
+        $posted_type = $this->input->post('s_type');
+        if ($target && can_change_designation($target->s_type) && (array_key_exists((string) $posted_type, designation_options()) || $posted_type === $target->s_type))
+        {
+            $new_type = $posted_type;
+            $data['s_type'] = $new_type;
+        }
+
+        // Good Service Tax can only be edited on a Supplier record (Q1 - Stakeholder).
+        if (is_supplier_type($new_type))
+        {
+            $data['s_gst'] = $this->input->post('s_gst');
+        }
+        $this->category->update_user_data(array('s_id ' => $s_id), $data);
+
+        // Keep the logged-in user's session in step with their new designation.
+        if (isset($data['s_type']) && (int) $s_id === (int) $this->session->userdata('user_id'))
+        {
+            $this->session->set_userdata('u_type', $data['s_type']);
+        }
         $response = array("status" => "ok", "heading" => "Update", "message" => "Profile Update Successfully."); 
         echo json_encode($response);
         die;     

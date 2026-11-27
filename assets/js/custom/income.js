@@ -57,6 +57,10 @@ function verification(id)
             } else {
                 alert('Status Update Fail');
             }
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
+            reload_table();
         }
     });
 } 

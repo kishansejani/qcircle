@@ -53,6 +53,7 @@ function edit_data(id)
     $('#form').parsley().reset();
     $('#form')[0].reset();
     $(".modal-title").html('Update Optical Lens');
+    $('#presentation').attr('disabled', true).prop('required', false); // back to "Old" after the reset
     $('[name="p_ol_p_id"]').focus();
     $("#submit").html('Update');
     $('#submit').attr('disabled', false);
@@ -72,8 +73,13 @@ function edit_data(id)
             $('[name="p_ol_p_amount"]').val(data.p_ol_p_amount);  
             $('[name="p_ol_lens_manu"]').val(data.p_ol_lens_manu);  
             $('[name="p_ol_lens_kind"]').val(data.p_ol_lens_kind);    
-            $('[name="get_p_ol_p_pn"]').val(data.get_p_ol_p_pn);    
-            $("#btnSave").html('Update'); 
+            $('[name="get_p_ol_p_pn"]').val(data.get_p_ol_p_pn);
+            // QA13 - Optical Lens: only the fields this user may change are open (the server checks again).
+            var access = data.access || {};
+            $('#p_ol_p_id, #p_ol_lens_manu, #p_ol_lens_kind').prop('disabled', !access.product).prop('required', !!access.product);
+            $('#p_ol_p_qty').prop('readonly', !access.qty).prop('required', !!access.qty); // Lock: all data must be pinned
+            $('#presentation_div').toggle(!!access.presentation);
+            $("#btnSave").html('Update');
         },
         error: function (jqXHR, textStatus, errorThrown) {
             alert('Error! Get data from database.');
@@ -212,10 +218,10 @@ $(".p_img_doc").click(function () {
      var p_img_doc = $("input[name='p_img_doc']:checked").val();
      if(p_img_doc == "Old")
      {
-        $('#presentation').attr('disabled', true);
+        $('#presentation').attr('disabled', true).prop('required', false);
      }
      else
      {
-        $('#presentation').attr('disabled', false);  
+        $('#presentation').attr('disabled', false).prop('required', $('#get_p_ol_p_pn').val() == ''); // Lock: a new document must be chosen when none is saved
      }
 });

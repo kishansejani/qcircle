@@ -28,40 +28,44 @@
                                                         </button>
                                                     </div>
                                                     <div class="modal-body">
+    <?php // Q10 - Expense II: Vertical ... Amount - Add / Edit: 7 (others see them disabled in the Edit form).
+    $rec_dis = !empty($can_edit_record) ? '' : ' disabled'; ?>
     <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>    
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">
             <?php echo form_label('Vertical', 'em2_p_id'); ?>
-            <?php echo form_dropdown('em2_p_id', array('' => 'Select Vertical') + $vertical_array, '', 'class="form-control" tabindex="1" required id="em2_p_id"'); ?>
+            <?php echo form_dropdown('em2_p_id', array('' => 'Select Vertical') + $vertical_array, '', 'class="form-control" tabindex="1" required id="em2_p_id"'.$rec_dis); ?>
             <?php echo form_input(array("name"=>"em2_id", "id"=>"em2_id", "class"=>"form-control", "type"=>"hidden"))?>
         </div>   
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1">
             <?php echo form_label('Head I', 'em2_eh_id'); ?>
-            <?php echo form_dropdown('em2_eh_id', array('' => 'Select Head I') + $exp_head_array, '', 'class="form-control" tabindex="2" required id="em2_eh_id"'); ?>
+            <?php echo form_dropdown('em2_eh_id', array('' => 'Select Head I') + $exp_head_array, '', 'class="form-control" tabindex="2" required id="em2_eh_id"'.$rec_dis); ?>
         </div>  
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4">
             <?php echo form_label('Head II', 'em2_esh_id'); ?> 
-            <?php echo form_dropdown('em2_esh_id', array('' => 'Select Head II'), '', 'class="form-control em2_esh_id" required tabindex="3" id="em2_esh_id"'); ?>
+            <?php echo form_dropdown('em2_esh_id', array('' => 'Select Head II'), '', 'class="form-control em2_esh_id" required tabindex="3" id="em2_esh_id"'.$rec_dis); ?>
         </div> 
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">
             <?php echo form_label('Supplier', 'em2_s_id'); ?>
-            <?php echo form_dropdown('em2_s_id', array('' => 'Select') + $supplier_array, '', 'class="form-control" tabindex="4" required id="em2_s_id"'); ?> 
+            <?php echo form_dropdown('em2_s_id', array('' => 'Select') + $supplier_array, '', 'class="form-control" tabindex="4" required id="em2_s_id"'.$rec_dis); ?> 
         </div>   
           
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1">
             <?php echo form_label('Amount', 'em2_amount'); ?> 
-            <?php echo form_input(array("name"=>"em2_amount", "id"=>"em2_amount", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"4"));?>
+            <?php echo form_input(array("name"=>"em2_amount", "id"=>"em2_amount", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"4") + ($rec_dis ? array("disabled"=>"disabled") : array()));?>
         </div>   
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4">
             <?php echo form_label('Mode', 'em2_p_mode'); ?>
-            <?php echo form_dropdown('em2_p_mode', array('Cash' => 'Cash', 'Unified Payments Interface' => 'Unified Payments Interface'), '', 'class="form-control" tabindex="8" required id="em2_p_mode"'); ?> 
+            <?php echo form_dropdown('em2_p_mode', array('Cash' => 'Cash', 'Unified Payments Interface' => 'Unified Payments Interface'), '', 'class="form-control" tabindex="8" required id="em2_p_mode"'.$rec_dis); ?> 
         </div>            
+<?php if(!empty($can_edit_verification)) { /* Q10 - Expense II: Verification - Add / Edit: 6 */ ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">
             <?php echo form_label('Verification', 'em2_verification'); ?>
-            <?php echo form_dropdown('em2_verification', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" tabindex="10" required id="em2_verification"'); ?> 
-        </div>     
+            <?php echo form_dropdown('em2_verification', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" tabindex="10" required id="em2_verification"'); ?>
+        </div>
+<?php } ?>     
         <div class="form-group row col-sm-12 col-md-8 col-lg-8 col-xl-8 ml-0 pr-3">
             <?php echo form_label('Bill', 'em2_bill'); ?> 
-            <?php echo form_input(array("name"=>"em2_bill[]", "id"=>"em2_bill", "class"=>"form-control mr-1", "style"=>"height:43px", "type"=>"file", "required"=>"required", "tabindex"=>"11"))?> 
+            <?php echo form_input(array("name"=>"em2_bill[]", "id"=>"em2_bill", "class"=>"form-control mr-1", "style"=>"height:43px", "type"=>"file", "required"=>"required", "tabindex"=>"11") + ($rec_dis ? array("disabled"=>"disabled") : array()))?> 
             <?php echo form_input(array("name"=>"get_em2_bill", "id"=>"get_em2_bill", "type"=>"hidden"))?> 
         </div>
         <div class="row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1 mt-1 mb-2">
@@ -104,7 +108,10 @@
                                                     <th>Mode</th>  
                                                     <th>Verification</th> 
                                                     <th>Paid</th>  
-                                                    <th>Delete</th>  
+<?php $last_col = array(); if(!empty($can_edit_record) || !empty($can_edit_verification)) $last_col[] = 'Edit'; if(!empty($can_delete)) $last_col[] = 'Delete'; /* Q10 - Expense II: Delete - View: Administrator */ ?>
+<?php if($last_col) { ?>
+                                                    <th><?php echo implode(' / ', $last_col); ?></th>
+<?php } ?>  
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -116,6 +123,7 @@
                         </div> 
                     </div> 
                 </div>                
+    <script>var EXPENSE_II_ACCESS = {add: <?php echo !empty($can_edit_record) ? 'true' : 'false'; ?>};</script>
     <?php $this->load->view('include/footer'); ?>  
 </body>
 </html>

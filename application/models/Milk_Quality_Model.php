@@ -14,7 +14,9 @@ class Milk_Quality_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 		 
-			$column = array('t.add_date','t.mq_fat','t.mq_taste','t.mq_smell','t.mq_colour','t.mq_viscosity','t.mq_clean','t.mq_seal','t.mq_id');	
+			// Sortable column for each list column, in the order the list shows them (QB3 - Milk - Quality).
+			$column = array('t.add_date','t.mq_fat','t.mq_taste','t.mq_smell','t.mq_colour','t.mq_viscosity','t.mq_clean','t.mq_seal');
+			if(rule_can_view('4')) $column[] = 't.mq_verification';	
 			$this->db->select('t.*') 
 			->from(TBL_MILK_QUALITY . ' t')     
 			 
@@ -43,9 +45,9 @@ class Milk_Quality_Model extends CI_Model {
 			->like('t.mq_seal', $term);	
 		 
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{

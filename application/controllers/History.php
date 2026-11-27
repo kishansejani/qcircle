@@ -24,6 +24,8 @@ class History extends CI_Controller
         $data['button_title'] = "Add New";
         $data["diastolic_array"] = $this->Common->diastolic_array(1, 'array'); 
         $data["systolic_array"] = $this->Common->systolic_array(1, 'array'); 
+        // QA3 - History: the Edit column is shown to employee 0003 (View: 3) and the Administrator.
+        $data["can_view_edit"] = rule_can_view('3');
         $data['main_content'] = 'Masters/history';
         $this->load->view('main_content', $data); 
 	} 
@@ -42,13 +44,13 @@ class History extends CI_Controller
             $url_encrypt = base_url('history-edit')."/".$category->pa_id;
 
             if($category->s_code == "Qcircle")        
-                $row[] = '<a type="button" data-id="'.$category->pa_id.'"  data-toggle="modal" data-target="#viewDetails" class="edit_btn view_details">'.$category->s_name.'</a> '; 
+                $row[] = '<a type="button" data-id="'.$category->pa_id.'"  data-toggle="modal" data-target="#viewDetails" class="edit_btn view_details">'.html_escape($category->s_name).'</a> '; 
                 
                 // $row[] = '<a href="'.$url_encrypt.'" class="edit_btn">'.$category->s_name.'</a> '; 
             else
-                $row[] = '<a type="button" data-id="'.$category->pa_id.'"  data-toggle="modal" data-target="#viewDetails" class="edit_btn view_details">'.$category->s_name.'</a> '; 
+                $row[] = '<a type="button" data-id="'.$category->pa_id.'"  data-toggle="modal" data-target="#viewDetails" class="edit_btn view_details">'.html_escape($category->s_name).'</a> '; 
 
-            $row[] = $category->s_code; 
+            $row[] = html_escape($category->s_code); 
 
             // if($category->pa_h_pm_name == "") $row[] = "";
             // else $row[] = $category->pa_h_pm_name; 
@@ -63,12 +65,19 @@ class History extends CI_Controller
             // else $row[] = $category->pa_h_hiiim_name;  
 
             if($category->pa_h_d_name == "") $row[] = "";
-            else $row[] = $category->pa_h_d_name;  
+            else $row[] = html_escape($category->pa_h_d_name);  
 
             if($category->pa_h_s_name == "") $row[] = "";
-            else $row[] = $category->pa_h_s_name;  
+            else $row[] = html_escape($category->pa_h_s_name);  
 
-            $row[] = '<a href="'.$url_encrypt.'" class="edit_btn eb2"><i class="bx bx-edit"></i></a> '; 
+            // QA3 - History: Edit column - View: 3 (Administrator views), Edit: 3.
+            if(rule_can_view('3'))
+            {
+                if(rule_can_change('3'))
+                    $row[] = '<a href="'.$url_encrypt.'" class="edit_btn eb2"><i class="bx bx-edit"></i></a> '; 
+                else
+                    $row[] = '<a class="edit_btn eb2 disable_div"><i class="bx bx-edit"></i></a> ';
+            }
             
             $url = base_url();  
             $data[] = $row;
@@ -84,7 +93,12 @@ class History extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['l_data'] = $this->category->get_by_id($id);  
+        // QA3 - History: Edit: 3.
+        if(!rule_can_change('3'))
+        {
+            deny_json('Only employee 0003 can edit History.');
+        }
+        $data['l_data'] = $this->category->get_by_id((int) $id);  
         $data['pa_id'] =  $data['l_data']->pa_id;
         // $data['pa_h_present'] =  $data['l_data']->pa_h_present;
         // $data['pa_h_history1'] =  $data['l_data']->pa_h_history1; 
@@ -97,6 +111,12 @@ class History extends CI_Controller
 
     function edit_history($id) 
     { 
+        // QA3 - History: Systolic, Diastolic and the complaint answers (Yes) are edited by employee 0003 only.
+        if(!rule_can_change('3'))
+        {
+            show_error('You are not allowed to edit History.', 403, 'Access denied');
+        }
+        $id = (int) $id;
         $this->load->library('session');
         $this->load->helper('url');       
 
@@ -119,6 +139,11 @@ class History extends CI_Controller
 
     public function ajax_update()
     {
+        // QA3 - History: Edit: 3 (Date / Name / Identification / Problem stay Application).
+        if(!rule_can_change('3'))
+        {
+            deny_json('Only employee 0003 can edit History.');
+        }
         $data = array(  
             'pa_h_diastolic' => $this->input->post('pa_h_diastolic'), 
             'pa_h_systolic' => $this->input->post('pa_h_systolic'), 
@@ -154,14 +179,16 @@ class History extends CI_Controller
         $html = '';
         if ($this->input->post('id') > 0) 
         {
-            $id = $this->input->post('id');
+            $id = (int) $this->input->post('id');
             $quality_services_info = $this->category->get_details($id); 
+            // QA3 - History: the complaint answers (Yes) - View: 3 (and the Administrator); Problem names - View: All.
+            $can_view_yes = rule_can_view('3');
 
-            $heading = $quality_services_info->s_name." History"; 
+            $heading = html_escape($quality_services_info->s_name)." History"; 
 
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Diastolic</th><td></td><td>' . $quality_services_info->pa_h_d_name . '</td></tr>';   
-            $html .= '<tr><th>Systolic</th><td></td><td>' . $quality_services_info->pa_h_s_name . '</td></tr>';   
+            $html .= '<tr><th>Diastolic</th><td></td><td>' . html_escape($quality_services_info->pa_h_d_name) . '</td></tr>';   
+            $html .= '<tr><th>Systolic</th><td></td><td>' . html_escape($quality_services_info->pa_h_s_name) . '</td></tr>';   
             $html .= '<tr><th colspan="3" style="color: #0016A3; background-color: #e3e0e0;">Complaint</th></tr>';   
  
             $sql_hp = "SELECT * FROM ". TBL_H_PRESENT ." WHERE status='1' order by pa_h_pm_name ASC"; 
@@ -180,7 +207,7 @@ class History extends CI_Controller
                          $pa_h_complain_status =  $sql_query->pa_h_complain_status;  
                     } 
 
-                    $html .= '<tr><th>' . $pa_h_pm_name . '</th><td></td><td>' . $pa_h_complain_status . '</td></tr>';   
+                    $html .= '<tr><th>' . html_escape($pa_h_pm_name) . '</th><td></td><td>' . ($can_view_yes ? html_escape($pa_h_complain_status) : '') . '</td></tr>';   
                 }
             } 
 

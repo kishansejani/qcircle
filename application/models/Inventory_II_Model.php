@@ -11,24 +11,28 @@ class Inventory_II_Model extends CI_Model {
 	}
 	private function _get_datatables_query($term='')
 	{  
-		$column = array('l.i2_product','l.i2_location','s.s_name','l.i2_id');	
+		// Sortable column for each list column, in the order Inventory_II::ajax_list shows them (Q15 - Inventory II).
+		$column = array('l.i2_product','l.i2_location');
+		if(rule_can_view('Administrator')) $column[] = 's.s_name';
 		$this->db->select('l.*, s.s_name') 
 		->from(TBL_INV_II . ' l')     
 		->join(TBL_STAKEHOLDER . ' s', 's.s_id = l.i2_personnel', 'LEFT') 
 		// ->join(TBL_STAKEHOLDER . ' s1', 's1.s_id = l.l_substitute_id', 'LEFT') 
 		 
 		->or_where('l.publish', "1")
-		->like('l.i2_product', $term)
-		 
-		->or_where('l.publish', "1")
-		->like('s.s_name', $term)
-		 
-		->or_where('l.publish', "1")
+		->like('l.i2_product', $term);
+		// Personnel is searched only by those who see it (Q15 - Inventory II: View Administrator).
+		if(rule_can_view('Administrator'))
+		{
+			$this->db->or_where('l.publish', "1")
+			->like('s.s_name', $term);
+		}
+		$this->db->or_where('l.publish', "1")
 		->like('l.i2_location', $term);		
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{

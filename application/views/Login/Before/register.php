@@ -102,7 +102,7 @@
                                     <div class="col-sm-12 col-md-4 col-lg-4">
                                         <div class="form-group">
                                             <label for="s_pincode">Pincode</label>
-                                            <input type="text" class="form-control" name="s_pincode" id="s_pincode" placeholder="Enter Pincode" data-parsley-pattern="[0-9]{6}"  maxlength="6" tabindex="9" onfocus="this.setAttribute('autocomplete', 'none');">
+                                            <input type="text" class="form-control" name="s_pincode" id="s_pincode" placeholder="Enter Pincode" required data-parsley-pattern="[0-9]{6}"  maxlength="6" tabindex="9" onfocus="this.setAttribute('autocomplete', 'none');">
                                         </div>
                                     </div>
                                     <div class="col-sm-12 col-md-4 col-lg-4">

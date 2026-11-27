@@ -44,8 +44,9 @@ class Diagnosis_I extends CI_Controller
 
             $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_name.'</a> ';   
             $row[] = $category->s_code; 
-            $row[] = $category->d_name; 
-            $row[] = $category->pa_d1_treatment; 
+            $row[] = html_escape($category->d_name); 
+            // QA8 - Diagnosis I: Treatment is viewed by 21 only (the Administrator views everything).
+            if(rule_can_view('21')) $row[] = html_escape($category->pa_d1_treatment); 
             if($category->pa_d1_const_date_2 == "")
                 $row[] = "";
             else
@@ -56,7 +57,8 @@ class Diagnosis_I extends CI_Controller
             else
                 $row[] = date("d-m-Y", strtotime($category->pa_d1_const_date_3));
 
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit" title="Edit"></i></a>';   
+            // QA8 - Diagnosis I: Add by Doctor, Edit by 21.
+            $row[] = $this->_can_change($category) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit" title="Edit"></i></a>' : '';   
 
             $data[] = $row;
         }
@@ -69,8 +71,28 @@ class Diagnosis_I extends CI_Controller
         echo json_encode($output);
     }  
 
+    // QA8 - Diagnosis I: Diagnosis, Treatment, Product, Frequency, Day, Product - Eye - Instil, Eye, Quantity,
+    // Consultation 2 and 3: Add by Doctor (Diagnosis I not saved yet), Edit by 21. Rate and Amount are Application.
+    private function _can_change($pa)
+    {
+        if(!$pa) return FALSE;
+        $added = !empty($pa->pa_d1_date);
+        return $added ? rule_can_change('21') : rule_can_change('Doctor');
+    }
+
     public function ajax_update()
     {        
+        $pa = $this->category->get_by_id((int) $this->input->post('pa_id'));
+        if(!$this->_can_change($pa))
+        {
+            deny_json('You are not allowed to change Diagnosis I.');
+        }
+        $_POST['pa_id'] = $pa->pa_id;
+        // QA8 - Diagnosis I: Rate / Amount (Application) are worked out from the product, never taken from the form.
+        $product = $this->db->query('SELECT p_price, p_gst FROM ' . TBL_PRODUCTS . ' WHERE p_id = ?', array((int) $this->input->post('pa_d1_p_id')))->row();
+        $_POST['pa_d1_p_rate'] = $product ? $product->p_price : '';
+        $_POST['pa_d1_p_gst'] = $product ? $product->p_gst : '';
+        $_POST['pa_d1_p_amount'] = $product ? number_format((float) $this->input->post('pa_d1_p_qty') * (float) $product->p_price, 2, '.', '') : '';
 
         date_default_timezone_set('Asia/Calcutta');
         $formatInput = 'd M, Y';
@@ -78,10 +100,33 @@ class Diagnosis_I extends CI_Controller
         // $pa_d1_const_date_2 = DateTime::createFromFormat($formatInput, $this->input->post('pa_d1_const_date_2'))->format($formatOutput);
         // $pa_d1_const_date_3 = DateTime::createFromFormat($formatInput, $this->input->post('pa_d1_const_date_3'))->format($formatOutput);
 
-        if(!empty($this->input->post('pa_d1_const_date_2')))  { $pa_d1_const_date_2 = DateTime::createFromFormat($formatInput, $this->input->post('pa_d1_const_date_2'))->format($formatOutput);  }
-        else { $pa_d1_const_date_2 = NULL; }
-        if(!empty($this->input->post('pa_d1_const_date_3')))  { $pa_d1_const_date_3 = DateTime::createFromFormat($formatInput, $this->input->post('pa_d1_const_date_3'))->format($formatOutput);  }
-        else { $pa_d1_const_date_3 = NULL; }
+        // A date that cannot be read is refused instead of failing.
+        $consult = array();
+        foreach (array(2, 3) as $n)
+        {
+            $raw = trim((string) $this->input->post('pa_d1_const_date_'.$n));
+            $obj = $raw === '' ? NULL : DateTime::createFromFormat($formatInput, $raw);
+            if($obj === FALSE)
+            {
+                echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please choose a valid date for Consultation ".$n."."));
+                die;
+            }
+            $consult[$n] = $obj ? $obj->format($formatOutput) : NULL;
+        }
+        $pa_d1_const_date_2 = $consult[2];
+        $pa_d1_const_date_3 = $consult[3];
+        // With Treatment "Yes" the form requires both consultation dates; the server requires them too.
+        if($this->input->post('pa_d1_treatment') == 'Yes' && ($pa_d1_const_date_2 === NULL || $pa_d1_const_date_3 === NULL))
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please choose the Consultation 2 and Consultation 3 dates."));
+            die;
+        }
+        // Lock - Diagnosis I: Consultation 3 cannot happen on the same day as Consultation 2.
+        if($pa_d1_const_date_2 !== NULL && $pa_d1_const_date_2 === $pa_d1_const_date_3)
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Consultation 3 cannot be on the same day as Consultation 2."));
+            die;
+        }
 
         $data = array(
             'pa_d1_d_id' => $this->input->post('pa_d1_d_id'),  
@@ -162,7 +207,12 @@ class Diagnosis_I extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['get_data'] = $this->category->get_by_id($id); 
+        $data['get_data'] = $this->category->get_by_id((int) $id); 
+        // QA8 - Diagnosis I: Add by Doctor, Edit by 21.
+        if(!$this->_can_change($data['get_data']))
+        {
+            deny_json('You are not allowed to change Diagnosis I.');
+        }
         $data['pa_id'] =  $data['get_data']->pa_id; 
 
         if(!empty($data['get_data']->pa_d1_const_date_2))  { $pa_d1_const_date_2 = date("d M, Y", strtotime($data['get_data']->pa_d1_const_date_2));  }
@@ -185,6 +235,7 @@ class Diagnosis_I extends CI_Controller
         $data['pa_d1_p_eye'] =  $data['get_data']->pa_d1_p_eye; 
 
         
+        unset($data['get_data']); // the whole appointment row is not sent to the browser
         echo json_encode($data);
     } 
 
@@ -212,18 +263,30 @@ class Diagnosis_I extends CI_Controller
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
             $html .= '<tr><th>Date</th><td>:</td><td>' . $pa_d1_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
 
-            $html .= '<tr><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td><th>Diagnosis</th><td>:</td><td>' . $quality_services_info->d_name . '</td></tr>';   
-            $html .= '<tr><th>Treatment</th><td>:</td><td>' . $quality_services_info->pa_d1_treatment . '</td><th>Product</th><td>:</td><td>' . $quality_services_info->p_name . '</td></tr>';   
-            
-            $html .= '<tr><th>Rate</th><td>:</td><td>' . $quality_services_info->pa_d1_p_rate . '</td><th>Quantity</th><td>:</td><td>' . $quality_services_info->pa_d1_p_qty . '</td></tr>'; 
-
-            $html .= '<tr><th>Amount</th><td>:</td><td>' . $quality_services_info->pa_d1_p_amount . '</td><th>Frequncy</th><td>:</td><td>' . $quality_services_info->pa_d1_p_freq . '</td></tr>';
-
-            $html .= '<tr><th>Day</th><td>:</td><td>' . $quality_services_info->pa_d1_p_day . '</td><th>Product - Eye - Instil</th><td>:</td><td>' . $quality_services_info->pa_d1_p_pei . '</td></tr>'; 
-
-            $html .= '<tr><th>Eye</th><td>:</td><td>' . $quality_services_info->pa_d1_p_eye . '</td><th>Consultation 2</th><td>:</td><td>' . $pa_d1_const_date_2 . '</td></tr>'; 
-              
-            $html .= '<tr><th>Consultation 3</th><td>:</td><td>' . $pa_d1_const_date_3 . '</td><th> </th><td></td><td></td></tr>'; 
+            // QA8 - Diagnosis I: Treatment, Product, Rate, Quantity, Amount, Frequency, Day, Product - Eye - Instil and Eye are viewed by 21 only.
+            $q = $quality_services_info;
+            $cells = array(array('Name', $q->s_name), array('Diagnosis', $q->d_name));
+            if(rule_can_view('21'))
+            {
+                $cells[] = array('Treatment', $q->pa_d1_treatment);
+                $cells[] = array('Product', $q->p_name);
+                $cells[] = array('Rate', $q->pa_d1_p_rate);
+                $cells[] = array('Quantity', $q->pa_d1_p_qty);
+                $cells[] = array('Amount', $q->pa_d1_p_amount);
+                $cells[] = array('Frequncy', $q->pa_d1_p_freq);
+                $cells[] = array('Day', $q->pa_d1_p_day);
+                $cells[] = array('Product - Eye - Instil', $q->pa_d1_p_pei);
+                $cells[] = array('Eye', $q->pa_d1_p_eye);
+            }
+            $cells[] = array('Consultation 2', $pa_d1_const_date_2);
+            $cells[] = array('Consultation 3', $pa_d1_const_date_3);
+            foreach (array_chunk($cells, 2) as $pair)
+            {
+                $html .= '<tr>';
+                foreach ($pair as $c) $html .= '<th>' . $c[0] . '</th><td>:</td><td>' . html_escape($c[1]) . '</td>';
+                if (count($pair) == 1) $html .= '<th> </th><td></td><td></td>';
+                $html .= '</tr>';
+            }
                
             $html .= '</table>';
             $response = array("status" => "ok", "heading" => $heading, "message" => "", 'html' => $html);

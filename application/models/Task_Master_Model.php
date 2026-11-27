@@ -72,9 +72,10 @@ class Task_Master_Model extends CI_Model {
 		}
 				
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		$column = $this->sort_columns();
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{
@@ -114,6 +115,19 @@ class Task_Master_Model extends CI_Model {
 		}
 		return $this->db->count_all_results(); 
 		
+	}
+	// Sort column of every visible list column, same order as Task_Master::ajax_list (Q5 - Task).
+	private function sort_columns()
+	{
+		$column = array();
+		if(rule_can_view('Personnel')) $column[] = 't.t_name';
+		if(rule_can_view('Personnel')) $column[] = 's.s_name';
+		if(rule_can_view('Personnel')) $column[] = 't.frequency';
+		if(rule_can_view('Personnel')) $column[] = 't.t_start_dt';
+		if(rule_can_view('Personnel')) $column[] = 't.t_end_dt';
+		if(rule_can_view('Personnel')) $column[] = 't.status';
+		if(rule_can_view('Personnel')) $column[] = 't.verified';
+		return $column;
 	}
 	public function get_by_id($id)
 	{

@@ -12,6 +12,11 @@ class Leave_Master extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Leave_Master_Model');
         $this->load->model('Leave_Master_Model','category'); 
+        // Q4 - Leave: Personnel and Doctor (and the Administrator, who sets the warnings).
+        if(!can_access_leave())
+        {
+            show_error('You are not allowed to open Leave.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -36,7 +41,7 @@ class Leave_Master extends CI_Controller
             $row = array();
             // $row[] = $no++;
             $row[] = date("d-m-Y", strtotime($category->l_dt));
-            $row[] = $category->s_name;
+            $row[] = html_escape($category->s_name);
             // $row[] = $category->l_substitute_id;
             // $row[] = $category->l_warning_1;
             // $row[] = $category->l_warning_2;
@@ -76,7 +81,7 @@ class Leave_Master extends CI_Controller
                 <div class="square-switch">
                     <input type="checkbox" id="square-switch'.$category->l_id.'" switch="bool" checked/>
                     <label for="square-switch'.$category->l_id.'" class="l_substitute_coming" data-on-label="Coming"></label><span>
-                '.$l_substitute_details."</span></div>";   
+                '.html_escape($l_substitute_details)."</span></div>";   
             else 
             $row[] = '<div class=" '.$div_status_sub.'"> 
                 <div class="square-switch">
@@ -159,18 +164,14 @@ class Leave_Master extends CI_Controller
             </div>'; 
 
             
-            if ($leave_date > $current_date && $u_type != "Admin")
-            { 
-                $row[] = '<a class="delete_btn" data-id="'.$category->l_id.'"><i class="bx bx-trash"></i></a>';
-            }
-            else if ($leave_date < $current_date && $u_type != "Admin")
-            { 
-                $row[] = '<a class="delete_btn disable_div"><i class="bx bx-trash"></i></a>';
-            }
-            else
+            // Edit Date / Delete: Personnel or Doctor, own upcoming leave (Q4 - Leave).
+            $action = '';
+            if (can_change_own_leave($category))
             {
-                $row[] = '<a class="delete_btn" data-id="'.$category->l_id.'"><i class="bx bx-trash"></i></a>';
-            }  
+                $action .= '<a href="javascript:void(0);" onclick="edit_data('."'".$category->l_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a> ';
+                $action .= '<a class="delete_btn" data-id="'.$category->l_id.'"><i class="bx bx-trash"></i></a>';
+            }
+            $row[] = $action;
 
             $data[] = $row;
         }
@@ -234,7 +235,13 @@ class Leave_Master extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['l_data'] = $this->category->get_by_id($id);
+        $data['l_data'] = $this->category->get_by_id((int) $id);
+        if(!can_change_own_leave($data['l_data']))
+        {
+            $this->output->set_status_header(403);
+            echo json_encode(array("status" => "not", "message" => "You can only edit your own upcoming leave."));
+            die;
+        }
         if(!empty($data['l_data']->l_dt))  { $l_dt = date("d M, Y", strtotime($data['l_data']->l_dt));  }
         $data['l_id'] =  $data['l_data']->l_id;
         $data['l_dt'] =  $l_dt;
@@ -247,6 +254,14 @@ class Leave_Master extends CI_Controller
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d'; 
         $l_dt = DateTime::createFromFormat($formatInput, $this->input->post('l_dt'))->format($formatOutput);
+
+        // Edit Date: Personnel or Doctor, own upcoming leave (Q4 - Leave).
+        $leave = $this->category->get_by_id((int) $this->input->post('l_id'));
+        if(!can_change_own_leave($leave))
+        {
+            echo json_encode(array("status" => "alert", "heading" => "Not Update", "message" => "You can only edit your own upcoming leave."));
+            die;
+        }
         
         $current_date = strtotime(date("Y-m-d"));
         $leave_date = strtotime('0 day', strtotime($l_dt));
@@ -260,7 +275,7 @@ class Leave_Master extends CI_Controller
                 'update_uid' => $this->session->userdata('user_id'),
                 'update_date' => date("Y-m-d H:i:s"),  
             );
-            $this->category->update(array('l_id' => $this->input->post('l_id')), $data); 
+            $this->category->update(array('l_id' => (int) $leave->l_id), $data); 
             $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully.");
         }
         else
@@ -275,102 +290,112 @@ class Leave_Master extends CI_Controller
     {
         $user_id = $this->session->userdata('user_id');
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_substitute_status='Coming', l_substitute_id='".$user_id."' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        // Substitute: another user, on an upcoming leave that has no substitute yet (Q4 - Leave).
+        $leave = $this->category->get_by_id((int) $id);
+        if(!$leave || (int) $leave->add_uid === (int) $user_id || $leave->l_substitute_status !== 'Not Coming' || !is_upcoming_leave($leave))
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_substitute_status' => 'Coming', 'l_substitute_id' => $user_id));
         $data[] = "sucess";
         die(json_encode($data));
     }
  
     public function l_warning_1_active($id)
     {
-
+        // Warning I: Administrator only (Q4 - Leave).
+        if(!is_admin_user())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_warning_1='Yes' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_warning_1' => 'Yes'));
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function l_warning_1_deactive($id)
     {
+        // Warning I: Administrator only (Q4 - Leave).
+        if(!is_admin_user())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_warning_1='No' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_warning_1' => 'No'));
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function l_warning_2_active($id)
     {
-
+        // Warning II: Administrator only (Q4 - Leave).
+        if(!is_admin_user())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_warning_2='Yes' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_warning_2' => 'Yes'));
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function l_warning_2_deactive($id)
     {
+        // Warning II: Administrator only (Q4 - Leave).
+        if(!is_admin_user())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_warning_2='No' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_warning_2' => 'No'));
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function l_warning_3_active($id)
     {
-
+        // Warning III: Administrator only (Q4 - Leave).
+        if(!is_admin_user())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_warning_3='Yes' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_warning_3' => 'Yes'));
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function l_warning_3_deactive($id)
     {
+        // Warning III: Administrator only (Q4 - Leave).
+        if(!is_admin_user())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("not allowed")));
+        }
         $data = array();
-        $sql = "update ". TBL_LEAVE ." set l_warning_3='No' where l_id ='".$id."'";       
-        // print_r($id);
-        // print_r($sql);
-        // die();
-        // exit();
-        $res = $this->db->query($sql);
+        $this->db->where('l_id', (int) $id)->update(TBL_LEAVE, array('l_warning_3' => 'No'));
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function ajax_delete($id)
     {     
-        $gel_id = $id; 
+        // Delete: Personnel or Doctor, own upcoming leave (Q4 - Leave).
+        if(!can_change_own_leave($this->category->get_by_id((int) $id)))
+        {
+            echo json_encode(array("status" => "not", "tbl_name" => "", "message" => "You can only delete your own upcoming leave."));
+            die;
+        }
         $response = array("status" => "ok", "heading" => "Delete successfully.", "message" => "Record Delete Successfully.");
-        $this->category->delete_by_id($id); 
+        $this->category->delete_by_id((int) $id); 
         echo json_encode($response);  
         die;
     }

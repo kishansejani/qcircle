@@ -74,7 +74,7 @@
 
         <div class="form-group row col-sm-12 col-md-3 col-lg-3 col-xl-3 ml-1">
             <?php echo form_label('Consent', 'sy_consent'); ?>
-            <?php echo form_dropdown('sy_consent', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="sy_consent", "tabindex"=>"16"'); ?>    
+            <?php echo form_dropdown('sy_consent', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="sy_consent" disabled="disabled", "tabindex"=>"16"'); ?>    
         </div> 
         <div class="form-group row col-sm-12 col-md-3 col-lg-3 col-xl-3 ml-1">
             <?php echo form_label('Arthritis', 'cg_arthritis'); ?>

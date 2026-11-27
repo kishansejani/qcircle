@@ -12,8 +12,9 @@ class Stakeholder_Model extends CI_Model {
 	}
 	private function _get_datatables_query($term='')
 	{  
-		$column = array('s.s_code','s.s_name','s.s_type','s.s_mobile1','s.s_dob','ci.city_name','s.s_pincode','s.s_business1','s.s_p_v','s.s_gst',);	
-		$this->db->select('s.*, co.name as country, co.phonecode as phonecode, st.state_name as state, ci.city_name as city') 
+		$column = array('s.s_code','s.s_name','s.s_type','s.s_mobile1','s.s_dob','ci.city_name','s.s_pincode','business1_auto','s.s_p_v','s.s_gst',);	
+		$this->db->select('s.*, co.name as country, co.phonecode as phonecode, st.state_name as state, ci.city_name as city')
+		->select(business_i_sql('s.s_id') . ' AS business1_auto', FALSE)
 		->from(TBL_STAKEHOLDER . ' s')     
 		->join(TBL_COUNTRIES . ' co', 'co.id = s.s_country', 'LEFT')
 		->join(TBL_STATES . ' st', 'st.id = s.s_state', 'LEFT')
@@ -48,10 +49,8 @@ class Stakeholder_Model extends CI_Model {
 		->like('s.s_dob', $term)  
 		 
 		->or_where('s.s_type !=', "Admin")
-		->like('s.s_pincode', $term)  
-		 
-		->or_where('s.s_type !=', "Admin")
-		->like('s.s_gst', $term)  ;		
+		->like('s.s_pincode', $term)  ;
+		// Good Service Tax is not searchable here: it is visible to Suppliers only (Q1 - Stakeholder).
 		
 		if(isset($_REQUEST['order'])) // here order processing
 		{
@@ -122,7 +121,15 @@ class Stakeholder_Model extends CI_Model {
 		return $this->db->affected_rows();
 	}
 
-	function get_details($id) 
+	// Next Identification in the numeric sequence (0001, 0002, ...). Non-numeric codes such as "Qcircle" are ignored.
+	public function next_s_code()
+	{
+		$row = $this->db->query("SELECT MAX(CAST(s_code AS UNSIGNED)) AS last_code FROM ". TBL_STAKEHOLDER ." WHERE s_code REGEXP '^[0-9]+$'")->row();
+		$last = ($row && $row->last_code) ? (int) $row->last_code : 0;
+		return sprintf('%04u', $last + 1);
+	}
+
+	function get_details($id)
   	{	
       	$this->db->select("s.*, co.name as country, st.state_name as state, ci.city_name as city");
 		$this->db->where('s.s_id', $id);  

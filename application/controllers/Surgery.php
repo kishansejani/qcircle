@@ -11,7 +11,29 @@ class Surgery extends CI_Controller
         }        
         $this->load->helper('url'); 
         $this->load->model('Surgery_Model');
-        $this->load->model('Surgery_Model','category'); 
+        $this->load->model('Surgery_Model','category');
+        // QA17 - Surgery: every View cell is "7" (the Administrator views everything).
+        // The patient's surgery feedback (also sent from the Counselling page) is not in the sheet and stays open.
+        if($this->router->fetch_method() !== 'feedback' && !rule_can_view('7'))
+        {
+            show_error('You are not allowed to open Surgery.', 403, 'Access denied');
+        }
+    }
+
+    /*
+    | QA17 - Surgery: Accessory, Washroom, Gown, Cap, Sock, Verification are added by "2" (before the surgery
+    | checklist is first saved, sy_update_date empty) and edited by "7" afterwards.
+    | Date ... Arthritis (incl. Consent): "Application [Counselling: ...]", never changed here.
+    */
+    private function sy_access($cg)
+    {
+        $rule = empty($cg->sy_update_date) ? '2' : '7';
+        $access = array();
+        foreach(array('sy_accessory','sy_washroom','sy_gown','sy_cap','sy_sock','sy_verification') as $field)
+        {
+            $access[$field] = rule_can_change($rule);
+        }
+        return $access;
     }
     
     public function index()
@@ -54,13 +76,13 @@ class Surgery extends CI_Controller
             $row = array();
             // $row[] = $no++;
             $row[] = date("d-m-Y", strtotime($category->cg_date_2));   
-            $row[] = '<a type="button" data-id="'.$category->cg_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_name.'</a> ';
-            $row[] = $category->s_code;  
-            $row[] = $category->p_name;  
-            $row[] = $category->cg_diopter;  
-            $row[] = $category->e_name;  
-            $row[] = $category->doctor;
-            $row[] = $category->sy_feedback;
+            $row[] = '<a type="button" data-id="'.$category->cg_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';
+            $row[] = html_escape($category->s_code);
+            $row[] = html_escape($category->p_name);
+            $row[] = html_escape($category->cg_diopter);
+            $row[] = html_escape($category->e_name);
+            $row[] = html_escape($category->doctor);
+            $row[] = html_escape($category->sy_feedback);
             // $row[] = $category->cg_aust_anti; 
 
             $get_date = strtotime($category->cg_date_2);   
@@ -75,7 +97,8 @@ class Surgery extends CI_Controller
             } 
 
 
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->cg_id."'".')" class="'.$div_status_sub.' edit_btn"><i class="bx bx-edit"></i></a>'; 
+            // Edit: on the surgery date, only for a user who may change the checklist (QA17 - Surgery).
+            $row[] = in_array(TRUE, $this->sy_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->cg_id."'".')" class="'.$div_status_sub.' edit_btn"><i class="bx bx-edit"></i></a>' : '';
 
             $data[] = $row;
         }
@@ -98,21 +121,35 @@ class Surgery extends CI_Controller
     public function ajax_update()
     {        
         date_default_timezone_set('Asia/Calcutta');
-        
-        $data = array( 
-            'sy_consent' => $this->input->post('sy_consent'), 
-            // 'sy_arthritis' => $this->input->post('sy_arthritis'), 
-            'sy_accessory' => $this->input->post('sy_accessory'), 
-            'sy_washroom' => $this->input->post('sy_washroom'), 
-            'sy_gown' => $this->input->post('sy_gown'), 
-            'sy_cap' => $this->input->post('sy_cap'), 
-            'sy_sock' => $this->input->post('sy_sock'), 
-            'sy_verification' => $this->input->post('sy_verification'),  
 
-            'sy_update_uid' => $this->session->userdata('user_id'),
-            'sy_update_date' => date("Y-m-d H:i:s"), 
-        );
-        $this->category->update(array('cg_id' => $this->input->post('cg_id')), $data); 
+        // QA17 - Surgery: checklist fields per their Add "2" / Edit "7" rule; Consent is "Application" (never from the form).
+        $cg = $this->category->get_by_id((int) $this->input->post('cg_id'));
+        if(!$cg || !in_array(TRUE, $this->sy_access($cg), TRUE))
+        {
+            deny_json('You are not allowed to change this surgery.');
+        }
+        // Lock: only an accepted counselling is transferred to Surgery.
+        if($cg->cg_accept != 'Yes')
+        {
+            deny_json('This counselling is not accepted yet.');
+        }
+        // Lock (client's "Application - Lock"): all data must be pinned - every checklist field this user fills is required.
+        $labels = array('sy_accessory' => 'Accessory', 'sy_washroom' => 'Washroom', 'sy_gown' => 'Gown', 'sy_cap' => 'Cap', 'sy_sock' => 'Sock', 'sy_verification' => 'Verification');
+        $data = array();
+        foreach($this->sy_access($cg) as $field => $allowed)
+        {
+            if(!$allowed) continue;
+            $data[$field] = $this->input->post($field);
+            if(trim((string) $data[$field]) === '')
+            {
+                echo json_encode(array('status' => 'not', 'heading' => 'Not allowed', 'message' => $labels[$field] . ' is required.'));
+                exit;
+            }
+        }
+        // 'sy_arthritis' => $this->input->post('sy_arthritis'),
+        $data['sy_update_uid'] = $this->session->userdata('user_id');
+        $data['sy_update_date'] = date("Y-m-d H:i:s");
+        $this->category->update(array('cg_id' => (int) $cg->cg_id), $data);
         $response = array("status" => "ok", "heading" => "Add", "message" => "Data Add Successfully."); 
         echo json_encode($response);
         die;
@@ -120,8 +157,18 @@ class Surgery extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['cg_data'] = $this->category->get_by_id($id); 
-        $data['cg_id'] =  $data['cg_data']->cg_id; 
+        $data['cg_data'] = $this->category->get_by_id((int) $id);
+        if(!$data['cg_data'] || !in_array(TRUE, $this->sy_access($data['cg_data']), TRUE))
+        {
+            deny_json('You are not allowed to change this surgery.');
+        }
+        // Lock: only an accepted counselling is transferred to Surgery.
+        if($data['cg_data']->cg_accept != 'Yes')
+        {
+            deny_json('This counselling is not accepted yet.');
+        }
+        $data['access'] = $this->sy_access($data['cg_data']); // QA17 - Surgery
+        $data['cg_id'] =  $data['cg_data']->cg_id;
         $data['cg_qp_id'] =  $data['cg_data']->cg_qp_id;   
 
         // $data['cg_rcl'] =  $data['cg_data']->cg_rcl; 
@@ -145,7 +192,8 @@ class Surgery extends CI_Controller
         $data['sy_gown'] =  $data['cg_data']->sy_gown; 
         $data['sy_cap'] =  $data['cg_data']->sy_cap; 
         $data['sy_sock'] =  $data['cg_data']->sy_sock; 
-        $data['sy_verification'] =  $data['cg_data']->sy_verification; 
+        $data['sy_verification'] =  $data['cg_data']->sy_verification;
+        unset($data['cg_data']);
         echo json_encode($data);
     } 
 
@@ -158,26 +206,26 @@ class Surgery extends CI_Controller
             $quality_services_info = $this->category->get_details($id); 
 
             $f_date = date("d-m-Y", strtotime($quality_services_info->cg_date_2)); 
-            $heading = $f_date." ".$quality_services_info->s_name." Details"; 
+            $heading = $f_date." ".html_escape($quality_services_info->s_name)." Details"; 
 
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
+            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . html_escape($quality_services_info->s_code) . '</td></tr>';   
 
-            $html .= '<tr><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td><th>Product</th><td>:</td><td>' . $quality_services_info->p_name . '</td></tr>';   
+            $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->s_name) . '</td><th>Product</th><td>:</td><td>' . html_escape($quality_services_info->p_name) . '</td></tr>';   
    
-            $html .= '<tr><th>Diopter </th><td>:</td><td>' . $quality_services_info->cg_diopter . '</td><th>Eye </th><td>:</td><td>' . $quality_services_info->e_name . '</td></tr>';  
+            $html .= '<tr><th>Diopter </th><td>:</td><td>' . html_escape($quality_services_info->cg_diopter) . '</td><th>Eye </th><td>:</td><td>' . html_escape($quality_services_info->e_name) . '</td></tr>';  
 
 
-            $doctor_name = $this->db->query('SELECT s_id, s_name FROM '. TBL_STAKEHOLDER .' WHERE s_id='.$quality_services_info->cg_d_r_id.' ')->row()->s_name;
+            $doctor_name = $this->db->query('SELECT s_id, s_name FROM '. TBL_STAKEHOLDER .' WHERE s_id='.(int) $quality_services_info->cg_d_r_id.' ')->row()->s_name;
 
-            $html .= '<tr><th>Doctor </th><td>:</td><td>' . $doctor_name . '</td><th>Australia Antigen</th><td>:</td><td>' . $quality_services_info->cg_aust_anti . '</td></tr>';  
-            $html .= '<tr><th>Human Immunodeficiency Virus </th><td>:</td><td>' . $quality_services_info->cg_hiv . '</td><th>Fasting Blood Sugar</th><td>:</td><td>' . $quality_services_info->cg_fbs . '</td></tr>';   
-            $html .= '<tr><th>Post Prandial Blood Sugar </th><td>:</td><td>' . $quality_services_info->cg_ppbs . '</td><th>Topography</th><td>:</td><td>' . $quality_services_info->cg_topography . '</td></tr>';   
-            $html .= '<tr><th>Optical Coherence Tomography </th><td>:</td><td>' . $quality_services_info->cg_oct . '</td><th>Consent</th><td>:</td><td>' . $quality_services_info->sy_consent . '</td></tr>';   
-            $html .= '<tr><th>Arthritis </th><td>:</td><td>' . $quality_services_info->cg_arthritis . '</td><th>Accessory</th><td>:</td><td>' . $quality_services_info->sy_accessory . '</td></tr>';   
-            $html .= '<tr><th>Washroom </th><td>:</td><td>' . $quality_services_info->sy_washroom . '</td><th>Gown</th><td>:</td><td>' . $quality_services_info->sy_gown . '</td></tr>';   
-            $html .= '<tr><th>Cap </th><td>:</td><td>' . $quality_services_info->sy_cap . '</td><th>Sock</th><td>:</td><td>' . $quality_services_info->sy_sock . '</td></tr>';   
-            $html .= '<tr><th>Verification </th><td>:</td><td>' . $quality_services_info->sy_verification . '</td><th></th><td></td><td></td></tr>';   
+            $html .= '<tr><th>Doctor </th><td>:</td><td>' . html_escape($doctor_name) . '</td><th>Australia Antigen</th><td>:</td><td>' . html_escape($quality_services_info->cg_aust_anti) . '</td></tr>';  
+            $html .= '<tr><th>Human Immunodeficiency Virus </th><td>:</td><td>' . html_escape($quality_services_info->cg_hiv) . '</td><th>Fasting Blood Sugar</th><td>:</td><td>' . html_escape($quality_services_info->cg_fbs) . '</td></tr>';   
+            $html .= '<tr><th>Post Prandial Blood Sugar </th><td>:</td><td>' . html_escape($quality_services_info->cg_ppbs) . '</td><th>Topography</th><td>:</td><td>' . html_escape($quality_services_info->cg_topography) . '</td></tr>';   
+            $html .= '<tr><th>Optical Coherence Tomography </th><td>:</td><td>' . html_escape($quality_services_info->cg_oct) . '</td><th>Consent</th><td>:</td><td>' . html_escape($quality_services_info->sy_consent) . '</td></tr>';   
+            $html .= '<tr><th>Arthritis </th><td>:</td><td>' . html_escape($quality_services_info->cg_arthritis) . '</td><th>Accessory</th><td>:</td><td>' . html_escape($quality_services_info->sy_accessory) . '</td></tr>';   
+            $html .= '<tr><th>Washroom </th><td>:</td><td>' . html_escape($quality_services_info->sy_washroom) . '</td><th>Gown</th><td>:</td><td>' . html_escape($quality_services_info->sy_gown) . '</td></tr>';   
+            $html .= '<tr><th>Cap </th><td>:</td><td>' . html_escape($quality_services_info->sy_cap) . '</td><th>Sock</th><td>:</td><td>' . html_escape($quality_services_info->sy_sock) . '</td></tr>';   
+            $html .= '<tr><th>Verification </th><td>:</td><td>' . html_escape($quality_services_info->sy_verification) . '</td><th></th><td></td><td></td></tr>';   
 
             $html .= '</table>';
             $response = array("status" => "ok", "heading" => $heading, "message" => "", 'html' => $html);

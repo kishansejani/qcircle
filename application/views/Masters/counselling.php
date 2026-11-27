@@ -55,7 +55,7 @@
             <?php echo form_label('Residual Cylinder - Right', 'cg_rcr'); ?> 
             <?php echo form_dropdown('cg_rcr', array('' => 'Select') + $residual_cylinder_array, '', 'class="form-control" tabindex="5" required id="cg_rcr"'); ?> 
         </div>
-        <div class="form-group row col-sm-12 col-md-3 col-lg-3 col-xl-3 ml-1">
+        <div class="form-group row col-sm-12 col-md-3 col-lg-3 col-xl-3 ml-1" id="diopter_div">
             <?php echo form_label('Diopter', 'cg_diopter'); ?>
             <?php echo form_dropdown('cg_diopter', array('' => 'Select') + $diopter_array, '', 'class="form-control" tabindex="6" required id="cg_diopter"'); ?> 
         </div>    
@@ -126,7 +126,7 @@
             <?php echo form_label('Accept', 'cg_accept'); ?>
             <?php echo form_dropdown('cg_accept', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="cg_accept", "tabindex"=>"18"'); ?>    
         </div>
-        <div class="form-group row col-sm-12 col-md-3 col-lg-3 col-xl-3 ml-1">
+        <div class="form-group row col-sm-12 col-md-3 col-lg-3 col-xl-3 ml-1" id="consent_div">
             <?php echo form_label('Consent', 'cg_consent'); ?>
             <?php echo form_input(array("name"=>"cg_consent[]", "id"=>"cg_consent", "class"=>"form-control", "style"=>"height:43px", "type"=>"file", "tabindex"=>"19"))?>    
             <?php echo form_input(array("name"=>"get_cg_consent", "id"=>"get_cg_consent", "type"=>"hidden"))?> 
@@ -148,7 +148,7 @@
             <?php echo form_input(array("name"=>"get_cg_b_scan_report", "id"=>"get_cg_b_scan_report", "type"=>"hidden"))?> 
         </div>
 
-        <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
+        <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1" id="presentation_div">
             <?php echo form_label('Presentation', 'presentation'); ?>
             <div class="custom-control custom-radio  custom-control-right ml-2"> 
                 <input type="radio" id="p_img1" name="p_img_doc" class="custom-control-input p_img_doc" value="Old">
@@ -199,11 +199,11 @@
                                                     <th>Date II</th>   
                                                     <th>Time</th>   
                                                     <th>Doctor</th> 
-                                                    <th>Conversion</th>  
+                                                    <?php if(rule_can_view('7')) { // Conversion: View "7" (QA16 - Counselling) ?><th>Conversion</th><?php } ?>
                                                     <th>Rate</th> 
                                                     <th>Accept</th>  
                                                     <th>Edit</th>  
-                                                    <th>Delete</th>  
+                                                    <?php if(rule_can_view('Administrator')) { // Delete: View "Administrator" (QA16 - Counselling) ?><th>Delete</th><?php } ?>
                                                     <!-- <th>Remarks</th> -->
                                                     <!-- <th>Status</th> -->
                                                     <!-- <th class="text-center">Action</th> -->

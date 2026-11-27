@@ -179,7 +179,8 @@
                                     <a href="<?php echo base_url('system-verification'); ?>" class="dropdown-item">System Verification</a> 
                                     <a href="<?php echo base_url('inventory-i'); ?>" class="dropdown-item">Inventory I</a> 
                                     <a href="<?php echo base_url('inventory-ii'); ?>" class="dropdown-item">Inventory II</a> 
-                                    <a href="<?php echo base_url('feedback'); ?>" class="dropdown-item">Feedback</a> 
+                                    <a href="<?php echo base_url('feedback'); ?>" class="dropdown-item">Feedback</a>
+                                    <a href="<?php echo base_url('new-customers'); ?>" class="dropdown-item">Notification</a> 
                                 </div>  
                             </div>
                         </li>  
@@ -295,15 +296,21 @@
 
 
                         <?php } else { ?>                      
+<?php if(can_access_leave()) { /* Q4 - Leave: Personnel and Doctor */ ?>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('leave-master'); ?>"><i class="bx bx-file mr-2"></i><span key="t-layouts">Leave</span></a>  
-                        </li>                    
+                        </li>
+<?php } ?>                    
+<?php if(rule_can_view('Personnel')) { /* Q5 Task / Q6 Schedule: Personnel (Administrator views everything) */ ?>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('task-master'); ?>"><i class="bx bx-file mr-2"></i><span key="t-layouts">Task</span></a>  
-                        </li>                   
+                        </li>
+<?php } ?>                   
+<?php if(rule_can_view('Personnel')) { /* Q5 Task / Q6 Schedule: Personnel (Administrator views everything) */ ?>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('employee-schedule'); ?>"><i class="bx bx-file mr-2"></i><span key="t-layouts">Schedule</span></a>  
-                        </li>        
+                        </li>
+<?php } ?>        
                          
 
                         <li class="nav-item">
@@ -333,7 +340,9 @@
                                         <a href="<?php echo base_url('counselling'); ?>" class="dropdown-item">Counselling</a>
                                     </div>
                                 </div> 
+<?php if(rule_can_view('7')) { /* QA17 Surgery: View 7 */ ?>
                                 <a href="<?php echo base_url('surgery'); ?>" class="dropdown-item">Surgery</a>  
+<?php } ?>
                             </div>
                         </li>            
                         <li class="nav-item">

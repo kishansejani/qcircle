@@ -50,8 +50,9 @@
         <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12  ml-1">
             <?php echo form_label('Report', 'dt_report'); ?> 
             <?php echo form_input(array("name"=>"dt_report[]", "id"=>"dt_report", "class"=>"form-control mr-2", "style"=>"height:43px", "type"=>"file", "required"=>"required", "tabindex"=>"11"))?> 
-            <?php echo form_input(array("name"=>"get_dt_report", "id"=>"get_dt_report", "type"=>"hidden"))?> 
-        </div> 
+            <?php echo form_input(array("name"=>"get_dt_report", "id"=>"get_dt_report", "type"=>"hidden"))?>
+            <small class="text-muted dt_report_hint" style="display: none;">Report can be uploaded only after the customer accepts.</small>
+        </div>
         <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12  ml-1 mb-2">
             <?php echo form_button(array("type"=>"submit", "id"=>"submit", "class"=>"btn btn-primary waves-effect waves-light", "content"=>"Save", "tabindex"=>"11"));?>  
             <button class="btn btn-danger waves-effect waves-light ml-2" type="button" data-dismiss="modal" id="cancelForm" tabindex="12">Cancel</button>
@@ -85,7 +86,7 @@
 
                                             .view_prescription i { width: 30px; font-size: 20px; color: #475F7B; }
                                         </style>
-                                        <table id="data_info" class="table table-bordered dt-responsive diagnosis-test-tbl">
+                                        <table id="data_info" class="table table-bordered dt-responsive diagnosis-test-tbl" data-can-add="<?php echo rule_can_change('Doctor') ? 1 : 0; // QA10 - Diagnostic Test: Add ?>">
                                             <thead>
                                                 <tr>
                                                     <th>Date</th>

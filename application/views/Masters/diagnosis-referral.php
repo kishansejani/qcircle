@@ -31,7 +31,7 @@
     <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>   
         <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1" style="display: none;">
             <?php echo form_label('Diagnosis', 'dr_d_id'); ?> 
-            <?php echo form_dropdown('dr_d_id', array('' => 'Select Diagnosis') + $diagnosis_array, '', 'class="form-control  mr-2" tabindex="1" id="dr_d_id"'); ?>
+            <?php echo form_dropdown('dr_d_id', array('' => 'Select Diagnosis') + $diagnosis_array, '', 'class="form-control  mr-2" tabindex="1" required id="dr_d_id"'); ?>
             <?php echo form_input(array("name"=>"cg_id", "id"=>"cg_id", "class"=>"form-control", "type"=>"hidden"))?> 
         </div>  
         <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1">
@@ -67,9 +67,9 @@
                                                     <th>Date</th>
                                                     <th>Name</th> 
                                                     <th>Identification</th>  
-                                                    <th>Diagnosis </th> 
-                                                    <th>Doctor</th> 
-                                                    <th>Edit</th> 
+                                                    <?php if(rule_can_view('21')) { // QA12 - Diagnosis - Referral: Diagnosis viewed by 21 ?><th>Diagnosis </th><?php } ?>
+                                                    <th>Doctor</th>
+                                                    <?php if(rule_can_view('21') || rule_can_change('Doctor')) { // QA12: Edit - 21 (Doctor adds the Personnel) ?><th>Edit</th><?php } ?> 
                                                     <!-- <th>Remarks</th> -->
                                                     <!-- <th>Status</th> -->
                                                     <!-- <th class="text-center">Action</th> -->

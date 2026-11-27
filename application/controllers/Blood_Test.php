@@ -46,11 +46,12 @@ class Blood_Test extends CI_Controller
             $bt_accept = "";
             $date = "";
             $bt_report = "";
-            $sql_dt = "select bt_id, pa_id, bt_test, bt_price, bt_report, bt_accept, bt_feedback, date  from ". TBL_BLOOD_TEST ." where pa_id='$category->pa_id' order by add_date desc limit 1"; 
+            $sql_dt = "select bt_id, pa_id, bt_test, bt_price, bt_report, bt_accept, add_uid, bt_feedback, date  from ". TBL_BLOOD_TEST ." where pa_id='$category->pa_id' order by add_date desc limit 1"; 
             $res_dt = $this->db->query($sql_dt);
             foreach ($res_dt->result_array() as $dt_data)
             {
-                $new_bt_id = $dt_data['bt_id']; 
+                $new_bt_id = $dt_data['bt_id'];
+                $last_row = (object) $dt_data; 
                 $bt_price = $dt_data['bt_price']; 
                 $bt_accept = $dt_data['bt_accept']; 
                 $date = $dt_data['date']; 
@@ -76,7 +77,9 @@ class Blood_Test extends CI_Controller
                 $row[] = '---';
             }  
             
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$new_bt_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>';
+            // QA11 - Blood Collection: Edit only for users who may change at least one field.
+            $row[] = (isset($last_row) && in_array(TRUE, $this->_editable($last_row, $category->pa_s_id), TRUE)) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$new_bt_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
+            unset($last_row);
             $data[] = $row;
         }
         $output = array(
@@ -96,8 +99,33 @@ class Blood_Test extends CI_Controller
         echo json_encode($data);
     } 
 
+    // QA11 - Blood Collection: Product - Add Doctor - 7, Edit 7 - 21; Rate - Application (product price); Accept - Edit All (own record:
+    // the user who added it or the patient; the Administrator any); Report - Edit 7; Name - Application on edit.
+    private function _editable($row, $pa_s_id = NULL)
+    {
+        $uid = (int) $this->session->userdata('user_id');
+        if ($pa_s_id === NULL)
+        {
+            $pa = $this->db->query('SELECT pa_s_id FROM ' . TBL_PA . ' WHERE pa_id = ?', array((int) $row->pa_id))->row();
+            $pa_s_id = $pa ? $pa->pa_s_id : 0;
+        }
+        $own = (int) $row->add_uid === $uid || (int) $pa_s_id === $uid;
+        return array(
+            'bt_test' => rule_can_change('7 - 21'),
+            'bt_accept' => rule_can_change('All') && ($own || is_admin_user()),
+            'bt_report' => rule_can_change('7'),
+        );
+    }
+
     public function ajax_edit($id)
     {
+        $row = $this->category->get_by_id((int) $id);
+        $editable = $row ? $this->_editable($row) : array();
+        if(!in_array(TRUE, $editable, TRUE))
+        {
+            deny_json('You are not allowed to change this Blood Collection.');
+        }
+        $id = (int) $id;
         $pa_id = "";
         $bt_id = "";
         $bt_test = "";
@@ -120,7 +148,8 @@ class Blood_Test extends CI_Controller
         $data['bt_test'] =  $bt_test;  
         $data['bt_price'] =  $bt_price;  
         $data['bt_accept'] =  $bt_accept;  
-        $data['bt_report'] =  $bt_report;  
+        $data['bt_report'] =  $bt_report;
+        $data['editable'] = $editable; // QA11 - Blood Collection
         echo json_encode($data);
     }
  
@@ -128,6 +157,50 @@ class Blood_Test extends CI_Controller
     {        
         date_default_timezone_set('Asia/Calcutta');
         $bt_id = $this->input->post('bt_id');
+        // QA11 - Blood Collection: Add by Doctor - 7; on edit keep every field the user may not change.
+        $old = $bt_id > 0 ? $this->category->get_by_id((int) $bt_id) : NULL;
+        if($bt_id > 0 && !$old) deny_json('Blood Collection not found.');
+        if(!$old)
+        {
+            if(!rule_can_change('Doctor - 7')) deny_json('You are not allowed to add a Blood Collection.');
+        }
+        else
+        {
+            $editable = $this->_editable($old);
+            if(!in_array(TRUE, $editable, TRUE)) deny_json('You are not allowed to change this Blood Collection.');
+            if(!$editable['bt_test']) $_POST['bt_test'] = $old->bt_test;
+            if(!$editable['bt_accept']) $_POST['bt_accept'] = $old->bt_accept;
+            if(!$editable['bt_report']) { unset($_FILES['bt_report']); $_POST['get_bt_report'] = $old->bt_report; }
+            $_POST['pa_id'] = $old->pa_id;
+        }
+        // Lock - Blood Collection: all data must be pinned (every field this user sets at this step is required),
+        // and the Report can be uploaded only after the customer accepts.
+        $_POST['get_bt_report'] = $old ? (string) $old->bt_report : ''; // the saved report, never a file name from the form
+        $has_report_file = !empty($_FILES['bt_report']['name']) && count(array_filter((array) $_FILES['bt_report']['name'])) > 0;
+        $accept = (string) $this->input->post('bt_accept');
+        $missing = array();
+        if(!$old && (int) $this->input->post('pa_id') <= 0) $missing[] = 'Name';
+        if((!$old || $editable['bt_test']) && (int) $this->input->post('bt_test') <= 0) $missing[] = 'Product';
+        if((!$old || $editable['bt_accept']) && !in_array($accept, array('Yes', 'No'), TRUE)) $missing[] = 'Accept';
+        if($missing)
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Please fill all fields: ".implode(', ', $missing)."."));
+            die;
+        }
+        if($has_report_file && $accept !== 'Yes')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Report can be uploaded only after the customer accepts."));
+            die;
+        }
+        if($accept === 'Yes' && (!$old || $editable['bt_report']) && !$has_report_file && $this->input->post('get_bt_report') === '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Please upload the Report."));
+            die;
+        }
+        // Rate (Application): the product's price; an unchanged product keeps its saved rate.
+        $product = $this->db->query('SELECT p_price, p_gst FROM ' . TBL_PRODUCTS . ' WHERE p_id = ?', array((int) $this->input->post('bt_test')))->row();
+        $_POST['bt_price'] = ($old && (string) $this->input->post('bt_test') === (string) $old->bt_test) ? $old->bt_price : ($product ? $product->p_price : '');
+        $_POST['bt_gst'] = $product ? $product->p_gst : '';
         $this->load->library('upload');
         $get_bt_report = $this->input->post('get_bt_report'); 
 
@@ -182,6 +255,7 @@ class Blood_Test extends CI_Controller
 
         if($bt_id > 0)
         {
+            unset($data['add_uid']); // keep who added it (owner for Accept)
             $this->category->update(array('bt_id' => $this->input->post('bt_id')), $data); 
             $im_unique_id = $this->input->post('bt_id');
             $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully."); 
@@ -243,6 +317,12 @@ class Blood_Test extends CI_Controller
     public function feedback()
     { 
         date_default_timezone_set('Asia/Calcutta');  
+        // Lock - Blood Collection: all data must be pinned - the feedback rating is required.
+        if(trim((string) $this->input->post('bt_feedback')) === '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please give your feedback."));
+            die;
+        }
         $data = array(
             'bt_feedback' => $this->input->post('bt_feedback'),
             'bt_feedback_date_time' => date("Y-m-d H:i:s"),

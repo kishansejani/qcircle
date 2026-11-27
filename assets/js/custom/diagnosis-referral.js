@@ -47,9 +47,10 @@ $('.modal').on('shown.bs.modal', function () {
 })
 
 var save_method;
-function add_data() 
+function add_data()
 {
     save_method = 'add';
+    $('[name="dr_d_id"]').prop('disabled', false);
     $('#form').parsley().reset();
     $('#form')[0].reset();
     $(".modal-title").html('Add New');
@@ -75,7 +76,8 @@ function edit_data(id)
         success: function (data) {
             $('[name="cg_id"]').val(data.cg_id);  
             $('[name="dr_d_id"]').val(data.dr_d_id);      
-            $('[name="dr_d_r_id"]').val(data.dr_d_r_id);  
+            $('[name="dr_d_r_id"]').val(data.dr_d_r_id);
+            $('[name="dr_d_id"]').prop('disabled', true); // QA12 - Diagnosis - Referral: Diagnosis is Application on edit
             $("#btnSave").html('Update'); 
         },
         error: function (jqXHR, textStatus, errorThrown) {

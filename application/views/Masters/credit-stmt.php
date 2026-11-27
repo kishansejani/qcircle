@@ -25,28 +25,15 @@
                                             .search-btn-part { margin-left: 0px; padding-left: 0px;  vertical-align: bottom; }
                                             .filter-search { margin-right: 5px; }
                                             #data_info tbody tr td{overflow-wrap: break-word; white-space: normal;} 
-<?php
-    $user_id = $this->session->userdata('user_id'); 
-    $u_type = $this->session->userdata('u_type'); 
-    if($u_type == "Admin") 
-    {                                            
-?>
+/* Q3 - Credit Statement: same columns for everyone (View: All) */
 #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:10%; text-align: left; }
 #data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:15%; text-align: left; }
 #data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:10%; text-align: left; }
-#data_info thead tr th:nth-child(4), #data_info tbody tr td:nth-child(4)  {width:17%; text-align: left; }
-#data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5)  {width:18%; text-align: left; }
+#data_info thead tr th:nth-child(4), #data_info tbody tr td:nth-child(4)  {width:18%; text-align: left; }
+#data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5)  {width:17%; text-align: left; }
 #data_info thead tr th:nth-child(6), #data_info tbody tr td:nth-child(6)  {width:10%; text-align: right; }
 #data_info thead tr th:nth-child(7), #data_info tbody tr td:nth-child(7)  {width:10%; text-align: right; }
 #data_info thead tr th:nth-child(8), #data_info tbody tr td:nth-child(8)  {width:10%; text-align: right; }
-<?php } else { ?>
-#data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:15%; text-align: left; }
-#data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:25%; text-align: left; }
-#data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:25%; text-align: left; }
-#data_info thead tr th:nth-child(4), #data_info tbody tr td:nth-child(4)  {width:10%; text-align: right; }
-#data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5)  {width:10%; text-align: right; }
-#data_info thead tr th:nth-child(6), #data_info tbody tr td:nth-child(6)  {width:10%; text-align: right; }
-<?php } ?>    
                                         </style>
 
                                         <div class="row" style="display: ruby;  ">   
@@ -77,21 +64,12 @@
                                             <thead>
                                                 <tr>
                                                     <th>Date</th>
-<?php
-    $user_id = $this->session->userdata('user_id'); 
-    $u_type = $this->session->userdata('u_type'); 
-
-    if($u_type == "Admin") 
-    {
-?>        
                                                     <th>Name</th>
                                                     <th>Identification</th>
-<?php }  ?>
-
-                                                    <th>Vertical</th>
                                                     <th>Product</th>
-                                                    <th>Credit</th> 
-                                                    <th>Debit</th> 
+                                                    <th>Vertical</th>
+                                                    <th>Credit</th>
+                                                    <th>Debit</th>
                                                     <th>Balance</th>  
                                                 </tr>
                                             </thead>

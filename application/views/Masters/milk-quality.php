@@ -28,7 +28,8 @@
                                                         </button>
                                                     </div>
                                                     <div class="modal-body">
-    <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>  
+    <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>
+        <?php echo form_input(array("name"=>"mq_id", "id"=>"mq_id", "type"=>"hidden")); ?>  
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">
             <?php echo form_label('Fat', 'mq_fat'); ?>
             <?php echo form_input(array("name"=>"mq_fat", "id"=>"mq_fat", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"number", "tabindex"=>"1"))?> 
@@ -93,8 +94,12 @@
                                                     <th>Viscosity</th> 
                                                     <th>Clean</th> 
                                                     <th>Seal</th>  
-                                                    <th>Verification</th>  
-                                                    <th>Delete</th>  
+<?php if(rule_can_view('4')) { /* QB3 - Milk - Quality: Verification is viewed by employee 4 (and the Administrator) */ ?>
+                                                    <th>Verification</th>
+<?php } ?>
+<?php if(rule_can_change('30') || rule_can_view('Administrator')) { /* Edit: employee 30; Delete: Administrator */ ?>
+                                                    <th>Action</th>
+<?php } ?>
                                                     <!-- <th>Remarks</th> -->
                                                     <!-- <th>Status</th> -->
                                                     <!-- <th class="text-center">Action</th> -->
@@ -109,6 +114,11 @@
                         </div> 
                     </div> 
                 </div>                
-    <?php $this->load->view('include/footer'); ?>  
+    <script>
+        // QB3 - Milk - Quality: Add by a Producer; Action column (Edit by employee 30, Delete by the Administrator).
+        var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer') ? 'true' : 'false'; ?>;
+        var QUALITY_HAS_ACTION = <?php echo (rule_can_change('30') || rule_can_view('Administrator')) ? 'true' : 'false'; ?>;
+    </script>
+    <?php $this->load->view('include/footer'); ?>
 </body>
 </html>

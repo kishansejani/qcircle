@@ -29,6 +29,7 @@
                                                     </div>
                                                     <div class="modal-body">
     <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>   
+        <input type="hidden" name="t_id" id="t_id_edit" value="">
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
             <?php echo form_label('Location', 't_l_id'); ?> 
             <?php echo form_dropdown('t_l_id', array('' => 'Select Location') + $location_array, '', 'class="form-control" tabindex="1" required id="t_l_id"'); ?>
@@ -62,6 +63,7 @@
             <?php //echo form_input(array("name"=>"t_personnel", "id"=>"t_personnel", "class"=>"form-control", "required"=>"required", "tabindex"=>"8"));?>
             <?php echo form_dropdown('t_personnel', array('' => 'Select', '0' => '0', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9', '10' => '10', '11' => '11', '12' => '12', '13' => '13', '14' => '14', '15' => '15', '16' => '16', '17' => '17', '18' => '18', '19' => '19', '20' => '20'), '', 'class="form-control" required id="t_personnel" tabindex="8"'); ?>
         </div>   
+<?php if(rule_can_change('Administrator')) { /* QD1 - Preference: Amount, Presentation - Add / Edit "Administrator" */ ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 mr-1">
             <?php echo form_label('Amount', 't_amount'); ?>
             <?php echo form_input(array("name"=>"t_amount", "id"=>"t_amount", "class"=>"form-control", "required"=>"required", "tabindex"=>"9", "data-parsley-type"=>"digits"))?> 
@@ -77,7 +79,8 @@
                 <label class="custom-control-label" for="p_img2">New Document</label> <label>&nbsp;]</label>
             </div>
             <?php echo form_input(array("name"=>"p_img[]", "id"=>"p_img", "class"=>"form-control mr-2", "style"=>"height:43px", "type"=>"file", "tabindex"=>"10"))?> 
-        </div>    
+        </div>
+<?php } ?>    
         <div class="row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1 mt-1 mb-2">
             <?php echo form_button(array("type"=>"submit", "id"=>"submit", "class"=>"btn btn-primary waves-effect waves-light", "content"=>"Save", "tabindex"=>"11"));?>  
             <button class="btn btn-danger waves-effect waves-light ml-2" type="button" data-dismiss="modal" id="cancelForm" tabindex="12">Cancel</button>
@@ -152,8 +155,10 @@
                                                     <th>Presentation</th>  
                                                     <th>Personnel</th>  
                                                     <th>Amount</th>   
+<?php if(rule_can_view('Administrator')) { /* QD1 - Preference: Feedback - View "Administrator" */ ?>
                                                     <th>Feedback</th>   
-                                                    <th>Delete</th>  
+<?php } ?>
+                                                    <th>Action</th>  
                                                 </tr>
                                             </thead>
                                             <tbody>

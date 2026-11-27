@@ -73,12 +73,12 @@ function edit_data(id)
         type: "GET",
         dataType: "JSON",
         success: function (data) {
+            // Q5 - Task: the Administrator edits Task, Frequency, Date I and Personnel.
             $('[name="t_id"]').val(data.t_id);
-            $('[name="t_s_id"]').val(data.t_s_id); 
-            $('[name="t_name"]').val(data.t_name); 
-            $('[name="t_start_dt"]').val(data.t_start_dt); 
-            $('[name="t_end_dt"]').val(data.t_end_dt); 
-            $('[name="t_remarks"]').val(data.t_remarks);  
+            $('[name="t_s_id"]').val(data.t_s_id).trigger('change');
+            $('[name="t_name"]').val(data.t_name);
+            $('[name="frequency"]').val(data.frequency);
+            $('[name="t_start_dt"]').val(data.t_start_dt);
             $("#btnSave").html('Update');
             $('#modal').modal('show');
         },
@@ -141,6 +141,19 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(500);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                // Refused by the server (Q5 - Task access rules).
+                var msg = (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Not allowed.';
+                $('.modal').modal('hide');
+                $('#submit').text('Save');
+                $('#submit').attr('disabled', false);
+                $(".alert-success").hide();
+                $(".alert-danger").show();
+                $(".alert-danger-msg").text(msg);
+                setTimeout(function () {
+                    $(".alert-danger").fadeOut(500);
+                }, 10000);
             }
         });
         return false;

@@ -128,8 +128,23 @@ function edit_data(id)
 
 
     
-            // $('[name="p_ph_type"]').val(data.p_ph_type);        
-            $("#btnSave").html('Update'); 
+            // $('[name="p_ph_type"]').val(data.p_ph_type);
+            // QA18 - Pharmacy: only the fields this user may change are open (the server checks again).
+            $.each(data.access || {}, function (field, allowed) {
+                var $f = $('#' + field);
+                if ($f.data('req0') === undefined) { $f.data('req0', $f.is('[required]')); }
+                $f.prop('disabled', !allowed);
+                if (!allowed) { $f.prop('required', false); }
+                else if ($.inArray(field, ['p_ph_mail2', 'p_ph_logistic', 'p_ph_eye']) < 0) { $f.prop('required', $f.data('req0')); }
+            });
+            $.each(data.view || {}, function (field, visible) {
+                $('#' + field + '_div').toggle(!!visible);
+            });
+            // Lock: Check stays closed until the rest of the data is filled.
+            ph_access = data.access || {};
+            ph_pinned = data.pinned || {};
+            ph_apply_lock();
+            $("#btnSave").html('Update');
         },
         error: function (jqXHR, textStatus, errorThrown) {
             alert('Error! Get data from database.');
@@ -360,7 +375,7 @@ $('#p_ph_pei').on('change',function()
     {
       $('.eye_div').fadeIn(500);
       $("#p_ph_eye").val('').trigger('change');
-      $('#p_ph_eye').attr("required", true);
+      $('#p_ph_eye').attr("required", !$('#p_ph_eye').prop('disabled')); // not for a field the user may not change (QA18)
     }
     else
     { 
@@ -379,13 +394,13 @@ $('#p_ph_mail1').on('change',function()
     {
       $('.mail_div').fadeIn(500);
       $("#p_ph_mail2").val('').trigger('change');
-      $('#p_ph_mail2').attr("required", true);
+      $('#p_ph_mail2').attr("required", !$('#p_ph_mail2').prop('disabled')); // QA18
       
     //   $("#p_ph_delivery1").val('').trigger('change');
     //   $('#p_ph_delivery1').attr("required", true);
       
       $("#p_ph_logistic").val('').trigger('change');
-      $('#p_ph_logistic').attr("required", true);
+      $('#p_ph_logistic').attr("required", !$('#p_ph_logistic').prop('disabled')); // QA18
     }
     else
     { 
@@ -399,4 +414,37 @@ $('#p_ph_mail1').on('change',function()
       $("#p_ph_logistic").val('').trigger('change');
       $('#p_ph_logistic').attr("required", false);
     }
+});
+
+// Lock (client's "Application - Lock"): Check can only be done when the rest of the data is pinned.
+// A field the user may change is read from the form, any other from its saved state. The server checks again.
+var ph_access = {}, ph_pinned = {};
+function ph_has(field)
+{
+    if (ph_access[field]) { return $.trim($('#' + field).val() || '') !== ''; }
+    return !!ph_pinned[field];
+}
+function ph_rest_pinned()
+{
+    var ok = true;
+    $.each(['p_ph_p_id', 'p_ph_p_qty', 'p_ph_freq', 'p_ph_day', 'p_ph_pei', 'p_ph_subscribe', 'p_ph_doctor', 'p_ph_mail1', 'p_ph_accept'], function (i, field) {
+        if (!ph_has(field)) { ok = false; }
+    });
+    if (!ph_has('p_ph_reminder') && !ph_has('p_ph_day')) { ok = false; } // the Reminder is worked out from Day
+    // Eye only when Product - Eye - Instil is Yes; Mail II [Rate] and Logistic only when Mail I is Yes.
+    var eye_ok = ph_access.p_ph_pei ? ($('#p_ph_pei').val() != 'Yes' || ph_has('p_ph_eye')) : (!!ph_pinned.eye_ok || (ph_access.p_ph_eye && ph_has('p_ph_eye')));
+    if (!eye_ok) { ok = false; }
+    if ($('#p_ph_mail1').val() == 'Yes' && (!ph_has('p_ph_mail2') || !ph_has('p_ph_logistic'))) { ok = false; }
+    return ok;
+}
+function ph_apply_lock()
+{
+    if (!ph_access.p_ph_check) { return; }
+    var $check = $('#p_ph_check');
+    if ($check.data('req0') === undefined) { $check.data('req0', $check.is('[required]')); }
+    var ready = ph_rest_pinned();
+    $check.prop('disabled', !ready).prop('required', ready && !!$check.data('req0'));
+}
+$('#form').on('change keyup', 'input, select', function () {
+    if (save_method == 'update' && this.id != 'p_ph_check') { ph_apply_lock(); }
 });

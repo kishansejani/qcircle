@@ -29,7 +29,8 @@
                                                     </div>
                                                     <div class="modal-body">
     <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>  
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <?php echo form_input(array("name"=>"edit_pa_id", "id"=>"edit_pa_id", "type"=>"hidden", "disabled"=>"disabled"))?>
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Date', 'pa_date'); ?>
              <?php echo form_input(array("name"=>"pa_date", "id"=>"pa_date", "class"=>"form-control", "required"=>"required", "data-date-format"=>"dd M, yyyy", "data-provide"=>"datepicker", "data-date-autoclose"=>"true", "tabindex"=>"1"));?>
         </div>  
@@ -42,25 +43,26 @@
                 </div>
             </div>
         </div> -->
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Time', 'pa_time'); ?>
             <?php echo form_dropdown('pa_time', array('' => 'Select Date First') + $time_array, '', 'class="form-control" tabindex="3" required id="pa_time"'); ?>
         </div> 
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Doctor', 'pa_doctor'); ?>
             <?php echo form_dropdown('pa_doctor', array('' => 'Select Doctor') + $doctor_array, '', 'class="form-control" tabindex="3" required id="pa_doctor"'); ?>
         </div>  
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Product', 'pa_product'); ?>
             <?php echo form_dropdown('pa_product', array('' => 'Select Product') + $product_array, '', 'class="form-control" tabindex="4" required id="pa_product"'); ?>
         </div>  
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Rate', 'pa_rate'); ?>
             <?php echo form_input(array("name"=>"pa_rate", "id"=>"pa_rate", "class"=>"form-control", "required"=>"required", "readonly"=>"readonly"))?>  
             <?php echo form_input(array("name"=>"pa_gst", "id"=>"pa_gst", "class"=>"form-control", "type"=>"hidden"))?> 
         </div> 
            
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <?php if(!empty($can_presentation)) { // QA1 - Patient Appointment: Presentation - Add / Edit: Administrator ?>
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Presentation', 'presentation'); ?>
             <div class="custom-control custom-radio  custom-control-right ml-2"> 
                 <input type="radio" id="p_img1" name="p_img_doc" class="custom-control-input p_img_doc" value="Old" checked>
@@ -70,8 +72,19 @@
                 <input type="radio" id="p_img2" name="p_img_doc" class="custom-control-input p_img_doc"  value="New" >
                 <label class="custom-control-label" for="p_img2">New Document</label> <label>&nbsp;]</label>
             </div>
-            <?php echo form_input(array("name"=>"presentation[]", "id"=>"presentation", "class"=>"form-control", "disabled"=>"disabled", "type"=>"file", "tabindex"=>"5"))?> 
-        </div> 
+            <?php echo form_input(array("name"=>"presentation[]", "id"=>"presentation", "class"=>"form-control", "disabled"=>"disabled", "required"=>"required", "data-parsley-required-message"=>"Please upload the presentation.", "type"=>"file", "tabindex"=>"5"))?>
+        </div>
+        <?php } ?>
+        <?php if(!empty($can_edit_inout)) { // QA1 - Patient Appointment: In / Out - Edit: 6 (Edit form only) ?>
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_inout" style="display: none;">
+            <?php echo form_label('In', 'pa_in_time'); ?>
+            <?php echo form_input(array("name"=>"pa_in_time", "id"=>"pa_in_time", "class"=>"form-control", "type"=>"time", "disabled"=>"disabled"))?>
+        </div>
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_inout" style="display: none;">
+            <?php echo form_label('Out', 'pa_out_time'); ?>
+            <?php echo form_input(array("name"=>"pa_out_time", "id"=>"pa_out_time", "class"=>"form-control", "type"=>"time", "disabled"=>"disabled"))?>
+        </div>
+        <?php } ?>
      
         <div class="row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1 mt-1 mb-2">
             <?php echo form_button(array("type"=>"submit", "id"=>"submit", "class"=>"btn btn-primary waves-effect waves-light", "content"=>"Save", "tabindex"=>"6"));?>  
@@ -132,10 +145,14 @@
                                                     <th>Time</th>  
                                                     <th>In</th>  
                                                     <th>Out</th>  
-                                                    <th>Feedback</th>  
-                                                    <th>Presentation</th>  
-                                                    <th>Forward</th>  
-                                                    <th>Delete</th>   
+                                                    <?php if(!empty($can_view_feedback)) { // QA1: Feedback - View: Administrator ?>
+                                                    <th>Feedback</th>
+                                                    <?php } ?>
+                                                    <th>Presentation</th>
+                                                    <?php if(!empty($can_view_forward)) { // QA1: Forward - View: 6 ?>
+                                                    <th>Forward</th>
+                                                    <?php } ?>
+                                                    <th>Action</th>   
                                                 </tr>
                                             </thead>
                                             <tbody>

@@ -40,13 +40,17 @@ class Dilation extends CI_Controller
             else
                 $row[] = date("d-m-Y", strtotime($category->pa_date));
 
-            if($category->s_code == "Qcircle")                
-                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn ">'.$category->s_name.'</a> '; 
+            // QA6 - Dilation: Dilation is added / edited by employee 0003 only (the Name opens the Edit form).
+            if(rule_can_change('3'))
+                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn">'.html_escape($category->s_name).'</a> ';
             else
-                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn">'.$category->s_name.'</a> ';
+                $row[] = html_escape($category->s_name);
 
-            $row[] = $category->s_code;
-            $row[] = $category->pa_dilation;
+            $row[] = html_escape($category->s_code);
+            $row[] = html_escape($category->pa_dilation);
+            // QA6 - Dilation: Dilation I / II / III are set by employee 0002 only; others see "No".
+            $can_dilation_time = rule_can_change('2');
+            $no_badge = '<span class="badge badge-secondary">No</span>';
             
             if($category->pa_dilation == 'No')
             {
@@ -77,7 +81,9 @@ class Dilation extends CI_Controller
             } 
 
 
-            if($category->pa_dilation1 == "")
+            if($category->pa_dilation1 == "" && !$can_dilation_time)
+                $row[] = $no_badge;
+            elseif($category->pa_dilation1 == "")
                 $row[] = '<div class="d-flex '.$div_status_sub.'"> 
                     <div class="square-switch">
                         <input type="checkbox" id="pa_dilation1'.$category->pa_id.'" switch="bool" onclick="pa_dilation1('."'".$category->pa_id."'".')"/>
@@ -87,7 +93,9 @@ class Dilation extends CI_Controller
             else
                 $row[] = date("g:i A", strtotime($category->pa_dilation1));
 
-            if($category->pa_dilation2 == "")
+            if($category->pa_dilation2 == "" && !$can_dilation_time)
+                $row[] = $no_badge;
+            elseif($category->pa_dilation2 == "")
                 $row[] = '<div class="d-flex '.$div_pa_dilation1.'"> 
                     <div class="square-switch">
                         <input type="checkbox" id="pa_dilation2'.$category->pa_id.'" switch="bool" onclick="pa_dilation2('."'".$category->pa_id."'".')"/>
@@ -97,7 +105,9 @@ class Dilation extends CI_Controller
             else
                 $row[] = date("g:i A", strtotime($category->pa_dilation2));
 
-            if($category->pa_dilation3 == "")
+            if($category->pa_dilation3 == "" && !$can_dilation_time)
+                $row[] = $no_badge;
+            elseif($category->pa_dilation3 == "")
                 $row[] = '<div class="d-flex '.$div_pa_dilation2.'"> 
                     <div class="square-switch">
                         <input type="checkbox" id="pa_dilation3'.$category->pa_id.'" switch="bool" onclick="pa_dilation3('."'".$category->pa_id."'".')"/>
@@ -122,7 +132,7 @@ class Dilation extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['l_data'] = $this->category->get_by_id($id); 
+        $data['l_data'] = $this->category->get_by_id((int) $id); 
         $data['pa_id'] =  $data['l_data']->pa_id;
         $data['pa_dilation'] =  $data['l_data']->pa_dilation; 
         echo json_encode($data);
@@ -130,13 +140,18 @@ class Dilation extends CI_Controller
 
     public function ajax_update()
     {
+        // QA6 - Dilation: Dilation Add / Edit: 3.
+        if(!rule_can_change('3'))
+        {
+            deny_json('Only employee 0003 can change Dilation.');
+        }
         $data = array(
             'pa_dilation' => $this->input->post('pa_dilation'),  
             'pa_dilation_id' => $this->session->userdata('user_id'),
             'pa_dilation_date' => date("Y-m-d H:i:s"),  
         );
          
-        $this->category->update(array('pa_id' => $this->input->post('pa_id')), $data); 
+        $this->category->update(array('pa_id' => (int) $this->input->post('pa_id')), $data); 
         $response = array("status" => "ok", "heading" => "Update", "message" => "Dilation Update Successfully.");
         echo json_encode($response);
         die;        
@@ -144,6 +159,12 @@ class Dilation extends CI_Controller
 
     public function pa_dilation1($id)
     {
+        // QA6 - Dilation: Dilation I Add / Edit: 2.
+        if(!rule_can_change('2'))
+        {
+            deny_json('Only employee 0002 can set Dilation I.');
+        }
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta');
         $user_id = $this->session->userdata('user_id');
         $data = array();
@@ -157,6 +178,12 @@ class Dilation extends CI_Controller
 
     public function pa_dilation2($id)
     {
+        // QA6 - Dilation: Dilation II Add / Edit: 2.
+        if(!rule_can_change('2'))
+        {
+            deny_json('Only employee 0002 can set Dilation II.');
+        }
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta');
         $user_id = $this->session->userdata('user_id');
         $data = array();
@@ -170,6 +197,12 @@ class Dilation extends CI_Controller
 
     public function pa_dilation3($id)
     {
+        // QA6 - Dilation: Dilation III Add / Edit: 2.
+        if(!rule_can_change('2'))
+        {
+            deny_json('Only employee 0002 can set Dilation III.');
+        }
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta');
         $user_id = $this->session->userdata('user_id');
         $data = array();

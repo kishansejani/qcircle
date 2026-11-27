@@ -32,6 +32,7 @@
         <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1">
             <?php echo form_label('Product', 'i2_product'); ?>
             <input type="text" class="form-control" name="i2_product" id="i2_product" required tabindex="1" > 
+            <?php echo form_input(array("name"=>"i2_id", "id"=>"i2_id", "type"=>"hidden")); ?>
         </div> 
         <div class="form-group row col-sm-12 col-md-12 col-lg-12col-xl-12 ml-1">
             <?php echo form_label('Location', 'i2_location'); ?>
@@ -66,8 +67,10 @@
                                                 <tr>
                                                     <th>Product</th>                                                    
                                                     <th>Location</th>
+<?php if(rule_can_view('Administrator')) { /* Q15 - Inventory II: Personnel and Delete are viewed by the Administrator */ ?>
                                                     <th>Personnel</th>  
-                                                    <th class="text-center">Delete</th>
+                                                    <th class="text-center">Action</th>
+<?php } ?>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -79,6 +82,11 @@
                         </div> 
                     </div> 
                 </div>                
+    <script>
+        // Q15 - Inventory II: Add / Edit / Delete by the Administrator; Personnel / Action columns only for the Administrator.
+        var INV2_CAN_ADD = <?php echo rule_can_change('Administrator') ? 'true' : 'false'; ?>;
+        var INV2_HAS_ACTION = <?php echo rule_can_view('Administrator') ? 'true' : 'false'; ?>;
+    </script>
     <?php $this->load->view('include/footer'); ?>  
 </body>
 </html>

@@ -58,6 +58,61 @@ function add_data()
     $('#pa_time').attr("disabled", true);
     $("#pa_time").val('').trigger('change');
     $('#pa_time option:contains("Select Date First")').text('Select Time');
+    // QA1: the Add form shows the appointment fields only (In / Out are edited by 6 in the Edit form).
+    $('#edit_pa_id').val('').prop('disabled', true);
+    show_pa_group('.pa_main', true);
+    show_pa_group('.pa_inout', false);
+    $('#pa_time').attr("disabled", true);
+}
+
+// Shows / hides a group of the appointment form; hidden fields are disabled so they are neither validated nor sent.
+function show_pa_group(selector, show)
+{
+    $(selector).toggle(show);
+    $(selector).find('input, select').each(function () {
+        if ($(this).attr('id') == 'presentation') { return; }
+        $(this).prop('disabled', !show);
+    });
+    if (show) { $('#presentation').prop('disabled', $("input[name='p_img_doc']:checked").val() != 'New'); }
+    else { $('#presentation').prop('disabled', true); }
+}
+
+// QA1 - Patient Appointment: Edit (own appointment / Administrator: Date, Time, Doctor, Product; 6: In / Out).
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $(".modal-title").html('Edit Appointment');
+    $("#submit").html('Update');
+    $('#submit').attr('disabled', false);
+    $.ajax({
+        url: BASEURL + 'patient-appointment/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('#edit_pa_id').val(data.pa_id).prop('disabled', false);
+            show_pa_group('.pa_main', data.can_main);
+            show_pa_group('.pa_inout', data.can_inout);
+            if (data.can_main) {
+                $('#pa_time option').attr("disabled", false);
+                $('[name="pa_date"]').val(data.pa_date);
+                $('[name="pa_time"]').val(data.pa_time);
+                $('[name="pa_doctor"]').val(data.pa_doctor);
+                $('[name="pa_product"]').val(data.pa_product);
+                $('[name="pa_rate"]').val(data.pa_rate);
+                $('[name="pa_gst"]').val(data.pa_gst);
+            }
+            if (data.can_inout) {
+                $('[name="pa_in_time"]').val(data.pa_in_time);
+                $('[name="pa_out_time"]').val(data.pa_out_time);
+            }
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (xhr) {
+            alert((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 } 
 
 $('#form').submit(function (e) 
@@ -115,6 +170,15 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(1000);
                     }, 10000);
                 }
+            },
+            error: function (xhr) {
+                // Refused by the server (QA1 access rules).
+                $('.modal').modal('hide');
+                $('#submit').text('Save');
+                $('#submit').attr('disabled', false);
+                $(".alert-success").hide();
+                $(".alert-danger").show();
+                $(".alert-danger-msg").html((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Not allowed.');
             }
         });
         return false;
@@ -305,9 +369,15 @@ function patient_out(id)
     });
 }
 
-$('#form1').submit(function (e) 
+$('#form1').submit(function (e)
 {
-    if ($('#form1').parsley().isValid()) 
+    // Lock - all data must be pinned: the feedback rating is required.
+    if ($.trim($('#pa_feedback').val()) === '') {
+        e.preventDefault();
+        alert('Please give your feedback.');
+        return false;
+    }
+    if ($('#form1').parsley().isValid())
     {
         // $('#submit').attr('disabled', true);
         var url;

@@ -125,8 +125,21 @@ function edit_data(id)
     });
 }
 
+// Lock - Diagnosis I: Consultation 3 cannot happen on the same day as Consultation 2.
+function same_day_consultation()
+{
+    var d2 = $.trim($('#pa_d1_const_date_2').val()), d3 = $.trim($('#pa_d1_const_date_3').val());
+    return d2 !== '' && d2 === d3;
+}
+
 $('#form').submit(function (e) 
 {
+    if (same_day_consultation())
+    {
+        e.preventDefault();
+        alert('Consultation 3 cannot be on the same day as Consultation 2.');
+        return false;
+    }
     if ($('#form').parsley().isValid()) 
     {
         // $('#submit').attr('disabled', true);
@@ -343,24 +356,15 @@ $(document).ready(function() {
             autoclose: true,
     }).on('changeDate', function (selected) 
     {
+        // Lock - Diagnosis I: Consultation 3 cannot happen on the same day as Consultation 2,
+        // so Consultation 3 starts from the day after Consultation 2.
         var minDate = new Date(selected.date.valueOf());
+        minDate.setDate(minDate.getDate() + 1);
         $('#pa_d1_const_date_3').datepicker('setStartDate', minDate);
-        if($('#pa_d1_const_date_3').val() != "" && ($("#pa_d1_const_date_3").datepicker("getDate") == null || Date.parse($("#pa_d1_const_date_3").datepicker("getDate"))< Date.parse($("#pa_d1_const_date_2").datepicker("getDate")))) 
+        var date3 = $("#pa_d1_const_date_3").datepicker("getDate");
+        if($('#pa_d1_const_date_3').val() != "" && (date3 == null || date3 < minDate))
         {
-            var date = new Date($("#pa_d1_const_date_2").datepicker("getDate")).toLocaleDateString();          
-            var dateParts = date.split("/");
-
-            var day = dateParts[0];
-            var monthIndex = parseInt(dateParts[1], 10) - 1; // Months are 0-indexed
-            var year = dateParts[2];
-
-            // 2. Define short month names
-            var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            var monthName = months[monthIndex];
-
-            // 3. Combine into the target format: dd MM, yyyy
-            var formattedDate = day + " " + monthName + ", " + year; 
-            $("#pa_d1_const_date_3").val(formattedDate); 
+            $("#pa_d1_const_date_3").datepicker('update', minDate);
         }
     });
 

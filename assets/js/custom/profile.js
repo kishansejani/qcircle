@@ -128,7 +128,7 @@ $('#form3').submit(function(e)
                   $('#s_state').append(option); 
                   $(".s_state option[value='" + get_u_state + "'").prop("selected", true);
               });
-              $('#s_city').html('<option value="">Select City</option>');           
+              // The saved city list is loaded by the city request below; do not clear it here (it may finish first).
           }
           else
             {
@@ -258,11 +258,11 @@ $('#s_dob').datepicker({
   $(this).datepicker('hide');
 });
 
-$('.s_gst_div').fadeOut(0);
+// Good Service Tax is for Suppliers only (Q1 - Stakeholder). The page renders it visible for a Supplier.
 $('#s_type').on('change',function()
 {
     var s_type = $(this).val();
-    if(s_type == "Customer" || s_type == "Supplier")
+    if(s_type == "Supplier")
     {
       $('.s_gst_div').fadeIn(500);
       $('#s_gst').attr("required", true);

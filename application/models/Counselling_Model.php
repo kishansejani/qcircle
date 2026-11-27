@@ -17,7 +17,11 @@ class Counselling_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		$column = array('c.update_date', 'sh.s_name','qp.p_name','c.cg_date_2','c.cg_time','d.d_r_name','di.d_name','qp.p_price','c.cg_accept','c.cg_id');
+		// Same order as the list columns (QA16 - Counselling): Conversion View "7", Delete View "Administrator".
+		$column = array('c.update_date', 'sh.s_name','sh.s_code','qp.p_name','c.cg_date_2','c.cg_time','d.s_name');
+		if(rule_can_view('7')) { $column[] = 'c.cg_id'; }
+		$column = array_merge($column, array('qp.p_price','c.cg_accept','c.cg_id'));
+		if(rule_can_view('Administrator')) { $column[] = 'c.cg_id'; }
 		$this->db->select('c.*, sh.s_name, sh.s_code, qp.p_name, qp.p_price, d.s_name as doctor, di.d_name') 
 		->from(TBL_COUNSELLING . ' c')     
 		->join(TBL_PRODUCTS . ' qp', 'qp.p_id = c.cg_qp_id', 'LEFT') 

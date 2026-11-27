@@ -144,8 +144,18 @@ function edit_data(id)
             }
 
 
-             
-            $("#btnSave").html('Update'); 
+            // QA16 - Counselling: only the fields this user may change are open (the server checks again).
+            var access = data.access || {};
+            $.each(access, function (field, allowed) {
+                if (field == 'presentation') { $('#presentation_div').toggle(!!allowed); return; }
+                if (field == 'cg_consent') { $('#consent_div').toggle(!!allowed); return; }
+                $('#' + field).prop('disabled', !allowed).prop('required', !!allowed);
+            });
+            $('#diopter_div').toggle(!!data.can_view_diopter); // Diopter: View "3"
+            // Lock rules: step order, saved fields read-only for Personnel, Consent only on the day of surgery.
+            cg_lock_state = { access: access, locks: data.cg_locks || {}, steps: data.cg_steps || [] };
+            cg_refresh_steps();
+            $("#btnSave").html('Update');
         },
         error: function (jqXHR, textStatus, errorThrown) {
             alert('Error! Get data from database.');
@@ -155,7 +165,54 @@ function edit_data(id)
 
 
 
-$('#form').submit(function (e) 
+// Lock rules (client's "Application - Lock.pdf"); the server checks the same rules again.
+var cg_lock_state = null;
+function cg_lock_fields(field)
+{
+    if (field == 'presentation') return $('#presentation, .p_img_doc');
+    return $('#' + field);
+}
+function cg_lock_note(field, text)
+{
+    var $group = cg_lock_fields(field).first().closest('.form-group');
+    $group.find('.cg-lock-note').remove();
+    if (text) $group.append($('<small class="cg-lock-note text-danger d-block w-100"></small>').text(text));
+}
+function cg_refresh_steps()
+{
+    if (!cg_lock_state) return;
+    var earlier_empty = '';
+    $.each(cg_lock_state.steps, function (i, step) {
+        $.each(step.fields, function (j, field) {
+            var $el = cg_lock_fields(field);
+            if (!$el.length) return;
+            var allowed = cg_lock_state.access[field] === undefined ? true : !!cg_lock_state.access[field];
+            var note = '';
+            if (!allowed) { cg_lock_note(field, ''); return; } // not this user's field (stays as before)
+            if (cg_lock_state.locks[field]) note = cg_lock_state.locks[field];
+            else if (earlier_empty) note = 'Fill ' + earlier_empty + ' first.';
+            var open = note === '';
+            $el.prop('disabled', !open);
+            if ($el.is('[type="file"]')) {
+                if (!open) $el.prop('required', false);
+                else if (field == 'cg_consent_ii') $el.prop('required', $('#cg_special_consent').val() == 'Yes' && !$('#get_cg_consent_ii').val());
+                else if (field == 'cg_b_scan_report') $el.prop('required', $('#cg_b_scan').val() == 'Yes' && !$('#get_cg_b_scan_report').val());
+            } else if (!$el.is('[type="radio"]')) {
+                $el.prop('required', open);
+            }
+            cg_lock_note(field, note);
+        });
+        if (!earlier_empty) {
+            $.each(step.need, function (j, field) {
+                var v = $('#' + field).val();
+                if (v === null || $.trim(v) === '' || (v === '0' && (field == 'cg_qp_id' || field == 'cg_d_r_id'))) { earlier_empty = step.label; return false; }
+            });
+        }
+    });
+}
+$(document).on('change changeDate changeTime.timepicker', '#form select, #form input', function () { cg_refresh_steps(); });
+
+$('#form').submit(function (e)
 {
     if ($('#form').parsley().isValid()) 
     {
@@ -210,6 +267,19 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(1000);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                // Refused on the server (lock / access rules, HTTP 403 JSON).
+                var msg = (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Not saved.';
+                $('.modal').modal('hide');
+                $('#submit').text('Save');
+                $('#submit').attr('disabled', false);
+                $(".alert-success").hide();
+                $(".alert-danger").show();
+                $(".alert-danger-msg").text(msg);
+                setTimeout(function () {
+                    $(".alert-danger").fadeOut(1000);
+                }, 10000);
             }
         });
         return false;

@@ -29,10 +29,12 @@
                                                     </div>
                                                     <div class="modal-body">
     <?php echo form_open('#', array('class'=>'custom-validation row', 'id'=>'form', 'enctype'=>'multipart/form-data', 'accept-charset'=>'utf-8')); ?>     
+        <input type="hidden" name="s_id" id="s_id_edit" value="">
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
             <?php echo form_label('Amount I [Customer]', 's_amount_1_cust'); ?> 
             <?php echo form_input(array("name"=>"s_amount_1_cust", "id"=>"s_amount_1_cust", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"1"));?>
         </div>  
+<?php if(rule_can_change('Administrator')) { /* QC1 - Profit: Amount I [Company], Amount II [Company], Company, Presentation - Add / Edit "Administrator" */ ?>
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
             <?php echo form_label('Amount I [Company]', 's_amount_1_comp'); ?>
             <?php echo form_input(array("name"=>"s_amount_1_comp", "id"=>"s_amount_1_comp", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"2"))?> 
@@ -58,6 +60,7 @@
             </div>
             <?php echo form_input(array("name"=>"p_img[]", "id"=>"p_img", "class"=>"form-control", "type"=>"file", "tabindex"=>"5"))?> 
         </div> 
+<?php } ?>
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
             <?php echo form_label('Date II', 's_date_2'); ?>
             <?php echo form_input(array("name"=>"s_date_2", "id"=>"s_date_2", "class"=>"form-control", "data-date-format"=>"dd M, yyyy", "data-provide"=>"datepicker", "data-date-autoclose"=>"true", "tabindex"=>"2"));?>
@@ -106,8 +109,10 @@
                                                     <th>Profit</th>  
                                                     <th>Date II</th>  
                                                     <th>Presentation</th>  
+<?php if(rule_can_view('Administrator')) { /* QC1 - Profit: Feedback - View "Administrator" */ ?>
                                                     <th>Feedback</th>  
-                                                    <th>Delete</th>
+<?php } ?>
+                                                    <th>Action</th>
                                                     <!-- <th>Status</th> -->
                                                     <!-- <th class="text-center">Action</th> -->
                                                 </tr>

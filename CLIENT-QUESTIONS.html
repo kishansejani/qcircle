@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Qcircle – Questions for the Client</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 20pt; color: #0016A3; margin: 0 0 2px; }
+  .sub { color: #6b7280; margin: 0 0 14px; }
+  h2 { font-size: 13.5pt; color: #0016A3; margin: 20px 0 8px; border-bottom: 2px solid #e5e7eb; padding-bottom: 4px; }
+  .q { border: 1px solid #d1d5db; border-radius: 6px; padding: 10px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .q h3 { font-size: 11.5pt; margin: 0 0 6px; color: #111827; }
+  .num { display: inline-block; background: #0016A3; color: #fff; border-radius: 10px; padding: 0 8px; font-size: 9.5pt; margin-right: 6px; }
+  .label { font-weight: 600; color: #475F7B; }
+  .opt { margin: 3px 0 3px 4px; }
+  .box { display: inline-block; width: 11px; height: 11px; border: 1.3px solid #374151; margin-right: 7px; vertical-align: -1px; }
+  .answer { border-bottom: 1px dotted #9ca3af; height: 20px; margin-top: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.8pt; }
+  th { background: #F1F1F1; color: #475F7B; text-align: left; padding: 5px 7px; border: 1px solid #d1d5db; }
+  td { padding: 5px 7px; border: 1px solid #d1d5db; vertical-align: top; }
+  .note { background: #f3f4f6; border-left: 3px solid #0016A3; padding: 7px 10px; margin: 8px 0; font-size: 10pt; }
+  .sign td { height: 34px; }
+  ul { margin: 4px 0 4px 18px; padding: 0; }
+</style>
+</head>
+<body>
+
+<h1>Qcircle – Questions for the Client</h1>
+<p class="sub">Access control and Notification reports, built from the "App [U].xlsx" sheet · Date: 27 November 2026</p>
+
+<div class="note">
+  The access rules (Add / Edit / View) of all 43 modules in the sheet and all 24 Notification reports are built and tested.
+  A few points in the sheet are unclear or conflict with each other. Please answer the questions below so we can finish
+  everything exactly as you want. Tick one option, or write your own answer on the line.
+</div>
+
+<h2>A. Access control – decisions needed</h2>
+
+<div class="q">
+  <h3><span class="num">1</span>QA17 – Surgery: who can open the page?</h3>
+  <p><span class="label">In the sheet:</span> employee 0002 adds Accessory, Washroom, Gown, Cap, Sock and Verification. But every field of Surgery has View = 7, so only employee 0007 (and the Administrator) can open the page.</p>
+  <p><span class="label">Problem:</span> 0002 cannot open the page, so the first entry can never be made.</p>
+  <div class="opt"><span class="box"></span>Let 0002 open the Surgery page as well (0002 and 0007).</div>
+  <div class="opt"><span class="box"></span>0007 also does the first entry (Add = 7 instead of 2).</div>
+  <div class="opt"><span class="box"></span>Other:</div><div class="answer"></div>
+</div>
+
+<div class="q">
+  <h3><span class="num">2</span>QA16 – Counselling: who sees the "Edit" button?</h3>
+  <p><span class="label">In the sheet:</span> the "Edit" column says Add = User, Edit = 7, View = 7 (only employee 0007). But the fields themselves can be changed by other people too: 0003 (Residual Cylinder, Diopter, Eye), 0006 (Consent), the Administrator (Presentation) and the user who added the record (Accept).</p>
+  <p><span class="label">Now:</span> the Edit button is shown to everyone who may change at least one field.</p>
+  <div class="opt"><span class="box"></span>Keep it as now (Edit for everyone who may change a field).</div>
+  <div class="opt"><span class="box"></span>Edit button only for 0007 (others cannot change their fields).</div>
+  <div class="opt"><span class="box"></span>Other:</div><div class="answer"></div>
+</div>
+
+<div class="q">
+  <h3><span class="num">3</span>QA12 – Diagnosis Referral: who sees the "Edit" button?</h3>
+  <p><span class="label">In the sheet:</span> the "Edit" column has View = 21 (only employee 0021). But a Doctor adds "Personnel" – and that is done through the same Edit form.</p>
+  <p><span class="label">Now:</span> the Edit button is shown to 0021 and to Doctors.</p>
+  <div class="opt"><span class="box"></span>Keep it as now (0021 and Doctors).</div>
+  <div class="opt"><span class="box"></span>Only 0021 (Doctors cannot add Personnel).</div>
+  <div class="opt"><span class="box"></span>Other:</div><div class="answer"></div>
+</div>
+
+<div class="q">
+  <h3><span class="num">4</span>Q6 – Schedule: "Personnel = Application [Counselling: Date II]"</h3>
+  <p><span class="label">In the sheet:</span> the Personnel of a schedule should be filled by the system from Counselling (Date II).</p>
+  <p><span class="label">Unclear:</span> which person should be taken from Counselling, and for which schedules? Today the Administrator chooses the Personnel.</p>
+  <div class="opt"><span class="box"></span>Take the Doctor of the Counselling whose Date II is the schedule date.</div>
+  <div class="opt"><span class="box"></span>Take the user who added the Counselling.</div>
+  <div class="opt"><span class="box"></span>Keep it as now (Administrator chooses).</div>
+  <div class="opt"><span class="box"></span>Other:</div><div class="answer"></div>
+</div>
+
+<div class="q">
+  <h3><span class="num">5</span>Q8 – Personnel Earning II: "Amount" column</h3>
+  <p><span class="label">In the sheet:</span> Amount is View = Personnel. Today the list has no Amount column (it was switched off in the old code).</p>
+  <div class="opt"><span class="box"></span>Show the Amount column to Personnel (and the Administrator).</div>
+  <div class="opt"><span class="box"></span>Keep it hidden.</div>
+</div>
+
+<div class="q">
+  <h3><span class="num">6</span>Menu links for users who now have access</h3>
+  <p><span class="label">Now:</span> many users may open a page (per the sheet) but the menu of non-Administrator users has no link to it, so they must type the address. Examples:</p>
+  <table>
+    <tr><th>User</th><th>Can open, but no menu link</th></tr>
+    <tr><td>0006, 0007</td><td>Expense I, Expense II, Income</td></tr>
+    <tr><td>0003, 0005, 0006, 0007</td><td>Income (Bill column)</td></tr>
+    <tr><td>0005, 0006, 0007</td><td>Inventory I</td></tr>
+    <tr><td>0003</td><td>Refraction I</td></tr>
+    <tr><td>0006</td><td>Stakeholder (Business I / II)</td></tr>
+    <tr><td>All Personnel</td><td>Personnel Earning I / II, Inventory II, Feedback</td></tr>
+    <tr><td>Everyone (View = All)</td><td>Intraocular Pressure, History, Vision, Dilation, Refraction II, Diagnosis I / II, Diagnostic Test, Blood Collection, Optical Lens / Frame / Delivery, Pharmacy</td></tr>
+  </table>
+  <div class="opt"><span class="box"></span>Add menu links – each user sees links only to the pages they may open.</div>
+  <div class="opt"><span class="box"></span>Keep the menu as it is.</div>
+</div>
+
+<h2>B. Notification reports – please confirm the calculation</h2>
+<p>The sheet gives only the report name. For these five we chose a calculation; please confirm or correct it.</p>
+
+<div class="q">
+  <h3><span class="num">7</span>Dilation – "Exceed Limit"</h3>
+  <p><span class="label">Now:</span> a dilation "exceeds the limit" when the time from the start of dilation to its last step is more than <b>45 minutes</b> (the limit can be changed on the report page).</p>
+  <div class="opt"><span class="box"></span>45 minutes is correct.</div>
+  <div class="opt"><span class="box"></span>The limit should be ______ minutes, measured from ______________ to ______________.</div>
+</div>
+
+<div class="q">
+  <h3><span class="num">8</span>Task – "Task Completed"</h3>
+  <p><span class="label">Now:</span> a task counts as completed when its Status is "Complete" (Verified is not checked).</p>
+  <div class="opt"><span class="box"></span>Correct.</div>
+  <div class="opt"><span class="box"></span>Completed only when Status = Complete <b>and</b> Verified = Yes.</div>
+</div>
+
+<div class="q">
+  <h3><span class="num">9</span>Income and Profit – "Increase – One Month"</h3>
+  <p><span class="label">Now:</span> Increase % = (last selected month − the month before) ÷ the month before × 100.</p>
+  <div class="opt"><span class="box"></span>Correct.</div>
+  <div class="opt"><span class="box"></span>Other:</div><div class="answer"></div>
+</div>
+
+<div class="q">
+  <h3><span class="num">10</span>Profit – "Product Wise"</h3>
+  <p><span class="label">Now:</span> Expense I and Expense II have no product, so "Product Wise" shows income per product only. Profit (Income − Expense I − Expense II) is shown per Vertical.</p>
+  <div class="opt"><span class="box"></span>Correct.</div>
+  <div class="opt"><span class="box"></span>Other:</div><div class="answer"></div>
+</div>
+
+<div class="q">
+  <h3><span class="num">11</span>Product – "Order Levels Hit"</h3>
+  <p><span class="label">Now:</span> the "Order" field of a product is its order level. A product "hits" the order level when its stock (Inventory I: credit − debit) is at or below that number.</p>
+  <div class="opt"><span class="box"></span>Correct.</div>
+  <div class="opt"><span class="box"></span>"Order" means something else:</div><div class="answer"></div>
+</div>
+
+<h2>C. Information needed</h2>
+
+<div class="q">
+  <h3><span class="num">12</span>Employees named in the sheet who do not exist yet</h3>
+  <p>The sheet gives rights to employees 0021, 0030, 0031, 0040 and 0041. These employees are not registered yet, so nobody can use those rights. They get them automatically as soon as they are registered with that Identification.</p>
+  <table>
+    <tr><th>Employee</th><th>Used in</th><th>Name of the person (please fill)</th></tr>
+    <tr><td>0021</td><td>Refraction II, Diagnosis I / II, Diagnostic Test, Blood Collection, Diagnosis Referral</td><td></td></tr>
+    <tr><td>0030</td><td>Milk – Quality (edit)</td><td></td></tr>
+    <tr><td>0031</td><td>Pulses – Quality (edit)</td><td></td></tr>
+    <tr><td>0040</td><td>Optical Delivery (Fitting)</td><td></td></tr>
+    <tr><td>0041</td><td>Optical Delivery, Pharmacy (Mail II, Logistic)</td><td></td></tr>
+  </table>
+</div>
+
+<div class="q">
+  <h3><span class="num">13</span>New Designations</h3>
+  <p>The sheet uses the roles Producer, Lens, Fitter, Mail and Logistic. They are added to the system; the Administrator can give them from the Stakeholder list. Please tell us who should have each role.</p>
+  <table>
+    <tr><th>Designation</th><th>Used in</th><th>Person(s)</th></tr>
+    <tr><td>Producer</td><td>Pulses – Quality, Milk – Quality (add)</td><td></td></tr>
+    <tr><td>Lens</td><td>Optical Delivery (Lens II)</td><td></td></tr>
+    <tr><td>Fitter</td><td>Optical Delivery (Fitting)</td><td></td></tr>
+    <tr><td>Mail</td><td>Optical Delivery (Mail II)</td><td></td></tr>
+    <tr><td>Logistic</td><td>Pharmacy (Mail II, Logistic)</td><td></td></tr>
+  </table>
+</div>
+
+<h2>D. For your information (no answer needed)</h2>
+<ul>
+  <li>The new Edit forms added for the sheet's "Edit" rules will be tested in the browser before release.</li>
+  <li>On our test copy, three existing lists (Diagnostic Test, Blood Collection, Personnel Earning II) show a database error caused by old code. We will check them on the live server.</li>
+</ul>
+
+<table class="sign" style="margin-top:22px">
+  <tr><th style="width:50%">Answered by (name)</th><th>Date</th></tr>
+  <tr><td></td><td></td></tr>
+</table>
+
+</body>
+</html>

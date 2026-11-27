@@ -15,15 +15,15 @@ $(document).ready(function ()
                             {"mData": "hash"},
                             {"mData": "name"},
                             {"mData": "identification"},
-                            {"mData": "product"}, 
-                            {"mData": "quantity"}, 
+                            {"mData": "product"},
+                            {"mData": "quantity"},
                             {"mData": "rate"},
-                            {"mData": "amount"}, 
+                            {"mData": "amount"},
                             {"mData": "subscribe"},
-                            {"mData": "accept"},
-                            {"mData": "feedback"},
+                            {"mData": "accept"}
+                ].concat((typeof ORDER_SHOW_FEEDBACK === 'undefined' || ORDER_SHOW_FEEDBACK) ? [{"mData": "feedback"}] : []).concat([
                             {"mData": "action"}
-                ],
+                ]),
                 "bLengthChange": true,
                 "iDisplayLength": 10,
                 "bDestroy": true,
@@ -127,6 +127,33 @@ function add_data()
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
     $("#o_p_id").val('').trigger('change');
+    $('#form [name="o_id"]').val('');
+}
+
+// Edit Product / Quantity / Subscribe: own order (Administrator any) (QB1 - Order).
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $(".modal-title").html('Edit Order');
+    $('#submit').attr('disabled', false);
+    $("#submit").html('Update');
+    $.ajax({
+        url: BASEURL + 'order-master/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('#form [name="o_id"]').val(data.o_id);
+            $('#o_p_qty').val(data.o_p_qty);
+            $('#o_p_subscribe').val(data.o_p_subscribe);
+            $('#o_p_id').val(data.o_p_id).trigger('change');
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 }
  
 
@@ -140,7 +167,7 @@ $('#form').submit(function (e)
             url = BASEURL + 'order-master/ajax_add';
             $('#submit').text('Saving...');
         } else {
-            url = BASEURL + 'order-master/ajax_update';
+            url = BASEURL + 'Order_Master/ajax_update_order';
             $('#submit').text('Updating...');
         }
 
@@ -186,6 +213,12 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(1000);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                // Refused by the server (e.g. a field is empty): keep the form open and show why.
+                $('#submit').text('Save');
+                $('#submit').attr('disabled', false);
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');
             }
         });
         return false;
@@ -259,6 +292,12 @@ $('#form1').submit(function (e)
     {
         // $('#submit').attr('disabled', true);
         var url;
+        // Lock: all data must be pinned - the rating (a hidden input parsley skips) is required.
+        if ($.trim($('#form1 [name="o_p_feedback"]').val()) === '') {
+            e.preventDefault();
+            alert('Please give a rating before saving the feedback.');
+            return false;
+        }
         url = BASEURL + 'order-master/ajax_update';
         $('#submit').text('Saving...');
 
@@ -313,6 +352,12 @@ $('#form1').submit(function (e)
                         $(".alert-danger").fadeOut(1000);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                // Refused by the server (e.g. a field is empty): keep the form open and show why.
+                $('#submit').text('Save');
+                $('#submit').attr('disabled', false);
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');
             }
         });
         return false;

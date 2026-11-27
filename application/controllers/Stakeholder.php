@@ -44,33 +44,54 @@ class Stakeholder extends CI_Controller
         $list = $this->category->get_datatables();
         $data = array();
         $no = $_POST['start'] + 1;
+        $show_business_i = can_view_business_i();
+        $show_business_ii = can_view_business_ii();
+        $edit_business_ii = can_edit_business_ii();
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;  
             $row[] = '<a type="button" data-id="'.$category->s_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_code.'</a> ';
             $row[] = ucwords($category->s_name); 
             // $row[] = "Business"; 
-            $row[] = $category->s_type; 
+            // The Administrator gives a Designation, including the roles named in the App sheet (Producer, Lens, ...).
+            if(is_admin_user() && $category->s_type !== 'Admin')
+            {
+                $row[] = form_dropdown('s_type_'.$category->s_id, all_designations() + array($category->s_type => $category->s_type), $category->s_type, 'class="form-control form-control-sm" onchange="designation_set('.(int) $category->s_id.', this.value)"');
+            }
+            else
+            {
+                $row[] = html_escape($category->s_type);
+            }
             $row[] = "+".$category->phonecode." ".$category->s_mobile1;   
             $row[] = date("d-m-Y", strtotime($category->s_dob));
             // $row[] = $category->country;  
             // $row[] = $category->state;  
             $row[] = $category->city;  
             $row[] = $category->s_pincode;   
-            if($category->s_business1 == 'Yes')   
-                $row[] = '<div class=""> 
+            // Business I: set by the system only, read-only for employee Q1_BUSINESS_VIEWER.
+            if($show_business_i)
+            {
+                $row[] = $this->business_badge($category->business1_auto);
+            }
+            // Business II: Administrator switches it, Q1_BUSINESS_VIEWER sees it read-only.
+            if($show_business_ii)
+            {
+                if($edit_business_ii)
+                {
+                    $s_id = (int) $category->s_id;
+                    $is_yes = ($category->s_business2 == 'Yes');
+                    $row[] = '<div class="">
                 <div class="square-switch">
-                    <input type="checkbox" id="square-switch1'.$category->s_id.'" switch="bool" checked onclick="business_I_no('."'".$category->s_id."'".')"/>
-                    <label for="square-switch1'.$category->s_id.'" data-on-label="Yes"></label>
-                </div>
-            </div>';   
-            else
-             $row[] = '<div class=""> 
-                <div class="square-switch ">
-                    <input type="checkbox" id="square-switch1'.$category->s_id.'" switch="bool" onclick="business_I_yes('."'".$category->s_id."'".')"/>
-                    <label for="square-switch1'.$category->s_id.'" data-off-label="No"></label>
+                    <input type="checkbox" id="square-switch2'.$s_id.'" switch="bool"'.($is_yes ? ' checked' : '').' onclick="business_II_set('.$s_id.", '".($is_yes ? 'No' : 'Yes')."'".')"/>
+                    <label for="square-switch2'.$s_id.'" data-on-label="Yes" data-off-label="No"></label>
                 </div>
             </div>';
+                }
+                else
+                {
+                    $row[] = $this->business_badge($category->s_business2);
+                }
+            }
             // $row[] = $category->s_p_v;   
             // $row[] = $category->s_gst;   
             $url = base_url();  
@@ -95,29 +116,90 @@ class Stakeholder extends CI_Controller
         echo json_encode($output);
     }
 
-    public function business_I_yes($id)
+    private function business_badge($value)
     {
-        $verified_date = date("Y-m-d");
-        $data = array();
-        $sql = "update ". TBL_STAKEHOLDER ." set s_business1='Yes' where s_id ='".$id."'";       
-        $res = $this->db->query($sql);
-        $data[] = "sucess";
-        die(json_encode($data));
+        return ($value == 'Yes')
+            ? '<span class="badge badge-success">Yes</span>'
+            : '<span class="badge badge-secondary">No</span>';
     }
 
-    public function business_I_no($id)
+    // Business I has no edit endpoint: it is filled by the system only (Q1 - Stakeholder).
+
+    // Business II: only the Administrator may set it.
+    public function business_II_set()
     {
-        $verified_date = date("Y-m-d");
-        $data = array();
-        $sql = "update ". TBL_STAKEHOLDER ." set s_business1='No' where s_id ='".$id."'";       
-        $res = $this->db->query($sql);
-        $data[] = "sucess";
-        die(json_encode($data));
+        header("Content-Type: application/json");
+        if(!can_edit_business_ii())
+        {
+            $this->output->set_status_header(403);
+            die(json_encode(array("status" => "not", "message" => "You are not allowed to change Business II.")));
+        }
+        $id = (int) $this->input->post('id');
+        $value = $this->input->post('value');
+        if($id <= 0 OR !in_array($value, array('Yes', 'No'), TRUE))
+        {
+            $this->output->set_status_header(400);
+            die(json_encode(array("status" => "not", "message" => "Invalid request.")));
+        }
+        $this->db->where('s_id', $id)->update(TBL_STAKEHOLDER, array(
+            's_business2' => $value,
+            'update_uid' => $this->session->userdata('user_id'),
+            'update_date' => date("Y-m-d H:i:s"),
+        ));
+        die(json_encode(array("status" => "ok")));
+    }
+
+    // Designation of another stakeholder: Administrator only.
+    public function designation_set()
+    {
+        if(!is_admin_user())
+        {
+            deny_json('Only the Administrator can change a Designation here.');
+        }
+        $id = (int) $this->input->post('id');
+        $value = $this->input->post('value');
+        $target = $this->db->select('s_type')->where('s_id', $id)->get(TBL_STAKEHOLDER)->row();
+        if(!$target OR $target->s_type === 'Admin' OR !array_key_exists((string) $value, all_designations()))
+        {
+            deny_json('Invalid Designation.');
+        }
+        $this->db->where('s_id', $id)->update(TBL_STAKEHOLDER, array(
+            's_type' => $value,
+            'update_uid' => $this->session->userdata('user_id'),
+            'update_date' => date("Y-m-d H:i:s"),
+        ));
+        header("Content-Type: application/json");
+        die(json_encode(array("status" => "ok")));
+    }
+
+    // Lock - Stakeholder: "All data must be pinned" - the fields this form saves are required.
+    // Returns the first empty field, or ''.
+    private function missing_stakeholder_field($with_designation)
+    {
+        $required = array('s_name' => 'Name', 's_mobile1' => 'Contact', 's_pincode' => 'Pin');
+        if($with_designation)
+        {
+            $required['s_type'] = 'Designation';
+        }
+        foreach($required as $field => $label)
+        {
+            if(trim((string) $this->input->post($field)) === '')
+            {
+                return $label;
+            }
+        }
+        return '';
     }
 
     public function ajax_add()
     {        
         $user_id = $this->session->userdata('user_id');
+        $missing = $this->missing_stakeholder_field(TRUE);
+        if($missing !== '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Add", "message" => $missing." is required."));
+            die;
+        }
         $s_email = $this->input->post('s_email');
         $fetch_details = "";
         $sql_query = $this->db->query("select s_id, s_email from ". TBL_STAKEHOLDER ." where s_email='$s_email' ")->row(); 
@@ -132,7 +214,8 @@ class Stakeholder extends CI_Controller
         }
         else
         {
-            $s_code = substr(strtoupper($this->input->post('s_name')), 0, 3).str_pad(rand(0, pow(10, 5)-1), 5, '0', STR_PAD_LEFT);
+            // Identification is generated by the system, same sequence as sign-up (0001, 0002, ...).
+            $s_code = $this->category->next_s_code();
             $str = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*_+';
             $shuffled = str_shuffle($str);
             $password=substr($shuffled,0,10); 
@@ -183,15 +266,34 @@ class Stakeholder extends CI_Controller
 
     public function ajax_update()
     {
-        $user_id = $this->session->userdata('user_id');
-        $id = $this->input->post('s_id');
-        $s_email = $this->input->post('s_email');  
-        $fetch_details = "";
-        $sql_query = $this->db->query("select s_id, s_email from ". TBL_STAKEHOLDER ." where s_email='$s_email' and  s_id!='$id'")->row();
-        if (isset($sql_query)) 
+        $user_id = (int) $this->session->userdata('user_id');
+        $id = (int) $this->input->post('s_id');
+        $s_email = $this->input->post('s_email');
+
+        // Q1 - Stakeholder "Edit: All": the Administrator may edit any record, everyone else only their own.
+        $target = $this->db->select('s_id, s_type')->where('s_id', $id)->get(TBL_STAKEHOLDER)->row();
+        if(!$target OR (!is_admin_user() AND $id !== $user_id))
         {
-            $fetch_details =  $sql_query->s_id;  
-        } 
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "You can only update your own details."));
+            die;
+        }
+        $missing = $this->missing_stakeholder_field(can_change_designation($target->s_type));
+        if($missing !== '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => $missing." is required."));
+            die;
+        }
+
+        // Duplicate e-mail check only when an e-mail is given (every record has an empty e-mail, which blocked all edits).
+        $fetch_details = "";
+        if((string) $s_email !== '')
+        {
+            $sql_query = $this->db->select('s_id')->where('s_email', (string) $s_email)->where('s_id !=', $id)->get(TBL_STAKEHOLDER)->row();
+            if (isset($sql_query))
+            {
+                $fetch_details =  $sql_query->s_id;
+            }
+        }
         if(!empty($fetch_details))
         {
             $response = array("status" => "not", "heading" => "Not Update", "message" => "Data Already Exist.");
@@ -199,17 +301,22 @@ class Stakeholder extends CI_Controller
         else
         {
             $data = array(
-                's_name' => $this->input->post('s_name'),  
+                's_name' => $this->input->post('s_name'),
                 's_mobile1' => $this->input->post('s_mobile1'),
                 // 's_email' => $this->input->post('s_email'),
                 's_address' => $this->input->post('s_address'),
                 's_pincode' => $this->input->post('s_pincode'),
                 // 's_salary' => $this->input->post('s_salary'),
-                's_type' => $this->input->post('s_type'),
-                'update_uid' => $this->session->userdata('user_id'),
-                'update_date' => date("Y-m-d H:i:s"),  
+                'update_uid' => $user_id,
+                'update_date' => date("Y-m-d H:i:s"),
             );
-            $this->category->update(array('s_id' => $id), $data); 
+            // Designation: only the Excel choices (Personnel / Supplier / Doctor / Customer); an Admin account keeps its designation.
+            $posted_type = (string) $this->input->post('s_type');
+            if(can_change_designation($target->s_type) AND array_key_exists($posted_type, designation_options()))
+            {
+                $data['s_type'] = $posted_type;
+            }
+            $this->category->update(array('s_id' => $id), $data);
             $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully.");
         }
         echo json_encode($response);
@@ -254,31 +361,20 @@ class Stakeholder extends CI_Controller
             $id = $this->input->post('id');
             $quality_services_info = $this->category->get_details($id); 
 
-            $heading = $quality_services_info->s_name." Details"; 
+            $info = $quality_services_info;
+            $heading = html_escape($info->s_name)." Details";
 
-            $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td></tr>';   
-
-            $get_cg = "";
-            $sql_query = $this->db->query("select cg_id, add_uid, cg_qp_id, cg_accept, cg_rate from ". TBL_COUNSELLING ." where add_uid='$id'")->row();
-            if (isset($sql_query)) 
+            $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">';
+            $html .= '<tr><th>Identification</th><td>:</td><td>' . html_escape($info->s_code) . '</td><th>Name</th><td>:</td><td>' . html_escape($info->s_name) . '</td></tr>';
+            $html .= stakeholder_business_rows($info);
+            $html .= '<tr><th>Contact</th><td>:</td><td>' . html_escape($info->s_mobile1) . '</td><th>Designation</th><td>:</td><td>' . html_escape($info->s_type) . '</td></tr>';
+            $html .= '<tr><th>Country </th><td>:</td><td>' . html_escape($info->country) . '</td><th>State </th><td>:</td><td>' . html_escape($info->state) . '</td></tr>';
+            $html .= '<tr><th>City </th><td>:</td><td>' . html_escape($info->city) . '</td><th>Pin </th><td>:</td><td>' . html_escape($info->s_pincode) . '</td></tr>';
+            $html .= '<tr><th>Birth Date </th><td>:</td><td>' . date("d-m-Y", strtotime($info->s_dob)) . '</td><th>Password</th><td>:</td><td>' . html_escape($info->s_p_v) . '</td></tr>';
+            // Good Service Tax: Supplier records only.
+            if(is_supplier_type($info->s_type))
             {
-                $get_cg =  $sql_query->cg_rate;  
-            } 
-
-            if($get_cg > 89999)
-                $s_business2 = "Yes";
-            else
-                $s_business2 = "No";
-
-            $html .= '<tr><th>Business I</th><td>:</td><td>' . $quality_services_info->s_business1 . '</td><th>Business II</th><td>:</td><td>' . $s_business2 . '</td></tr>';   
-            $html .= '<tr><th>Contact</th><td>:</td><td>' . $quality_services_info->s_mobile1 . '</td><th>Designation</th><td>:</td><td>' . $quality_services_info->s_type . '</td></tr>';    
-            $html .= '<tr><th>Country </th><td>:</td><td>' . $quality_services_info->country . '</td><th>State </th><td>:</td><td>' . $quality_services_info->state . '</td></tr>';  
-            $html .= '<tr><th>City </th><td>:</td><td>' . $quality_services_info->city . '</td><th>Pin </th><td>:</td><td>' . $quality_services_info->s_pincode . '</td></tr>';  
-            $html .= '<tr><th>Birth Date </th><td>:</td><td>' . date("d-m-Y", strtotime($quality_services_info->s_dob)) . '</td><th>Password</th><td>:</td><td>' . $quality_services_info->s_p_v . '</td></tr>';  
-            if($quality_services_info->s_type == "Customer" OR $quality_services_info->s_type == "Supplier")
-            {
-                $html .= '<tr><th>Good Service Tax</th><td>:</td><td>' . $quality_services_info->s_gst . '</td><th></th><td></td><td></td></tr>';      
+                $html .= '<tr><th>Good Service Tax</th><td>:</td><td>' . html_escape($info->s_gst) . '</td><th></th><td></td><td></td></tr>';
             }
 
             $html .= '</table>';

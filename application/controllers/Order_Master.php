@@ -27,12 +27,74 @@ class Order_Master extends CI_Controller
         $this->load->view('main_content', $data); 
 	} 
 
+    // QB1 - Order: Edit "All" = the user who placed the order (the Administrator may edit any).
+    private function can_edit_order($order)
+    {
+        if(!$order) return FALSE;
+        if(is_admin_user()) return rule_can_change('All');
+        return rule_can_change('All') && (int) $order->add_uid === (int) $this->session->userdata('user_id');
+    }
+
+    // One list row of an order, keyed like the filter list (QB1 - Order).
+    private function order_cells($category, $date)
+    {
+        $cells = array();
+        $cells['hash'] = $date;
+        $cells['name'] = html_escape($category->s_name);
+        $cells['identification'] = html_escape($category->s_code);
+        $cells['product'] = html_escape($category->p_name);
+        $cells['quantity'] = html_escape($category->o_p_qty);
+        $cells['rate'] = html_escape($category->o_p_price);
+        $cells['amount'] = html_escape($category->o_p_amount);
+        $cells['subscribe'] = html_escape($category->o_p_subscribe);
+
+        // Accept: Add User, Edit All (the user who placed the order; the Administrator any), View All.
+        if($category->o_p_accept == 'Yes') {
+            $cells['accept'] = '<div class="  disable_div">
+                <div class="square-switch">
+                    <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" checked />
+                    <label for="square-switch1'.$category->o_id.'" data-on-label="Yes"></label></div>
+            </div>';
+        } elseif($this->can_edit_order($category)) {
+            $cells['accept'] = '<div class="  enable_div ">
+                <div class="square-switch">
+                    <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" onclick="o_p_accept_yes('."'".$category->o_id."'".')"/>
+                    <label for="square-switch1'.$category->o_id.'" data-off-label="No"></label>
+                </div>
+            </div>';
+        } else {
+            $cells['accept'] = '<div class="  disable_div ">
+                <div class="square-switch">
+                    <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" />
+                    <label for="square-switch1'.$category->o_id.'" data-off-label="No"></label>
+                </div>
+            </div>';
+        }
+
+        // Feedback: View Administrator.
+        if(rule_can_view('Administrator'))
+        {
+            $cells['feedback'] = html_escape($category->o_p_feedback);
+        }
+
+        // Action: Edit Product / Quantity / Subscribe (All = own order, Administrator any); Delete: Administrator.
+        $action = '';
+        if($this->can_edit_order($category))
+        {
+            $action .= '<a href="javascript:void(0);" onclick="edit_data('."'".$category->o_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a> ';
+        }
+        if(rule_can_change('Administrator'))
+        {
+            $action .= '<a class="delete_btn" data-id="'.$category->o_id.'"><i class="bx bx-trash"></i></a>';
+        }
+        $cells['action'] = $action;
+        return $cells;
+    }
+
 public function ajax_list()
 {
-    $u_type = $this->session->userdata('u_type'); 
     $list = $this->category->get_datatables();
     $data = array();
-    $no = $_POST['start'] + 1;
 
     foreach ($list as $category) {
         // Check if Daily Subscription
@@ -41,71 +103,13 @@ public function ajax_list()
             $end_date = new DateTime($start_date->format('Y-m-t')); // Last day of month
 
             while ($start_date <= $end_date) {
-                $row = array();
-                $row[] = $start_date->format("d-m-Y");   
-                $row[] = $category->s_name;
-                $row[] = $category->s_code;  
-                $row[] = $category->p_name;  
-                $row[] = $category->o_p_qty;     
-                $row[] = $category->o_p_price;  
-                $row[] = $category->o_p_amount;     
-                $row[] = $category->o_p_subscribe;  
-
-                // Accept Switch
-                if($category->o_p_accept == 'Yes') {
-                    $row[] = '<div class="  disable_div"> 
-                        <div class="square-switch">
-                            <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" checked onclick="o_p_accept_No('."'".$category->o_id."'".')"/>
-                            <label for="square-switch1'.$category->o_id.'" data-on-label="Yes"></label></div>
-                    </div>'; 
-                } else {
-                    $row[] = '<div class="  enable_div "> 
-                        <div class="square-switch">
-                            <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" onclick="o_p_accept_yes('."'".$category->o_id."'".')"/>
-                            <label for="square-switch1'.$category->o_id.'" data-off-label="No"></label>
-                        </div>
-                    </div>';
-                }
-
-                $row[] = $category->o_p_feedback;  
-                $row[] = '<a class="delete_btn" data-id="'.$category->o_id.'"><i class="bx bx-trash"></i></a>'; 
-
-                $data[] = $row;
-
+                $data[] = array_values($this->order_cells($category, $start_date->format("d-m-Y")));
                 $start_date->modify('+1 day');
             }
 
         } else {
             // For non-daily rows, show normal
-            $row = array();
-            $row[] = date("d-m-Y", strtotime($category->add_date));   
-            $row[] = $category->s_name;
-            $row[] = $category->s_code;  
-            $row[] = $category->p_name;  
-            $row[] = $category->o_p_qty;     
-            $row[] = $category->o_p_price;  
-            $row[] = $category->o_p_amount;     
-            $row[] = $category->o_p_subscribe;  
-
-            if($category->o_p_accept == 'Yes') {
-                $row[] = '<div class="  disable_div"> 
-                    <div class="square-switch">
-                        <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" checked onclick="o_p_accept_No('."'".$category->o_id."'".')"/>
-                        <label for="square-switch1'.$category->o_id.'" data-on-label="Yes"></label></div>
-                </div>'; 
-            } else {
-                $row[] = '<div class="  enable_div "> 
-                    <div class="square-switch">
-                        <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" onclick="o_p_accept_yes('."'".$category->o_id."'".')"/>
-                        <label for="square-switch1'.$category->o_id.'" data-off-label="No"></label>
-                    </div>
-                </div>';
-            }
-
-            $row[] = $category->o_p_feedback;  
-            $row[] = '<a class="delete_btn" data-id="'.$category->o_id.'"><i class="bx bx-trash"></i></a>'; 
-
-            $data[] = $row;
+            $data[] = array_values($this->order_cells($category, date("d-m-Y", strtotime($category->add_date))));
         }
     }
 
@@ -114,92 +118,205 @@ public function ajax_list()
         "recordsTotal" => $this->category->count_all(),
         "recordsFiltered" => $this->category->count_filtered(),
         "data" => $data,
-    ); 
+    );
 
     echo json_encode($output);
 }
 
 
+    // Accept: the user who placed the order (Add User / Edit All), the Administrator any (QB1 - Order).
     public function o_p_accept($id)
     {
+        $order = $this->category->get_order((int) $id);
+        if(!$this->can_edit_order($order))
+        {
+            deny_json('You can only accept your own order.');
+        }
         $user_id = $this->session->userdata('user_id');
-        $sql = "update ". TBL_AGRI_ORDER ." set o_p_accept='Yes', update_uid='".$user_id."' where o_id ='".$id."'";
-        $res = $this->db->query($sql);
-        $response = array("status" => "ok", "o_id" => $id, "message" => "Data Add Successfully."); 
+        $this->db->where('o_id', (int) $id)->update(TBL_AGRI_ORDER, array('o_p_accept' => 'Yes', 'update_uid' => $user_id));
+        $response = array("status" => "ok", "o_id" => (int) $id, "message" => "Data Add Successfully.");
         echo json_encode($response);
         die;
     }
 
+    // Lock (Application - Lock): all data must be pinned. Refuse an order without Quantity or Subscribe (Product is checked by the caller).
+    private function _require_order_fields()
+    {
+        $missing = array();
+        $o_p_qty = trim((string) $this->input->post('o_p_qty'));
+        if($o_p_qty === '' || !is_numeric($o_p_qty) || (float) $o_p_qty <= 0)
+        {
+            $missing[] = 'Quantity';
+        }
+        $subscribe_options = array('No', 'Daily', 'Weekly', 'Monthly', 'Quarterly', 'Semiannually', 'Annually');
+        if(!in_array((string) $this->input->post('o_p_subscribe'), $subscribe_options, TRUE))
+        {
+            $missing[] = 'Subscribe';
+        }
+        if($missing)
+        {
+            deny_json('Please fill all fields: ' . implode(', ', $missing) . '.');
+        }
+    }
+
     public function ajax_add()
-    {        
-        date_default_timezone_set('Asia/Calcutta'); 
+    {
+        date_default_timezone_set('Asia/Calcutta');
+
+        // QB1 - Order: Product / Quantity / Subscribe by the user (Add User); Unit, Rate, Amount from the Product (Application).
+        if(!rule_can_change('User'))
+        {
+            deny_json('You are not allowed to place an order.');
+        }
+        $product = $this->category->get_product_data((int) $this->input->post('o_p_id'));
+        if(!$product)
+        {
+            deny_json('Select a product.');
+        }
+        $this->_require_order_fields();
+        $o_p_qty = $this->input->post('o_p_qty');
+        $o_p_amount = round((float) $o_p_qty * (float) $product->p_price, 2);
 
         $data = array(
-            'o_p_id' => $this->input->post('o_p_id'),  
-            'o_p_qty' => $this->input->post('o_p_qty'),  
-            'o_p_price' => $this->input->post('o_p_price'),  
-            'o_p_gst' => $this->input->post('o_p_gst'),  
-            'o_p_amount' => $this->input->post('o_p_amount'),  
-            'o_p_subscribe' => $this->input->post('o_p_subscribe'),   
-            // 'o_p_accept' => $this->input->post('o_p_accept'),   
-            // 'o_p_feedback' => $this->input->post('o_p_feedback'),   
+            'o_p_id' => $product->p_id,
+            'o_p_qty' => $o_p_qty,
+            'o_p_price' => $product->p_price,
+            'o_p_gst' => $product->p_gst,
+            'o_p_amount' => $o_p_amount,
+            'o_p_subscribe' => $this->input->post('o_p_subscribe'),
+            // 'o_p_accept' => $this->input->post('o_p_accept'),
+            // 'o_p_feedback' => $this->input->post('o_p_feedback'),
             'add_uid' => $this->session->userdata('user_id'),
             'add_date' => date("Y-m-d H:i:s"),
             'date' => date("Y-m-d"),
-            'time' => date("H:i:s"), 
+            'time' => date("H:i:s"),
         );
-        $insert = $this->category->save($data);         
+        $insert = $this->category->save($data);
 
         $im_unique_id = $this->db->query('SELECT o_id FROM '. TBL_AGRI_ORDER .' WHERE publish="1" order by o_id desc')->row()->o_id;
 
-        $income_data = array(  
-            'im_unique_id' => $im_unique_id, 
-            'im_vertical_short_code' => "OD",              
-            'im_p_id' => $this->input->post('o_p_id'),  
-            'im_pa_qty' => $this->input->post('o_p_qty'),  
-            'im_pa_rate' => $this->input->post('o_p_price'),   
-            'im_pa_gst' => $this->input->post('o_p_gst'),   
-            'im_pa_amount' => $this->input->post('o_p_amount'), 
+        $income_data = array(
+            'im_unique_id' => $im_unique_id,
+            'im_vertical_short_code' => "OD",
+            'im_p_id' => $product->p_id,
+            'im_pa_qty' => $o_p_qty,
+            'im_pa_rate' => $product->p_price,
+            'im_pa_gst' => $product->p_gst,
+            'im_pa_amount' => $o_p_amount,
             'add_uid' => $this->session->userdata('user_id'),
             'add_date' => date("Y-m-d H:i:s"),
             'date' => date("Y-m-d"),
-            'time' => date("H:i:s"), 
+            'time' => date("H:i:s"),
         );
-        $this->category->save_income($income_data); 
+        $this->category->save_income($income_data);
 
-        $response = array("status" => "ok", "heading" => "Add", "message" => "Data Add Successfully."); 
+        $response = array("status" => "ok", "heading" => "Add", "message" => "Data Add Successfully.");
         echo json_encode($response);
         die;
-    }  
+    }
 
+    // Feedback: Add User / Edit All = the user who placed the order (the Administrator any) (QB1 - Order).
     public function ajax_update()
     {
-        date_default_timezone_set('Asia/Calcutta');  
-        $this->input->post('o_p_feedback');
+        date_default_timezone_set('Asia/Calcutta');
+        $o_id = (int) $this->input->post('o_id');
+        if(!$this->can_edit_order($this->category->get_order($o_id)))
+        {
+            deny_json('You can only give feedback on your own order.');
+        }
+        // Lock: all data must be pinned - a feedback save needs a rating.
+        if(trim((string) $this->input->post('o_p_feedback')) === '')
+        {
+            deny_json('Please give a rating before saving the feedback.');
+        }
         $data = array(
             'o_p_feedback' => $this->input->post('o_p_feedback'),
-            'o_p_feedback_date_time' => date("Y-m-d H:i:s"),  
+            'o_p_feedback_date_time' => date("Y-m-d H:i:s"),
         );
-        $this->category->update(array('o_id' => $this->input->post('o_id')), $data); 
+        $this->category->update(array('o_id' => $o_id), $data);
         $response = array("status" => "ok", "heading" => "Update", "message" => "Feedback Update Successfully.");
-         
+
         echo json_encode($response);
-        die;        
+        die;
+    }
+
+    // Product / Quantity / Subscribe of one order for the Edit form (QB1 - Order: Edit All = own order, Administrator any).
+    public function ajax_edit($id)
+    {
+        $order = $this->category->get_order((int) $id);
+        if(!$this->can_edit_order($order))
+        {
+            deny_json('You can only edit your own order.');
+        }
+        echo json_encode(array(
+            'o_id' => $order->o_id,
+            'o_p_id' => $order->o_p_id,
+            'o_p_qty' => $order->o_p_qty,
+            'o_p_subscribe' => $order->o_p_subscribe,
+        ));
+    }
+
+    // Edit Product / Quantity / Subscribe; Date stays, Unit / Rate / Amount come from the Product (Application) (QB1 - Order).
+    public function ajax_update_order()
+    {
+        date_default_timezone_set('Asia/Calcutta');
+        $o_id = (int) $this->input->post('o_id');
+        $order = $this->category->get_order($o_id);
+        if(!$this->can_edit_order($order))
+        {
+            deny_json('You can only edit your own order.');
+        }
+        $product = $this->category->get_product_data((int) $this->input->post('o_p_id'));
+        if(!$product)
+        {
+            deny_json('Select a product.');
+        }
+        $this->_require_order_fields();
+        $o_p_qty = $this->input->post('o_p_qty');
+        $o_p_amount = round((float) $o_p_qty * (float) $product->p_price, 2);
+        $this->category->update(array('o_id' => $o_id), array(
+            'o_p_id' => $product->p_id,
+            'o_p_qty' => $o_p_qty,
+            'o_p_price' => $product->p_price,
+            'o_p_gst' => $product->p_gst,
+            'o_p_amount' => $o_p_amount,
+            'o_p_subscribe' => $this->input->post('o_p_subscribe'),
+            'update_uid' => $this->session->userdata('user_id'),
+            'update_date' => date("Y-m-d H:i:s"),
+        ));
+        // Keep the Income row added with the order in step.
+        $this->db->where('im_vertical_short_code', "OD")->where('im_unique_id', $o_id)->update(TBL_INCOME, array(
+            'im_p_id' => $product->p_id,
+            'im_pa_qty' => $o_p_qty,
+            'im_pa_rate' => $product->p_price,
+            'im_pa_gst' => $product->p_gst,
+            'im_pa_amount' => $o_p_amount,
+        ));
+        $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully.");
+        echo json_encode($response);
+        die;
     }
 
 
     public function get_data($id)
-    { 
-        $data['t_data'] = $this->category->get_product_data($id);  
+    {
+        $data['t_data'] = $this->category->get_product_data($id);
         $data['p_unit'] =  $data['t_data']->p_unit;
-        $data['p_price'] =  $data['t_data']->p_price; 
-        $data['p_gst'] =  $data['t_data']->p_gst; 
+        $data['p_price'] =  $data['t_data']->p_price;
+        $data['p_gst'] =  $data['t_data']->p_gst;
         echo json_encode($data);
     }
 
+    // Delete: Administrator (QB1 - Order).
     public function ajax_delete($id)
-    {     
-        $get_id = $id; 
+    {
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can delete an order.');
+        }
+        $id = (int) $id;
+        $get_id = $id;
+
         $this->db->select('p.o_id, p.o_p_accept');
         $this->db->where('p.o_id', $id);    
         $p_query = $this->db->get(TBL_AGRI_ORDER . ' p');
@@ -251,34 +368,8 @@ public function ajax_list()
         
         if ($resultSet) {
             foreach ($resultSet as $row) {
-                if($row['o_p_accept'] == 'Yes') 
-                {
-                    $o_p_accept = '<div class="d-flex disable_div"> 
-                                <div class="square-switch">
-                                    <input type="checkbox" id="square-switch1'.$row['o_id'].'" switch="bool" checked onclick="o_p_accept_No('."'".$row['o_id']."'".')"/>
-                                    <label for="square-switch1'.$row['o_id'].'" data-on-label="Yes"></label></div>
-                            </div>';
-                }
-                else 
-                {
-                    $o_p_accept = '<div class="d-flex enable_div "> 
-                                <div class="square-switch">
-                                    <input type="checkbox" id="square-switch1'.$row['o_id'].'" switch="bool" onclick="o_p_accept_yes('."'".$row['o_id']."'".')"/>
-                                    <label for="square-switch1'.$row['o_id'].'" data-off-label="No"></label>
-                                </div>
-                            </div>';
-                } 
-                $singleListArray['hash'] =  date("d-m-Y", strtotime($row['add_date']));  
-                $singleListArray['name'] =  $row['s_name'];
-                $singleListArray['identification'] =  $row['s_code'];
-                $singleListArray['product'] =  $row['p_name'];
-                $singleListArray['quantity'] =  $row['o_p_qty'];
-                $singleListArray['rate'] =  $row['o_p_price'];
-                $singleListArray['amount'] =  $row['o_p_amount'];
-                $singleListArray['subscribe'] =  $row['o_p_subscribe'];
-                $singleListArray['accept'] =  $o_p_accept;
-                $singleListArray['feedback'] =  $row['o_p_feedback'];
-                $singleListArray['action'] =  '<a class="delete_btn" data-id="'.$row['o_id'].'"><i class="bx bx-trash"></i></a>';
+                // Same cells and access rules as ajax_list (QB1 - Order).
+                $singleListArray = $this->order_cells((object) $row, date("d-m-Y", strtotime($row['add_date'])));
                 $aaData[] = $singleListArray;
             }
         }

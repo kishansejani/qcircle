@@ -16,6 +16,10 @@ class Diagnosis_I_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		$column = array('c.pa_d1_date', 'sh.s_name','sh.s_code','d.d_name','c.pa_d1_treatment','c.pa_d1_const_date_2','c.pa_d1_const_date_3','c.pa_id');
+		// QA8 - Diagnosis I: Treatment column only for viewers allowed by '21' (keep sort columns aligned, no search on it).
+		$can_view_treatment = rule_can_view('21');
+		if(!$can_view_treatment) unset($column[4]);
+		$column = array_values($column);
 		$this->db->select('c.*, sh.s_name, sh.s_code, d.d_name') 
 		->from(TBL_PA . ' c')     
 		->join(TBL_DIAGNOSIS . ' d', 'd.d_id = c.pa_d1_d_id', 'LEFT') 
@@ -28,10 +32,12 @@ class Diagnosis_I_Model extends CI_Model {
 		->like('sh.s_name', $term)
 		 
 		->or_where('c.p_r2_date !=', null)
-		->like('d.d_name', $term)
-		 
-		->or_where('c.p_r2_date !=', null)
-		->like('c.pa_d1_treatment', $term);	
+		->like('d.d_name', $term);
+		if($can_view_treatment)
+		{
+			$this->db->or_where('c.p_r2_date !=', null)
+			->like('c.pa_d1_treatment', $term);	
+		}
 		 
 		
 		if(isset($_REQUEST['order'])) // here order processing

@@ -69,7 +69,7 @@
                                                     <th>Warning I</th> 
                                                     <th>Warning II</th> 
                                                     <th>Warning III</th> 
-                                                    <th class="text-center">Delete</th>
+                                                    <th class="text-center">Action</th>
                                                 </tr>
                                             </thead>
                                             <tbody>

@@ -12,6 +12,11 @@ class Refraction_I extends CI_Controller
         $this->load->helper('url'); 
         $this->load->model('Refraction_I_Model');
         $this->load->model('Refraction_I_Model','category'); 
+        // QA5 - Refraction I: every field is viewed by employee 0003 only (and the Administrator).
+        if(!rule_can_view('3'))
+        {
+            show_error('You are not allowed to open Refraction I.', 403, 'Access denied');
+        }
     }
     
     public function index()
@@ -40,16 +45,20 @@ class Refraction_I extends CI_Controller
             $row = array();
             // $row[] = $no++;
             $row[] = date("d-m-Y", strtotime($category->pa_date));   
-            $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_name.'</a> ';   
-            $row[] = $category->s_code; 
-            $row[] = $category->p_r1_leds; 
-            $row[] = $category->p_r1_ledc; 
-            $row[] = $category->p_r1_leda; 
-            $row[] = $category->p_r1_reds; 
-            $row[] = $category->p_r1_redc; 
-            $row[] = $category->p_r1_reda;  
+            $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';   
+            $row[] = html_escape($category->s_code); 
+            $row[] = html_escape($category->p_r1_leds); 
+            $row[] = html_escape($category->p_r1_ledc); 
+            $row[] = html_escape($category->p_r1_leda); 
+            $row[] = html_escape($category->p_r1_reds); 
+            $row[] = html_escape($category->p_r1_redc); 
+            $row[] = html_escape($category->p_r1_reda);  
 
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>'; 
+            // QA5 - Refraction I: Edit: 3 (the Administrator only views).
+            if(rule_can_change('3'))
+                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>'; 
+            else
+                $row[] = '';
             // $row[] = '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>';
 
             $data[] = $row;
@@ -65,7 +74,14 @@ class Refraction_I extends CI_Controller
 
     public function ajax_update()
     {        
+        // QA5 - Refraction I: Edit: 3 for every field.
+        if(!rule_can_change('3'))
+        {
+            deny_json('Only employee 0003 can edit Refraction I.');
+        }
         date_default_timezone_set('Asia/Calcutta');
+        $pa_id = (int) $this->input->post('pa_id');
+        $current = $this->category->get_by_id($pa_id);
         $data = array(
             'p_r1_leds' => $this->input->post('p_r1_leds'),  
             'p_r1_ledc' => $this->input->post('p_r1_ledc'),  
@@ -114,8 +130,17 @@ class Refraction_I extends CI_Controller
             'p_r1_id' => $this->session->userdata('user_id'),
             'p_r1_date' => date("Y-m-d H:i:s"),  
         );
+        // QA5 - Refraction I: on the first entry (Add) Near - Cylinder / Near - Axis are Application,
+        // copied from Distant - Cylinder / Distant - Axis of the same eye; later edits (3) keep the posted value.
+        if($current && $current->p_r1_id === NULL)
+        {
+            $data['p_r1_lenc'] = $data['p_r2_lenc'] = $data['p_r1_ledc'];
+            $data['p_r1_lena'] = $data['p_r2_lena'] = $data['p_r1_leda'];
+            $data['p_r1_renc'] = $data['p_r2_renc'] = $data['p_r1_redc'];
+            $data['p_r1_rena'] = $data['p_r2_rena'] = $data['p_r1_reda'];
+        }
          
-        $this->category->update(array('pa_id' => $this->input->post('pa_id')), $data); 
+        $this->category->update(array('pa_id' => $pa_id), $data); 
         $response = array("status" => "ok", "heading" => "Update", "message" => "Refraction I Update Successfully.");
         echo json_encode($response);
         die; 
@@ -124,7 +149,7 @@ class Refraction_I extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['get_data'] = $this->category->get_by_id($id); 
+        $data['get_data'] = $this->category->get_by_id((int) $id); 
         $data['pa_id'] =  $data['get_data']->pa_id; 
         $data['p_r1_leds'] =  $data['get_data']->p_r1_leds; 
         $data['p_r1_ledc'] =  $data['get_data']->p_r1_ledc; 
@@ -161,21 +186,21 @@ class Refraction_I extends CI_Controller
             $quality_services_info = $this->category->get_details($id); 
 
             $f_date = date("d-m-Y", strtotime($quality_services_info->pa_date)); 
-            $heading = $f_date." ".$quality_services_info->s_name." Details"; 
+            $heading = $f_date." ".html_escape($quality_services_info->s_name)." Details"; 
 
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
+            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . html_escape($quality_services_info->s_code) . '</td></tr>';   
 
-            $html .= '<tr><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td><th>Left Eye - Distant - Sphere</th><td>:</td><td>' . $quality_services_info->p_r1_leds . '</td></tr>';   
-            $html .= '<tr><th>Left Eye - Distant - Cylinde</th><td>:</td><td>' . $quality_services_info->p_r1_ledc . '</td><th>Left Eye - Distant - Axis</th><td>:</td><td>' . $quality_services_info->p_r1_leda . '</td></tr>';   
-            $html .= '<tr><th>Left Eye - Near - Sphere</th><td>:</td><td>' . $quality_services_info->p_r1_lens . '</td><th>Left Eye - Near - Cylinder</th><td>:</td><td>' . $quality_services_info->p_r1_lenc . '</td></tr>';    
-            $html .= '<tr><th>Left Eye - Near - Axis</th><td>:</td><td>' . $quality_services_info->p_r1_lena . '</td><th>Right Eye - Distant - Sphere</th><td>:</td><td>' . $quality_services_info->p_r1_reds . '</td></tr>';   
-            $html .= '<tr><th>Right Eye - Distant - Cylinder</th><td>:</td><td>' . $quality_services_info->p_r1_redc . '</td><th>Right Eye - Distant - Axis</th><td>:</td><td>' . $quality_services_info->p_r1_reda . '</td></tr>';   
-            $html .= '<tr><th>Right Eye - Near - Sphere</th><td>:</td><td>' . $quality_services_info->p_r1_rens . '</td><th>Right Eye - Near - Cylinder</th><td>:</td><td>' . $quality_services_info->p_r1_renc . '</td></tr>';   
-            $html .= '<tr><th>Right Eye - Near - Axis</th><td>:</td><td>' . $quality_services_info->p_r1_rena . '</td><th>Pupillary Distance</th><td>:</td><td>' . $quality_services_info->p_r1_pd . '</td></tr>';   
+            $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->s_name) . '</td><th>Left Eye - Distant - Sphere</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_leds) . '</td></tr>';   
+            $html .= '<tr><th>Left Eye - Distant - Cylinde</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_ledc) . '</td><th>Left Eye - Distant - Axis</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_leda) . '</td></tr>';   
+            $html .= '<tr><th>Left Eye - Near - Sphere</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_lens) . '</td><th>Left Eye - Near - Cylinder</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_lenc) . '</td></tr>';    
+            $html .= '<tr><th>Left Eye - Near - Axis</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_lena) . '</td><th>Right Eye - Distant - Sphere</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_reds) . '</td></tr>';   
+            $html .= '<tr><th>Right Eye - Distant - Cylinder</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_redc) . '</td><th>Right Eye - Distant - Axis</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_reda) . '</td></tr>';   
+            $html .= '<tr><th>Right Eye - Near - Sphere</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_rens) . '</td><th>Right Eye - Near - Cylinder</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_renc) . '</td></tr>';   
+            $html .= '<tr><th>Right Eye - Near - Axis</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_rena) . '</td><th>Pupillary Distance</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_pd) . '</td></tr>';   
             
-            $html .= '<tr><th>Left BCVA - Distant</th><td>:</td><td>' . $quality_services_info->p_r1_lbcvad . '</td><th>Left BCVA - Near</th><td>:</td><td>' . $quality_services_info->p_r1_lbcvan . '</td></tr>';    
-            $html .= '<tr><th>Right BCVA - Distant</th><td>:</td><td>' . $quality_services_info->p_r1_rbcvad . '</td><th>Right BCVA - Near</th><td>:</td><td>' . $quality_services_info->p_r1_rbcvan . '</td></tr>';    
+            $html .= '<tr><th>Left BCVA - Distant</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_lbcvad) . '</td><th>Left BCVA - Near</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_lbcvan) . '</td></tr>';    
+            $html .= '<tr><th>Right BCVA - Distant</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_rbcvad) . '</td><th>Right BCVA - Near</th><td>:</td><td>' . html_escape($quality_services_info->p_r1_rbcvan) . '</td></tr>';    
 
             $html .= '</table>';
             $response = array("status" => "ok", "heading" => $heading, "message" => "", 'html' => $html);

@@ -17,7 +17,11 @@ class Diagnosis_Referral_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		$column = array('c.pa_d1_date', 'sh.s_name','sh.s_code','d.d_name','p.s_name','c.pa_id');
-		$this->db->select('c.*, sh.s_name as shname, sh.s_code, d.d_name, p.s_name as doctor_name') 
+		// QA12 - Diagnosis - Referral: Diagnosis column only for viewers allowed by '21' (keep sort columns aligned, no search on it).
+		$can_view_diagnosis = rule_can_view('21');
+		if(!$can_view_diagnosis) unset($column[3]);
+		$column = array_values($column);
+		$this->db->select('c.*, sh.s_name as shname, sh.s_code, d.d_name, p.s_name as doctor_name, dr.pa_dr_d_r_id as dr_personnel') 
 		->from(TBL_PA . ' c')     
 		->join(TBL_DIAGNOSIS_REFERRAL . ' dr', 'dr.pa_id = c.pa_id', 'LEFT') 
 		->join(TBL_DIAGNOSIS . ' d', 'd.d_id = dr.pa_dr_d_id', 'LEFT') 
@@ -28,12 +32,13 @@ class Diagnosis_Referral_Model extends CI_Model {
 		->like('c.pa_d1_date', $term)
 		 
 		->or_where('c.p_r2_date !=', null)
-		->like('sh.s_name', $term)
-		 
-		->or_where('c.p_r2_date !=', null)
-		->like('d.d_name', $term)
-		 
-		->or_where('c.p_r2_date !=', null)
+		->like('sh.s_name', $term);
+		if($can_view_diagnosis)
+		{
+			$this->db->or_where('c.p_r2_date !=', null)
+			->like('d.d_name', $term);
+		}
+		$this->db->or_where('c.p_r2_date !=', null)
 		->like('c.pa_d1_treatment', $term);	
 		 
 		

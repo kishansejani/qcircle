@@ -12,6 +12,12 @@ class History_Present extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('History_Present_Model');
         $this->load->model('History_Present_Model','category'); 
+        // Master 2 - History: Complaint - Add / Edit / View "Administrator": nobody else opens the page or calls its endpoints.
+        // (Other modules read this master through the Common model, not through this controller.)
+        if(!is_admin_user())
+        {
+            show_error('You are not allowed to open Complaint.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -34,8 +40,9 @@ class History_Present extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;
-            $row[] = $category->pa_h_pm_name; 
-            $row[] = '<a class="delete_btn" data-id="'.$category->pa_h_pm_id.'"><i class="bx bx-trash"></i></a>';  
+            $row[] = html_escape($category->pa_h_pm_name); 
+            // Edit "Administrator" (Master 2 - History: Complaint).
+            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_h_pm_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>&nbsp;&nbsp;<a class="delete_btn" data-id="'.$category->pa_h_pm_id.'"><i class="bx bx-trash"></i></a>';  
             $data[] = $row;
         }
         $output = array(
@@ -74,6 +81,41 @@ class History_Present extends CI_Controller
         echo json_encode($response);
         die;
     } 
+
+    // Edit "Administrator" (Master 2 - History: Complaint).
+    public function ajax_edit($id)
+    {
+        $row = $this->category->get_by_id((int) $id);
+        if(!$row)
+        {
+            $this->output->set_status_header(404);
+            echo json_encode(array("status" => "not", "message" => "Record not found."));
+            die;
+        }
+        echo json_encode(array('id' => $row->pa_h_pm_id, 'name' => $row->pa_h_pm_name));
+        die;
+    }
+
+    public function ajax_update()
+    {
+        $id = (int) $this->input->post('id');
+        $name = ucwords(strtolower($this->input->post('name')));
+        if($id <= 0 || !$this->category->get_by_id($id))
+        {
+            $response = array("status" => "not", "heading" => "Not Update", "message" => "Record not found.");
+        }
+        elseif($this->db->query("select pa_h_pm_id from ". TBL_H_PRESENT ." where pa_h_pm_name = ? and pa_h_pm_id != ?", array($name, $id))->row())
+        {
+            $response = array("status" => "not", "heading" => "Not Update", "message" => "Data Already Exist.");
+        }
+        else
+        {
+            $this->category->update(array('pa_h_pm_id' => $id), array('pa_h_pm_name' => $name));
+            $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully.");
+        }
+        echo json_encode($response);
+        die;
+    }
 
     public function ajax_delete($id)
     {     

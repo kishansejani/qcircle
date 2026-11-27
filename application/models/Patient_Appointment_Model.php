@@ -17,7 +17,12 @@ class Patient_Appointment_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		$column = array('c.pa_date', 'sh.s_name','d.s_name','pt.pat_title','c.pa_in_time','c.pa_out_time','c.pa_feedback','c.pa_presentation','c.pa_id');
+		// Same columns as the list (QA1 - Patient Appointment: Feedback for the Administrator, Forward for 6).
+		$column = array('c.pa_date', 'sh.s_name','sh.s_code','pt.pat_title','c.pa_in_time','c.pa_out_time');
+		if(rule_can_view('Administrator')) $column[] = 'c.pa_feedback';
+		$column[] = 'c.pa_presentation';
+		if(rule_can_view('6')) $column[] = 'c.pa_id';
+		$column[] = 'c.pa_id';
 		$this->db->select('c.*, sh.s_name, sh.s_code, hp.p_name, hp.p_price, d.s_name as doctor, pt.pat_title') 
 		->from(TBL_PA . ' c')     
 		->join(TBL_PA_TIME . ' pt', 'pt.pat_id = c.pa_time', 'LEFT') 
@@ -35,7 +40,7 @@ class Patient_Appointment_Model extends CI_Model {
 		->like('sh.s_code', $term);	
 		 
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
 		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
 		} 

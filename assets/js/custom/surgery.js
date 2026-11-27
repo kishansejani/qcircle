@@ -92,8 +92,12 @@ function edit_data(id)
             $('[name="sy_gown"]').val(data.sy_gown);    
             $('[name="sy_cap"]').val(data.sy_cap);    
             $('[name="sy_sock"]').val(data.sy_sock);    
-            $('[name="sy_verification"]').val(data.sy_verification);    
-            $("#btnSave").html('Update'); 
+            $('[name="sy_verification"]').val(data.sy_verification);
+            // QA17 - Surgery: only the fields this user may change are open (the server checks again).
+            $.each(data.access || {}, function (field, allowed) {
+                $('#' + field).prop('disabled', !allowed).prop('required', !!allowed);
+            });
+            $("#btnSave").html('Update');
         },
         error: function (jqXHR, textStatus, errorThrown) {
             alert('Error! Get data from database.');

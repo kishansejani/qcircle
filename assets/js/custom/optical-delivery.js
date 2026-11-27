@@ -99,8 +99,21 @@ function edit_data(id)
             // $('[name="p_od_delivery2"]').val(data.p_od_delivery2); 
             $('[name="p_od_feedback"]').val(data.p_od_feedback); 
             $('[name="p_od_id"]').val(data.p_od_id);  
-            $('[name="p_od_date"]').val(data.p_od_date);        
-            $("#btnSave").html('Update'); 
+            $('[name="p_od_date"]').val(data.p_od_date);
+            // QA15 - Optical Delivery: only the fields this user may change are open (the server checks again).
+            var access = data.access || {};
+            $.each(access, function (field, allowed) {
+                var $f = $('#' + field);
+                if ($f.data('req0') === undefined) { $f.data('req0', $f.is('[required]')); }
+                $f.prop('disabled', !allowed);
+                if (!allowed) { $f.prop('required', false); }
+                else if ($.inArray(field, ['p_od_mail2', 'p_od_logistic']) < 0) { $f.prop('required', $f.data('req0')); }
+            });
+            // Lock: later steps stay closed until the earlier step is done; the fields to fill now are required.
+            od_access = access;
+            od_required = data.required || {};
+            od_apply_locks();
+            $("#btnSave").html('Update');
         },
         error: function (jqXHR, textStatus, errorThrown) {
             alert('Error! Get data from database.');
@@ -293,18 +306,44 @@ $('#p_od_mail1').on('change',function()
     {
       $('.mail_div').fadeIn(500);
       $("#p_od_mail2").val('').trigger('change');
-      $('#p_od_mail2').attr("required", true); 
-      
+      $('#p_od_mail2').attr("required", !$('#p_od_mail2').prop('disabled')); // not for a field the user may not change (QA15)
+
       $("#p_od_logistic").val('').trigger('change');
-      $('#p_od_logistic').attr("required", true);
+      $('#p_od_logistic').attr("required", !$('#p_od_logistic').prop('disabled'));
     }
     else
-    { 
+    {
       $('.mail_div').fadeOut(500);
       $("#p_od_mail2").val('').trigger('change');
       $('#p_od_mail2').attr("required", false);
-       
+
       $("#p_od_logistic").val('').trigger('change');
       $('#p_od_logistic').attr("required", false);
     }
+});
+
+// Lock (client's "Application - Lock"): the customer accepts first, after the logistic preferences
+// (Mail I, and Logistic when Mail I is Yes); then Frame, and Lens I, Lens II, Fitting, Quality each only
+// when the step before is "Yes". The server checks again.
+var od_access = {}, od_required = {};
+var od_chain = {p_od_frame: 'p_od_accept', p_od_lens1: 'p_od_frame', p_od_lens2: 'p_od_lens1', p_od_fitting: 'p_od_lens2', p_od_quality: 'p_od_fitting'};
+function od_val(field) { return $.trim($('#' + field).val() || ''); }
+function od_open(field)
+{
+    if (field == 'p_od_accept') { return od_val('p_od_mail1') !== '' && (od_val('p_od_mail1') != 'Yes' || od_val('p_od_logistic') !== ''); }
+    if (od_chain[field]) { return od_open(od_chain[field]) && od_val(od_chain[field]) == 'Yes'; }
+    return true;
+}
+function od_apply_locks()
+{
+    $.each(['p_od_mail1', 'p_od_mail2', 'p_od_logistic', 'p_od_accept', 'p_od_frame', 'p_od_lens1', 'p_od_lens2', 'p_od_fitting', 'p_od_quality'], function (i, field) {
+        if (!od_access[field]) { return; }
+        var open = od_open(field);
+        var need = open && !!od_required[field];
+        if (field == 'p_od_mail2' || field == 'p_od_logistic') { need = od_val('p_od_mail1') == 'Yes'; }
+        $('#' + field).prop('disabled', !open).prop('required', need);
+    });
+}
+$('#p_od_mail1, #p_od_logistic, #p_od_accept, #p_od_frame, #p_od_lens1, #p_od_lens2, #p_od_fitting').on('change', function () {
+    if (save_method == 'update') { od_apply_locks(); }
 });

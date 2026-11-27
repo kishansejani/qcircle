@@ -24,7 +24,13 @@ class Patient_Appointment extends CI_Controller
         $data['button_title'] = "Add New";
         $data["doctor_array"] = $this->Common->new_doctor_array(1, 'array'); 
         $data["product_array"] = $this->Common->pa_product_array(1, 'array'); 
-        $data["time_array"] = $this->Common->pa_time_array(1, 'array'); 
+        $data["time_array"] = $this->Common->pa_time_array(1, 'array');
+        // QA1 - Patient Appointment: Presentation - Add / Edit: Administrator; In / Out - Edit: 6;
+        // Feedback - View: Administrator; Forward - View: 6.
+        $data["can_presentation"] = rule_can_change('Administrator');
+        $data["can_edit_inout"] = rule_can_change('6');
+        $data["can_view_feedback"] = rule_can_view('Administrator');
+        $data["can_view_forward"] = rule_can_view('6');
         $data['main_content'] = 'Masters/patient-appointment';
         $this->load->view('main_content', $data); 
     } 
@@ -38,9 +44,9 @@ class Patient_Appointment extends CI_Controller
             $row = array();
             // $row[] = $no++;
             $row[] = date("d-m-Y", strtotime($category->pa_date));
-            $row[] = $category->s_name;
-            $row[] = $category->s_code; 
-            $row[] = $category->pat_title;
+            $row[] = html_escape($category->s_name);
+            $row[] = html_escape($category->s_code);
+            $row[] = html_escape($category->pat_title);
 
             $get_date = strtotime($category->pa_date);   
             $current_date = strtotime(date("Y-m-d"));   
@@ -82,13 +88,17 @@ class Patient_Appointment extends CI_Controller
             else
                 $row[] = date("g:i A", strtotime($category->pa_out_time)); 
 
-            $row[] = $category->pa_feedback;
-             
+            // QA1 - Patient Appointment: Feedback - View: Administrator.
+            if(rule_can_view('Administrator'))
+                $row[] = html_escape($category->pa_feedback);
+
             if($category->pa_presentation == "")
                 $row[] = "---";
             else
-                $row[] = '<a target="_blank" href="assets/docs/'.$category->pa_presentation.'">View</a>';  
+                $row[] = '<a target="_blank" href="assets/docs/'.html_escape($category->pa_presentation).'">View</a>';
 
+            // QA1 - Patient Appointment: Forward - View: 6 (Administrator views).
+            if(rule_can_view('6'))
             $row[] = '<div class="btn-group '.$div_pa_in_time.'">
                         <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             Select <i class="mdi mdi-chevron-down"></i>
@@ -100,7 +110,14 @@ class Patient_Appointment extends CI_Controller
                             <a class="dropdown-item dic refraction" href="javascript:" data-id="'.$category->pa_id.'">Refraction II</a> 
                         </div>
                     </div>';
-            $row[] = '<a class="delete_btn" data-id="'.$category->pa_id.'"><i class="bx bx-trash"></i></a>';
+            // Action: Edit (own appointment / Administrator for Date, Time, Doctor, Product; 6 for In / Out), Delete as before.
+            $action = '';
+            if($this->can_edit_main($category) || rule_can_change('6'))
+            {
+                $action .= '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a> ';
+            }
+            $action .= '<a class="delete_btn" data-id="'.$category->pa_id.'"><i class="bx bx-trash"></i></a>';
+            $row[] = $action;
 
             $data[] = $row;
         }
@@ -131,8 +148,55 @@ class Patient_Appointment extends CI_Controller
         echo json_encode($times); 
     }
 
+    // QA1 - Patient Appointment: Date, Doctor, Product, Time, Feedback - Edit: All (own appointment; Administrator any).
+    private function can_edit_main($pa)
+    {
+        return $pa && (is_admin_user() || (int) $pa->pa_s_id === (int) $this->session->userdata('user_id'));
+    }
+
+    // Lock - Patient Appointment: all data must be pinned. Date, Time, Doctor and Product are required
+    // on Add and Edit; the save is refused (module's "not" JSON) when any of them is empty or invalid.
+    private function pinned_main_fields($heading)
+    {
+        $date_obj = DateTime::createFromFormat('d M, Y', (string) $this->input->post('pa_date'));
+        $missing = array();
+        if(!$date_obj) { $missing[] = 'Date'; }
+        if((int) $this->input->post('pa_time') <= 0) { $missing[] = 'Time'; }
+        if((int) $this->input->post('pa_doctor') <= 0) { $missing[] = 'Doctor'; }
+        if((int) $this->input->post('pa_product') <= 0) { $missing[] = 'Product'; }
+        if($missing)
+        {
+            echo json_encode(array("status" => "not", "heading" => $heading, "message" => "Please fill all fields: ".implode(', ', $missing)."."));
+            die;
+        }
+        return array($date_obj->format('Y-m-d'), (int) $this->input->post('pa_time'), (int) $this->input->post('pa_doctor'));
+    }
+
+    // QA1 - Patient Appointment: Forward - Add: User, View: 6 (only those who see the Forward column can use it).
+    private function guard_forward()
+    {
+        if(!rule_can_view('6') || !rule_can_change('User'))
+        {
+            deny_json('You are not allowed to forward this appointment.');
+        }
+    }
+
+    // Rate / GST are Application [Patient Appointment: Product]: always taken from the product, never from POST.
+    private function product_rate($p_id)
+    {
+        $product = $this->category->get_product_data((int) $p_id);
+        return array($product ? $product->p_price : 0, $product ? $product->p_gst : 0);
+    }
+
     public function patient_in($id)
     {
+        // QA1 - Patient Appointment: In - Add: User (first time), Edit: 6 (changing a time already set).
+        $id = (int) $id;
+        $pa = $this->category->get_by_id($id);
+        if(!$pa || ($pa->pa_in_time !== NULL && !rule_can_change('6')) || !rule_can_change('User'))
+        {
+            deny_json('You are not allowed to change the In time.');
+        }
         date_default_timezone_set('Asia/Calcutta');
         $user_id = $this->session->userdata('user_id');
         $data = array();
@@ -156,6 +220,13 @@ class Patient_Appointment extends CI_Controller
 
     public function patient_out($id)
     {
+        // QA1 - Patient Appointment: Out - Add: User (first time), Edit: 6 (changing a time already set).
+        $id = (int) $id;
+        $pa = $this->category->get_by_id($id);
+        if(!$pa || ($pa->pa_out_time !== NULL && !rule_can_change('6')) || !rule_can_change('User'))
+        {
+            deny_json('You are not allowed to change the Out time.');
+        }
         date_default_timezone_set('Asia/Calcutta');
         $user_id = $this->session->userdata('user_id');
         $data = array();
@@ -187,14 +258,13 @@ class Patient_Appointment extends CI_Controller
     public function ajax_add()
     {        
         date_default_timezone_set('Asia/Calcutta');
-        $formatInput = 'd M, Y';
-        $formatOutput = 'Y-m-d';
-        $pa_date = DateTime::createFromFormat($formatInput, $this->input->post('pa_date'))->format($formatOutput);
-        $pa_time = date("H:i:s", strtotime($this->input->post('pa_time')));
-        $pa_doctor = $this->input->post('pa_doctor');
+        // Lock - Patient Appointment: all data must be pinned (Date, Time, Doctor, Product).
+        list($pa_date, $pa_time, $pa_doctor) = $this->pinned_main_fields("Not Add");
 
+        // Slots: two patients cannot book the same slot (same Date + Time + Doctor).
         $fetch_details = "";
-        $sql_query = $this->db->query("select pa_id, pa_date, pa_time, pa_doctor from ". TBL_PA ." where pa_date='$pa_date' AND pa_time='$pa_time' AND pa_doctor='$pa_doctor'")->row(); 
+        $sql_query = $this->db->query("SELECT pa_id FROM ". TBL_PA ." WHERE pa_date = ? AND pa_time = ? AND pa_doctor = ?",
+            array($pa_date, $pa_time, $pa_doctor))->row(); 
         if (isset($sql_query)) 
         {
             $fetch_details =  $sql_query->pa_id;  
@@ -228,6 +298,17 @@ class Patient_Appointment extends CI_Controller
             }  
 
             $p_img_doc = $this->input->post('p_img_doc');
+            // QA1 - Patient Appointment: Presentation - Add: Administrator; for others the latest presentation is used, as by default.
+            if(!rule_can_change('Administrator'))
+            {
+                $p_img_doc = "Old";
+            }
+            // Lock - all data must be pinned: "New Document" needs an uploaded presentation.
+            if($p_img_doc == "New" && $presentation == "")
+            {
+                echo json_encode(array("status" => "not", "heading" => "Not Add", "message" => "Please upload the presentation (jpg, png, pdf or pptx)."));
+                die;
+            }
             if($p_img_doc == "Old")
             { 
                 $presentation_get = $this->db->query('SELECT pa_presentation FROM '. TBL_PA .' WHERE pa_presentation!="" order by pa_id desc')->row()->pa_presentation;
@@ -238,13 +319,14 @@ class Patient_Appointment extends CI_Controller
             }
 
 
+            list($pa_rate, $pa_gst) = $this->product_rate($this->input->post('pa_product'));
             $data = array(
-                'pa_date' => $pa_date,  
-                'pa_time' => $this->input->post('pa_time'), 
-                'pa_doctor' => $this->input->post('pa_doctor'),  
-                'pa_product' => $this->input->post('pa_product'),  
-                'pa_rate' => $this->input->post('pa_rate'),   
-                'pa_gst' => $this->input->post('pa_gst'),   
+                'pa_date' => $pa_date,
+                'pa_time' => $this->input->post('pa_time'),
+                'pa_doctor' => $this->input->post('pa_doctor'),
+                'pa_product' => $this->input->post('pa_product'),
+                'pa_rate' => $pa_rate,
+                'pa_gst' => $pa_gst,      
                 'pa_presentation' => $presentation_get,   
                 'pa_s_id' => $this->session->userdata('user_id'),
                 'add_date' => date("Y-m-d H:i:s"),
@@ -262,10 +344,10 @@ class Patient_Appointment extends CI_Controller
                 // 'im_p_id' => "3", 
                 'im_vertical_short_code' => "PA", 
                 'im_p_id' => $this->input->post('pa_product'),  
-                'im_pa_qty' => "1",  
-                'im_pa_rate' => $this->input->post('pa_rate'),   
-                'im_pa_gst' => $this->input->post('pa_gst'),   
-                'im_pa_amount' => $this->input->post('pa_rate'), 
+                'im_pa_qty' => "1",  // Quantity: One
+                'im_pa_rate' => $pa_rate,
+                'im_pa_gst' => $pa_gst,
+                'im_pa_amount' => $pa_rate,  
                 'add_uid' => $this->session->userdata('user_id'),
                 'add_date' => date("Y-m-d H:i:s"),
                 'date' => date("Y-m-d"),
@@ -306,19 +388,134 @@ class Patient_Appointment extends CI_Controller
     //     echo json_encode($data);
     // }
 
+    // Fields of one appointment for the Edit form, limited to what this user may edit (QA1 - Patient Appointment).
+    public function ajax_edit($id)
+    {
+        $pa = $this->category->get_by_id((int) $id);
+        $can_main = $this->can_edit_main($pa);
+        $can_inout = $pa && rule_can_change('6');
+        if(!$can_main && !$can_inout)
+        {
+            deny_json('You are not allowed to edit this appointment.');
+        }
+        $data = array('pa_id' => $pa->pa_id, 'can_main' => $can_main, 'can_inout' => $can_inout,
+            'can_presentation' => $can_main && rule_can_change('Administrator'));
+        if($can_main)
+        {
+            $data['pa_date'] = $pa->pa_date ? date("d M, Y", strtotime($pa->pa_date)) : '';
+            $data['pa_time'] = $pa->pa_time;
+            $data['pa_doctor'] = $pa->pa_doctor;
+            $data['pa_product'] = $pa->pa_product;
+            $data['pa_rate'] = $pa->pa_rate;
+            $data['pa_gst'] = $pa->pa_gst;
+        }
+        if($can_inout)
+        {
+            $data['pa_in_time'] = $pa->pa_in_time ? substr($pa->pa_in_time, 0, 5) : '';
+            $data['pa_out_time'] = $pa->pa_out_time ? substr($pa->pa_out_time, 0, 5) : '';
+        }
+        echo json_encode($data);
+    }
+
     public function ajax_update()
-    { 
-        date_default_timezone_set('Asia/Calcutta');  
-        $this->input->post('pa_feedback');
+    {
+        date_default_timezone_set('Asia/Calcutta');
+        if($this->input->post('edit_pa_id') !== NULL)
+        {
+            $this->edit_appointment();
+        }
+        // QA1 - Patient Appointment: Feedback - Add: User (first feedback), Edit: All (own appointment; Administrator any).
+        $pa = $this->category->get_by_id((int) $this->input->post('pa_id'));
+        if(!$pa || ($pa->pa_feedback !== NULL && $pa->pa_feedback !== '' && !$this->can_edit_main($pa)) || !rule_can_change('User'))
+        {
+            deny_json('You are not allowed to change this feedback.');
+        }
+        // Lock - all data must be pinned: the feedback rating is required.
+        if(trim((string) $this->input->post('pa_feedback')) === '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please give your feedback."));
+            die;
+        }
         $data = array(
             'pa_feedback' => $this->input->post('pa_feedback'),
             'pa_feedback_date_time' => date("Y-m-d H:i:s"),
         );
-        $this->category->update(array('pa_id' => $this->input->post('pa_id')), $data); 
+        $this->category->update(array('pa_id' => (int) $pa->pa_id), $data);  
         $response = array("status" => "ok", "heading" => "Update", "message" => "Feedback Update Successfully.");
          
         echo json_encode($response);
-        die;        
+        die;
+    }
+
+    // Edit form (QA1 - Patient Appointment). Name / Identification / Rate are Application and never taken from POST.
+    private function edit_appointment()
+    {
+        $pa = $this->category->get_by_id((int) $this->input->post('edit_pa_id'));
+        $can_main = $this->can_edit_main($pa);
+        $can_inout = $pa && rule_can_change('6');
+        if(!$can_main && !$can_inout)
+        {
+            deny_json('You are not allowed to edit this appointment.');
+        }
+        $data = array();
+        if($can_main)
+        {
+            // Date, Time, Doctor, Product - Edit: All. Lock: all data must be pinned.
+            list($pa_date, $pa_time, $pa_doctor) = $this->pinned_main_fields("Not Update");
+            $pa_product = (int) $this->input->post('pa_product');
+            $new_presentation = rule_can_change('Administrator') && $this->input->post('p_img_doc') == "New";
+            if($new_presentation && (empty($_FILES['presentation']['name']) || count(array_filter((array) $_FILES['presentation']['name'])) == 0))
+            {
+                echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please upload the presentation (jpg, png, pdf or pptx)."));
+                die;
+            }
+            $booked = $this->db->query("SELECT pa_id FROM ". TBL_PA ." WHERE pa_date = ? AND pa_time = ? AND pa_doctor = ? AND pa_id != ?",
+                array($pa_date, $pa_time, $pa_doctor, (int) $pa->pa_id))->row();
+            if($booked)
+            {
+                echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "This slot is booked by another patient, request to choose another date & time for confirm your Appointment."));
+                die;
+            }
+            list($pa_rate, $pa_gst) = $this->product_rate($pa_product);
+            $data['pa_date'] = $pa_date;
+            $data['pa_time'] = $pa_time;
+            $data['pa_doctor'] = $pa_doctor;
+            $data['pa_product'] = $pa_product;
+            $data['pa_rate'] = $pa_rate;
+            $data['pa_gst'] = $pa_gst;
+            // Keep the income entry of this appointment in step with its product (Quantity: One).
+            $this->db->where('im_vertical_short_code', "PA")->where('im_unique_id', (int) $pa->pa_id)
+                ->update(TBL_INCOME, array('im_p_id' => $pa_product, 'im_pa_qty' => "1", 'im_pa_rate' => $pa_rate, 'im_pa_gst' => $pa_gst, 'im_pa_amount' => $pa_rate));
+
+            // Presentation - Edit: Administrator (a new document replaces the old one; otherwise it stays).
+            if(rule_can_change('Administrator') && $this->input->post('p_img_doc') == "New"
+                && !empty($_FILES['presentation']['name']) && count(array_filter($_FILES['presentation']['name'])) > 0)
+            {
+                $this->load->library('upload');
+                $_FILES['file1'] = array('name' => $_FILES['presentation']['name'][0], 'type' => $_FILES['presentation']['type'][0],
+                    'tmp_name' => $_FILES['presentation']['tmp_name'][0], 'error' => $_FILES['presentation']['error'][0], 'size' => $_FILES['presentation']['size'][0]);
+                $this->upload->initialize($this->set_upload_options());
+                if($this->upload->do_upload('file1'))
+                {
+                    $uploaded = $this->upload->data();
+                    $data['pa_presentation'] = $uploaded['file_name'];
+                }
+            }
+        }
+        if($can_inout)
+        {
+            // In / Out - Edit: 6.
+            foreach(array('pa_in_time', 'pa_out_time') as $field)
+            {
+                $value = trim((string) $this->input->post($field));
+                $data[$field] = preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $value) ? date("H:i:s", strtotime($value)) : NULL;
+            }
+        }
+        $data['update_uid'] = $this->session->userdata('user_id');
+        $data['update_date'] = date("Y-m-d H:i:s");
+        $this->category->update(array('pa_id' => (int) $pa->pa_id), $data);
+        echo json_encode(array("status" => "ok", "heading" => "Update", "message" => "Appointment Update Successfully."));
+        die;
     }
 
     // public function category_active($id)
@@ -343,14 +540,16 @@ class Patient_Appointment extends CI_Controller
     {         
 
         $response = array("status" => "ok", "heading" => "Delete successfully.", "message" => "Record Delete Successfully.");
-        $this->category->delete_by_id($id); 
-        $this->category->delete_income_by_id($id); 
+        $this->category->delete_by_id((int) $id);
+        $this->category->delete_income_by_id((int) $id);  
         echo json_encode($response);  
         die;
     }
 
     public function iop($id)
     {      
+        $this->guard_forward();
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta'); 
         $data = array( 
             'pa_id' => $id,
@@ -367,6 +566,8 @@ class Patient_Appointment extends CI_Controller
 
     public function diagnostic_test($id)
     {      
+        $this->guard_forward();
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta'); 
         $data = array( 
             'pa_id' => $id,
@@ -383,6 +584,8 @@ class Patient_Appointment extends CI_Controller
 
     public function history($id)
     {      
+        $this->guard_forward();
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta'); 
         $data = array(  
             'pa_h_s_id' => $this->session->userdata('user_id'),
@@ -397,6 +600,8 @@ class Patient_Appointment extends CI_Controller
 
     public function refraction($id)
     {      
+        $this->guard_forward();
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta'); 
         $data = array(  
             'p_r2_id' => $this->session->userdata('user_id'),
@@ -411,6 +616,8 @@ class Patient_Appointment extends CI_Controller
 
     public function counselling($id)
     {      
+        $this->guard_forward();
+        $id = (int) $id;
         date_default_timezone_set('Asia/Calcutta');   
         $data = array( 
             'pa_id' => $id,

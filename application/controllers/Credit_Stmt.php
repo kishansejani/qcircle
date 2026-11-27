@@ -126,64 +126,31 @@ class Credit_Stmt extends CI_Controller
             $total_income += $credit;
             $total_expense1 += $debit; 
 
-            $user_id = $this->session->userdata('user_id'); 
-            $u_type = $this->session->userdata('u_type'); 
-
-            if($u_type == "Admin") 
-            {
-                $data[] = [
-                    date('d-m-Y', strtotime($date)),
-                    $name,
-                    $identification,
-                    $vertical,
-                    $product,
-                    formatValue($credit), 
-                    formatValue($debit),
-                    formatValue($new_balance),
-                ];
-            }
-            else
-            {
-                $data[] = [
-                    date('d-m-Y', strtotime($date)),
-                    $vertical,
-                    $product,
-                    formatValue($credit), 
-                    formatValue($debit),
-                    formatValue($new_balance),
-                ];
-            }
+            // Q3 - Credit Statement: every column is filled by the system and visible to everyone, in the sheet's order.
+            $data[] = [
+                date('d-m-Y', strtotime($date)),
+                html_escape($name),
+                html_escape($identification),
+                html_escape($product),
+                html_escape($vertical),
+                formatValue($credit),
+                formatValue($debit),
+                formatValue($new_balance),
+            ];
         }
 
         $total_profit = $total_income - $total_expense1;
 
-        $user_id = $this->session->userdata('user_id'); 
-        $u_type = $this->session->userdata('u_type'); 
-
-        if($u_type == "Admin") 
-        {
-            $data[] = [
-                '',
-                '',
-                '',
-                '',
-                '<strong>Total</strong>',
-                '<strong>' . formatValue($total_income) . '</strong>',
-                '<strong>' . formatValue($total_expense1) . '</strong>', 
-                '<strong>' . formatValue($total_profit) . '</strong>',
-            ];
-        }
-        else
-        {
-            $data[] = [
-                '',
-                '',
-                '<strong>Total</strong>',
-                '<strong>' . formatValue($total_income) . '</strong>',
-                '<strong>' . formatValue($total_expense1) . '</strong>', 
-                '<strong>' . formatValue($total_profit) . '</strong>',
-            ];
-        }
+        $data[] = [
+            '',
+            '',
+            '',
+            '',
+            '<strong>Total</strong>',
+            '<strong>' . formatValue($total_income) . '</strong>',
+            '<strong>' . formatValue($total_expense1) . '</strong>',
+            '<strong>' . formatValue($total_profit) . '</strong>',
+        ];
 
         
 

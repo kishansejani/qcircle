@@ -32,12 +32,13 @@
 
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
             <?php echo form_label('Intraocular Pressure - Left', 'pa_ip_left'); ?> 
-            <?php echo form_dropdown('pa_ip_left', array('' => 'Select') + $intraocular_pressure_array, '', 'class="form-control mr-2" tabindex="2" required id="pa_ip_left"'); ?> 
+            <?php // QA2 - Intraocular Pressure: Left / Right editable by employee 0002 only. ?>
+            <?php echo form_dropdown('pa_ip_left', array('' => 'Select') + $intraocular_pressure_array, '', 'class="form-control mr-2" tabindex="2" id="pa_ip_left" '.(!empty($can_edit_ip) ? 'required' : 'disabled')); ?> 
             <?php echo form_input(array("name"=>"ip_id", "id"=>"ip_id", "class"=>"form-control", "type"=>"hidden"))?> 
         </div>  
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
             <?php echo form_label('Intraocular Pressure - Right', 'pa_ip_right'); ?>
-            <?php echo form_dropdown('pa_ip_right', array('' => 'Select') + $intraocular_pressure_array, '', 'class="form-control mr-1" tabindex="2" required id="pa_ip_right"'); ?>  
+            <?php echo form_dropdown('pa_ip_right', array('' => 'Select') + $intraocular_pressure_array, '', 'class="form-control mr-1" tabindex="2" id="pa_ip_right" '.(!empty($can_edit_ip) ? 'required' : 'disabled')); ?>  
         </div>  
 
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">

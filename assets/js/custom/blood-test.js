@@ -30,6 +30,7 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
+            if ($('#data_info').data('can-add') == 1) // QA11 - Blood Collection: Add
             $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-md" onclick="add_data()">+ Add New</button>');
         },
 
@@ -43,9 +44,33 @@ function reload_table()
 } 
 
 var save_method;  
-function add_data() 
+// QA11 - Blood Collection: disabled fields are not sent and not validated (the server enforces the rules too).
+function apply_editable(editable)
+{
+    $.each(editable, function (name, ok) {
+        var el = $('#form [name="' + name + '"]');
+        el.prop('disabled', !ok);
+        if (!ok) { el.prop('required', false); }
+    });
+}
+
+// Lock - Blood Collection: the Report can be uploaded only after the customer accepts (Accept = Yes).
+// While it can be uploaded it is required, unless a report is already saved.
+var bt_report_allowed = true, bt_report_saved = false;
+function sync_bt_report()
+{
+    var ok = bt_report_allowed && $('#bt_accept').val() == 'Yes';
+    if (!ok) { $('#bt_report').val(''); }
+    $('#bt_report').prop('disabled', !ok).prop('required', ok && !bt_report_saved);
+    $('.bt_report_hint').toggle(!ok && bt_report_allowed);
+}
+$(document).on('change', '#bt_accept', sync_bt_report);
+
+function add_data()
 {
     save_method = 'add';
+    apply_editable({'pa_id': true, 'bt_test': true, 'bt_accept': true, 'bt_report[]': true});
+    $('#pa_id, #bt_test, #bt_accept, #bt_report').prop('required', true);
     $('#form').parsley().reset();
     $('#form')[0].reset();
     $(".modal-title").html('Blood Test');
@@ -54,6 +79,7 @@ function add_data()
     $('[name="pa_id"]').focus();
     $("#pa_id").val('').trigger('change');
     $("#bt_test").val('');
+    bt_report_allowed = true; bt_report_saved = false; sync_bt_report();
 }
 
 function edit_data(id) 
@@ -78,6 +104,7 @@ function edit_data(id)
             $('[name="bt_price"]').val(data.bt_price); 
             $('[name="bt_accept"]').val(data.bt_accept); 
 
+            $('#pa_id, #bt_test, #bt_accept').prop('required', true);
             $('[name="get_bt_report"]').val(data.bt_report); 
  
             if(data.bt_report == "")
@@ -90,6 +117,8 @@ function edit_data(id)
                 $('#bt_report').removeAttr("required");
             }
 
+            apply_editable({'pa_id': false, 'bt_test': data.editable.bt_test, 'bt_accept': data.editable.bt_accept, 'bt_report[]': data.editable.bt_report});
+            bt_report_allowed = !!data.editable.bt_report; bt_report_saved = (data.bt_report || '') !== ''; sync_bt_report();
             $("#btnSave").html('Update');
             $('#modal').modal('show');
         },
@@ -165,9 +194,15 @@ $('#form').submit(function (e)
     }
 });
 
-$('#form1').submit(function (e) 
+$('#form1').submit(function (e)
 {
-    if ($('#form1').parsley().isValid()) 
+    // Lock - Blood Collection: all data must be pinned - the feedback rating is required.
+    if ($.trim($('#bt_feedback').val()) === '') {
+        e.preventDefault();
+        alert('Please give your feedback.');
+        return false;
+    }
+    if ($('#form1').parsley().isValid())
     {
         // $('#submit').attr('disabled', true);
         var url;

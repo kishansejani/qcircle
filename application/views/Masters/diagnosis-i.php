@@ -112,7 +112,7 @@
                                                     <th>Name</th>
                                                     <th>Identification</th>
                                                     <th>Diagnosis</th>
-                                                    <th>Treatment</th>
+                                                    <?php if(rule_can_view('21')) { // QA8 - Diagnosis I: Treatment viewed by 21 ?><th>Treatment</th><?php } ?>
                                                     <th>Consultation 2</th> 
                                                     <th>Consultation 3</th>  
                                                     <th>Action</th>  

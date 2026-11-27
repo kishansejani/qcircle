@@ -17,7 +17,9 @@ class Optical_Lens_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			$column = array('p.pa_date','sh.s_name','sh.s_code','sh.s_mobile1','ol.p_name','p.p_ol_lens_manu','p.p_ol_lens_kind','p.p_ol_p_amount','p.pa_id');	
+			$column = array('p.pa_date','sh.s_name','sh.s_code','sh.s_mobile1','ol.p_name','p.p_ol_lens_manu','p.p_ol_lens_kind','p.p_ol_p_amount','p.pa_id');
+			// Contact column shown only to View "5" (QA13 - Optical Lens); keep the order columns in line with the list.
+			if(!rule_can_view('5')) { $column = array_values(array_diff($column, array('sh.s_mobile1'))); }
 			$this->db->select('p.*, sh.s_name, sh.s_code, sh.s_mobile1, co.phonecode as phonecode, ol.p_name, ol.p_price') 
 			->from(TBL_PA . ' p')     
 			->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = p.pa_s_id', 'LEFT') 

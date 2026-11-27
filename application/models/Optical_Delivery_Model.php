@@ -16,7 +16,13 @@ class Optical_Delivery_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			$column = array('p.pa_date','sh.s_name','sh.s_code','c1.s_mobile1','p.p_od_frame','p.p_od_mail2','p.p_od_accept','p.p_od_feedback','p.pa_id','p.pa_id');	
+			// Same order as the list columns (QA15 - Optical Delivery): Contact View "5", Feedback View "Administrator", Conversion View "5".
+			$column = array('p.pa_date','sh.s_name','sh.s_code');
+			if(rule_can_view('5')) { $column[] = 'sh.s_mobile1'; }
+			$column = array_merge($column, array('p.p_od_frame','p.p_od_accept','p.p_od_delivery2'));
+			if(rule_can_view('Administrator')) { $column[] = 'p.p_od_feedback'; }
+			if(rule_can_view('5')) { $column[] = 'p.pa_id'; }
+			$column[] = 'p.pa_id';
 			$this->db->select('p.*, sh.s_name, sh.s_code, sh.s_mobile1, co.phonecode as phonecode, of.p_name')
 			->from(TBL_PA . ' p')     
 			->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = p.pa_s_id', 'LEFT') 

@@ -52,8 +52,8 @@
             <?php echo form_label('Amount', 'p_of_p_amount'); ?>
             <?php echo form_input(array("name"=>"p_of_p_amount", "id"=>"p_of_p_amount", "class"=>"form-control", "required"=>"required", "readonly"=>"readonly"))?> 
         </div>   
-        <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12  ml-1">
-            <?php echo form_label('Image', 'presentation'); ?> 
+        <div class="form-group row col-sm-12 col-md-12 col-lg-12 col-xl-12  ml-1" id="image_div">
+            <?php echo form_label('Image', 'presentation'); ?>
             <?php echo form_input(array("name"=>"presentation[]", "id"=>"presentation", "class"=>"form-control mr-2", "style"=>"height:43px", "type"=>"file", "tabindex"=>"5"))?> 
             <?php echo form_input(array("name"=>"get_p_of_image", "id"=>"get_p_of_image", "type"=>"hidden"))?> 
         </div>    
@@ -87,7 +87,7 @@
                                                     <th>Date</th>
                                                     <th>Name</th>
                                                     <th>Identification</th>
-                                                    <th>Contact</th> 
+                                                    <?php if(rule_can_view('5')) { // Contact: View "5" (QA14 - Optical Frame) ?><th>Contact</th><?php } ?>
                                                     <th>Product</th>    
                                                     <th>Frame</th> 
                                                     <th>Amount</th> 

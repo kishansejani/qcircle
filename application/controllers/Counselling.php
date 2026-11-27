@@ -57,9 +57,9 @@ class Counselling extends CI_Controller
             else $row[] = date("d-m-Y", strtotime($category->update_date));
 
               
-            $row[] = '<a type="button" data-id="'.$category->cg_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_name.'</a> '; 
-            $row[] = $category->s_code; 
-            $row[] = $category->p_name; 
+            $row[] = '<a type="button" data-id="'.$category->cg_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';
+            $row[] = html_escape($category->s_code);
+            $row[] = html_escape($category->p_name);
             
             if($category->cg_date_2 == "") $row[] = ""; 
             else $row[] = date("d-m-Y", strtotime($category->cg_date_2));   
@@ -67,28 +67,35 @@ class Counselling extends CI_Controller
             if($category->cg_time == "")  $row[] = ""; 
             else  $row[] = date("g:i A", strtotime($category->cg_time));  
 
-            $row[] = $category->doctor;
+            $row[] = html_escape($category->doctor);
 
-            
-            $cg_query = $this->db->query('SELECT * FROM '. TBL_COUNSELLING .' where cg_accept="Yes" and publish="1"');
-            $total_cg = $cg_query->num_rows(); 
+            // Conversion: Application, View "7" (QA16 - Counselling).
+            if(rule_can_view('7'))
+            {
+                $cg_query = $this->db->query('SELECT * FROM '. TBL_COUNSELLING .' where cg_accept="Yes" and publish="1"');
+                $total_cg = $cg_query->num_rows();
 
-            $dr_query = $this->db->query('SELECT * FROM '. TBL_COUNSELLING .' where status="1"');
-            $total_dr = $dr_query->num_rows(); 
+                $dr_query = $this->db->query('SELECT * FROM '. TBL_COUNSELLING .' where status="1"');
+                $total_dr = $dr_query->num_rows();
 
-            if($total_cg > 0 && $total_dr > 0)
-                $row[] = round((($total_cg / $total_dr) * 100), 2)." %";
-            else
-                $row[] =  "0 %";
+                if($total_cg > 0 && $total_dr > 0)
+                    $row[] = round((($total_cg / $total_dr) * 100), 2)." %";
+                else
+                    $row[] =  "0 %";
+            }
 
             // $row[] = '<a target="_blank" href="assets/docs/'.$category->cg_presentation.'">View</a>';
-            // $row[] = '<a target="_blank" href="assets/docs/'.$category->cg_consent.'">View</a>'; 
-            $row[] = $category->p_price;  
-            $row[] = $category->cg_accept;  
+            // $row[] = '<a target="_blank" href="assets/docs/'.$category->cg_consent.'">View</a>';
+            $row[] = html_escape($category->p_price);
+            $row[] = html_escape($category->cg_accept);
 
-
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->cg_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>';
-            $row[] = '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>';
+            // Edit: only when the user may change at least one field (QA16 - Counselling).
+            $row[] = in_array(TRUE, $this->cg_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->cg_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
+            // Delete: Edit "Administrator", View "Administrator" (QA16 - Counselling).
+            if(rule_can_view('Administrator'))
+            {
+                $row[] = rule_can_change('Administrator') ? '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>' : '';
+            }
 
             $data[] = $row;
         }
@@ -109,20 +116,235 @@ class Counselling extends CI_Controller
         echo json_encode($data);
     }
 
+    /*
+    | QA16 - Counselling: what the logged-in user may change on one counselling.
+    | Before the counselling is first saved (update_date empty) the Add row applies, after that the Edit row.
+    | "Edit: All" = the user who added the counselling (add_uid), the Administrator any.
+    | Date, Name, Identification, Conversion, Rate: "Application"; Quantity: "One" (always 1).
+    | Fields that are not in the sheet (Blood Thinner, Cardiac History, Drug Reaction, Special Consent, Consent II, B Scan) stay as before.
+    */
+    private function cg_access($cg)
+    {
+        $filled = !empty($cg->update_date);
+        $own = is_admin_user() || (int) $cg->add_uid === (int) $this->session->userdata('user_id');
+        $rule = function($add, $edit) use ($filled, $own)
+        {
+            if(!$filled) return rule_can_change($add);
+            if($edit === 'All') return rule_can_change('All') && $own;
+            return rule_can_change($edit);
+        };
+        return array(
+            'cg_qp_id' => $rule('7', '7'),                         // Product
+            'cg_date_2' => $rule('7', '7'),                        // Date II
+            'cg_time' => $rule('7', '7'),                          // Time
+            'cg_rcl' => $rule('3', '3'),                           // Residual Cylinder - Left
+            'cg_rcr' => $rule('3', '3'),                           // Residual Cylinder - Right
+            'cg_diopter' => $rule('3', '3'),                       // Diopter
+            'cg_eye' => $rule('3', '3'),                           // Eye
+            'cg_d_r_id' => $rule('7', '7'),                        // Doctor
+            'presentation' => $rule('Administrator', 'Administrator'), // Presentation
+            'cg_aust_anti' => $rule('7', '7'),                     // Australia Antigen
+            'cg_hiv' => $rule('7', '7'),                           // Human Immunodeficiency Virus
+            'cg_fbs' => $rule('7', '7'),                           // Fasting Blood Sugar
+            'cg_ppbs' => $rule('7', '7'),                          // Post Prandial Blood Sugar
+            'cg_topography' => $rule('7', '7'),                    // Topography
+            'cg_oct' => $rule('7', '7'),                           // Optical Coherence Tomography
+            'cg_consent' => $rule('7', '6'),                       // Consent
+            'cg_arthritis' => $rule('7', '7'),                     // Arthritis
+            'cg_accept' => $rule('User', 'All'),                   // Accept
+        );
+    }
+
+    /*
+    | Lock rules (client's "Application - Lock.pdf"):
+    | 1. Order: Residual Cylinder -> Optical Coherence Tomography -> Topography -> Product, Date II, Time -> the rest.
+    |    A later step cannot be saved while an earlier step is empty. Diopter and Eye go with Residual Cylinder (same employee 0003).
+    | 2. Once a field is saved with a value, Personnel cannot change it (the Administrator still can, for now).
+    | 3. Consent can be filled only on the day of surgery (Date II); on that day Consent is the only field that can be filled.
+    | 4. Only accepted counselling (cg_accept = 'Yes') goes to Surgery (Surgery_Model).
+    */
+    private function cg_steps()
+    {
+        return array(
+            1 => array('label' => 'Residual Cylinder', 'need' => array('cg_rcl', 'cg_rcr'), 'fields' => array('cg_rcl', 'cg_rcr', 'cg_diopter', 'cg_eye')),
+            2 => array('label' => 'Optical Coherence Tomography', 'need' => array('cg_oct'), 'fields' => array('cg_oct')),
+            3 => array('label' => 'Topography', 'need' => array('cg_topography'), 'fields' => array('cg_topography')),
+            4 => array('label' => 'Product, Date II and Time', 'need' => array('cg_qp_id', 'cg_date_2', 'cg_time'), 'fields' => array('cg_qp_id', 'cg_date_2', 'cg_time')),
+            5 => array('label' => 'the rest of the data', 'need' => array(), 'fields' => array('cg_d_r_id', 'cg_aust_anti', 'cg_hiv', 'cg_fbs', 'cg_ppbs', 'cg_arthritis', 'cg_accept', 'cg_consent', 'presentation', 'cg_blood_thinner', 'cg_cardiac_history', 'cg_drug_reaction', 'cg_special_consent', 'cg_consent_ii', 'cg_b_scan', 'cg_b_scan_report')),
+        );
+    }
+
+    private function cg_label($field)
+    {
+        $labels = array(
+            'cg_rcl' => 'Residual Cylinder - Left', 'cg_rcr' => 'Residual Cylinder - Right', 'cg_diopter' => 'Diopter', 'cg_eye' => 'Eye',
+            'cg_oct' => 'Optical Coherence Tomography', 'cg_topography' => 'Topography',
+            'cg_qp_id' => 'Product', 'cg_date_2' => 'Date II', 'cg_time' => 'Time',
+            'cg_d_r_id' => 'Doctor', 'cg_aust_anti' => 'Australia Antigen', 'cg_hiv' => 'Human Immunodeficiency Virus',
+            'cg_fbs' => 'Fasting Blood Sugar', 'cg_ppbs' => 'Post Prandial Blood Sugar', 'cg_arthritis' => 'Arthritis',
+            'cg_accept' => 'Accept', 'cg_consent' => 'Consent', 'presentation' => 'Presentation',
+            'cg_blood_thinner' => 'Blood Thinner', 'cg_cardiac_history' => 'Cardiac History', 'cg_drug_reaction' => 'Drug Reaction',
+            'cg_special_consent' => 'Special Consent', 'cg_consent_ii' => 'Consent II', 'cg_b_scan' => 'B Scan', 'cg_b_scan_report' => 'B Scan Report',
+        );
+        return isset($labels[$field]) ? $labels[$field] : $field;
+    }
+
+    private function cg_blank($field, $v)
+    {
+        if($v === NULL || $v === FALSE) return TRUE;
+        $v = trim((string) $v);
+        if($v === '') return TRUE;
+        return in_array($field, array('cg_qp_id', 'cg_d_r_id', 'cg_eye'), TRUE) && $v === '0'; // "Select" ids
+    }
+
+    private function cg_same($field, $a, $b)
+    {
+        if($this->cg_blank($field, $a) || $this->cg_blank($field, $b)) return $this->cg_blank($field, $a) === $this->cg_blank($field, $b);
+        $a = trim((string) $a); $b = trim((string) $b);
+        if(is_numeric($a) && is_numeric($b)) return (float) $a == (float) $b;
+        return $a === $b;
+    }
+
+    private function cg_saved_value($cg, $field)
+    {
+        if($field === 'presentation') return $cg->cg_presentation;
+        return isset($cg->$field) ? $cg->$field : NULL;
+    }
+
+    // Rule 2: has this field been saved with a value? Australia Antigen, HIV, Arthritis and Accept have DB defaults,
+    // so the first three count as saved once the Doctor is saved with them, and Accept once it is "Yes".
+    private function cg_has_saved($cg, $field)
+    {
+        if(empty($cg->update_date)) return FALSE; // the counselling was never saved
+        if(in_array($field, array('cg_aust_anti', 'cg_hiv', 'cg_arthritis'), TRUE))
+        {
+            return !$this->cg_blank('cg_d_r_id', $cg->cg_d_r_id) && !$this->cg_blank($field, $cg->$field);
+        }
+        if($field === 'cg_accept') return $cg->cg_accept === 'Yes';
+        return !$this->cg_blank($field, $this->cg_saved_value($cg, $field));
+    }
+
+    // Rules 2 and 3: fields that cannot be changed now, with the reason (field => message).
+    private function cg_locks($cg)
+    {
+        $locks = array();
+        $surgery_day = !$this->cg_blank('cg_date_2', $cg->cg_date_2) && $cg->cg_date_2 === date('Y-m-d');
+        foreach($this->cg_steps() as $step)
+        {
+            foreach($step['fields'] as $f)
+            {
+                if($surgery_day && $f !== 'cg_consent')
+                    $locks[$f] = 'On the day of surgery only Consent can be filled.';
+                elseif(!$surgery_day && $f === 'cg_consent')
+                    $locks[$f] = 'Consent can be filled only on the day of surgery.';
+                elseif(!is_admin_user() && $this->cg_has_saved($cg, $f))
+                    $locks[$f] = $this->cg_label($f).' is already saved and cannot be changed.';
+            }
+        }
+        return $locks;
+    }
+
+    // Posted value of a simple field: NULL = not posted (disabled in the form), FALSE = invalid date.
+    private function cg_posted($field)
+    {
+        $v = $this->input->post($field);
+        if($v === NULL) return NULL;
+        $v = trim((string) $v);
+        if($field === 'cg_date_2')
+        {
+            if($v === '') return '';
+            $d = DateTime::createFromFormat('d M, Y', $v);
+            return $d ? $d->format('Y-m-d') : FALSE;
+        }
+        if($field === 'cg_time')
+        {
+            if($v === '') return '';
+            $t = strtotime($v);
+            return $t === FALSE ? FALSE : date('H:i:s', $t);
+        }
+        return $v;
+    }
+
+    private function cg_uploaded($key)
+    {
+        return !empty($_FILES[$key]['name']) && count(array_filter((array) $_FILES[$key]['name'])) > 0;
+    }
+
+    // Checks the lock rules for one save (refuses with deny_json) and returns the value each simple field gets.
+    private function cg_lock_check($cg, $access)
+    {
+        $files = array('cg_consent', 'presentation', 'cg_consent_ii', 'cg_b_scan_report');
+        $new = array();
+        $changed = array();
+        $step_of = array();
+        foreach($this->cg_steps() as $k => $step)
+        {
+            foreach($step['fields'] as $f)
+            {
+                $step_of[$f] = $k;
+                $allowed = isset($access[$f]) ? $access[$f] : TRUE; // fields not in the sheet stay as before
+                $saved = $this->cg_saved_value($cg, $f);
+                if(in_array($f, $files, TRUE))
+                {
+                    if($f === 'cg_consent') $changed[$f] = $allowed && $this->cg_uploaded('cg_consent');
+                    elseif($f === 'presentation')
+                    {
+                        $old = $this->input->post('p_img_doc') === 'Old';
+                        $latest = $old ? $this->db->query('SELECT cg_presentation FROM '. TBL_COUNSELLING .' WHERE cg_presentation!="" order by cg_id desc')->row() : NULL;
+                        $changed[$f] = $allowed && ($old ? ($latest && !$this->cg_same($f, $latest->cg_presentation, $saved)) : $this->cg_uploaded('presentation'));
+                    }
+                    else
+                    {
+                        $get = $this->input->post('get_'.$f);
+                        $changed[$f] = $this->cg_uploaded($f) || ($get !== NULL && !$this->cg_same($f, $get, $saved));
+                    }
+                    continue;
+                }
+                $p = $allowed ? $this->cg_posted($f) : NULL;
+                if($p === FALSE) deny_json('Enter a valid '.$this->cg_label($f).'.');
+                $new[$f] = $p === NULL ? $saved : $p;
+                $changed[$f] = $p !== NULL && !$this->cg_same($f, $p, $saved);
+            }
+        }
+
+        $locks = $this->cg_locks($cg);
+        $steps = $this->cg_steps();
+        foreach($changed as $f => $is_changed)
+        {
+            if(!$is_changed) continue;
+            if(isset($locks[$f])) deny_json($locks[$f]);                 // rules 2 and 3
+            for($j = 1; $j < $step_of[$f]; $j++)                          // rule 1
+            {
+                foreach($steps[$j]['need'] as $n)
+                {
+                    if($this->cg_blank($n, $new[$n])) deny_json('Fill '.$steps[$j]['label'].' first.');
+                }
+            }
+        }
+        return $new;
+    }
+
     public function ajax_update()
-    {        
+    {
         date_default_timezone_set('Asia/Calcutta');
-        $formatInput = 'd M, Y';
-        $formatOutput = 'Y-m-d'; 
-        $cg_date_2 = DateTime::createFromFormat($formatInput, $this->input->post('cg_date_2'))->format($formatOutput);
+        // QA16 - Counselling: checked on the server; fields the user may not change keep their saved value.
+        $cg = $this->category->get_by_id((int) $this->input->post('cg_id'));
+        if(!$cg || !in_array(TRUE, $this->cg_access($cg), TRUE))
+        {
+            deny_json('You are not allowed to edit this counselling.');
+        }
+        $access = $this->cg_access($cg);
+        // Lock rules: refused before anything is uploaded or written; fields not posted keep their saved value.
+        $new = $this->cg_lock_check($cg, $access);
+        $cg_date_2 = $this->cg_blank('cg_date_2', $new['cg_date_2']) ? NULL : $new['cg_date_2'];
 
         $this->load->library('upload');
-        $get_cg_presentation = $this->input->post('get_cg_presentation');
-        $get_cg_consent = $this->input->post('get_cg_consent');
-        $cg_special_consent = $this->input->post('cg_special_consent');
-        $get_cg_consent_ii = $this->input->post('get_cg_consent_ii');
-        $cg_b_scan = $this->input->post('cg_b_scan');
-        $get_cg_b_scan_report = $this->input->post('get_cg_b_scan_report');       
+        $get_cg_presentation = $cg->cg_presentation;
+        $get_cg_consent = $cg->cg_consent;
+        $cg_special_consent = $new['cg_special_consent'];
+        $get_cg_consent_ii = $this->input->post('get_cg_consent_ii') !== NULL ? $this->input->post('get_cg_consent_ii') : $cg->cg_consent_ii;
+        $cg_b_scan = $new['cg_b_scan'];
+        $get_cg_b_scan_report = $this->input->post('get_cg_b_scan_report') !== NULL ? $this->input->post('get_cg_b_scan_report') : $cg->cg_b_scan_report;
 
 
         $presentation = "";       
@@ -149,7 +371,7 @@ class Counselling extends CI_Controller
             } 
         }  
 
-        if(!empty($_FILES['presentation']['name']) && count(array_filter($_FILES['presentation']['name'])) > 0)
+        if($access['presentation'] && !empty($_FILES['presentation']['name']) && count(array_filter($_FILES['presentation']['name'])) > 0)
         { 
             for($i = 0; $i < count($_FILES['presentation']['name']); $i++)
             { 
@@ -173,8 +395,12 @@ class Counselling extends CI_Controller
         }
 
         $p_img_doc = $this->input->post('p_img_doc');
-        if($p_img_doc == "Old")
-        { 
+        if(!$access['presentation'])
+        {
+            $presentation_get = $cg->cg_presentation; // Presentation: "Administrator"
+        }
+        elseif($p_img_doc == "Old")
+        {
             $presentation_get = $this->db->query('SELECT cg_id, cg_presentation FROM '. TBL_COUNSELLING .' WHERE cg_presentation!="" order by cg_id desc')->row()->cg_presentation;
         }
         else
@@ -182,7 +408,7 @@ class Counselling extends CI_Controller
             $presentation_get = $presentation;
         }
 
-        if(!empty($_FILES['cg_consent']['name']) && count(array_filter($_FILES['cg_consent']['name'])) > 0)
+        if($access['cg_consent'] && !empty($_FILES['cg_consent']['name']) && count(array_filter($_FILES['cg_consent']['name'])) > 0)
         { 
             for($i = 0; $i < count($_FILES['cg_consent']['name']); $i++)
             { 
@@ -256,46 +482,59 @@ class Counselling extends CI_Controller
 
 
 
+        // Fields of the sheet: the posted value only when the user may change it, else the saved value.
+        // (cg_lock_check: a field that is not posted, e.g. locked in the form, also keeps its saved value.)
+        $val = function($field) use ($new)
+        {
+            return $new[$field];
+        };
+        $cg_qp_id = $val('cg_qp_id');
+        // Rate: "Application [Counselling: Product]" (from the product, not from the form).
+        $product = $this->category->get_product_data((int) $cg_qp_id);
+        $cg_rate = $product ? $product->p_price : $cg->cg_rate;
+        $cg_gst = $product ? $product->p_gst : $cg->cg_gst;
+
         $data = array(
-            'cg_qp_id' => $this->input->post('cg_qp_id'),  
+            'cg_qp_id' => $cg_qp_id,
             'cg_presentation' => $presentation_get,
             'cg_consent' => $cg_consent,
             'cg_consent_ii' => $cg_consent_ii,
             'cg_b_scan_report' => $cg_b_scan_report,
             'cg_date_2' => $cg_date_2,
-            'cg_time' => date("H:i:s", strtotime($this->input->post('cg_time'))),
-            'cg_rcl' => $this->input->post('cg_rcl'),
-            'cg_rcr' => $this->input->post('cg_rcr'),
-            'cg_diopter' => $this->input->post('cg_diopter'),
-            'cg_eye' => $this->input->post('cg_eye'),
-            'cg_d_r_id' => $this->input->post('cg_d_r_id'),
+            'cg_time' => $this->cg_blank('cg_time', $new['cg_time']) ? NULL : $new['cg_time'],
+            'cg_rcl' => $val('cg_rcl'),
+            'cg_rcr' => $val('cg_rcr'),
+            'cg_diopter' => $val('cg_diopter'),
+            'cg_eye' => $val('cg_eye'),
+            'cg_d_r_id' => $val('cg_d_r_id'),
             // 'cg_dr_id' => $this->input->post('cg_dr_id'),
-            'cg_aust_anti' => $this->input->post('cg_aust_anti'),
-            'cg_hiv' => $this->input->post('cg_hiv'),
-            'cg_fbs' => $this->input->post('cg_fbs'),
-            'cg_ppbs' => $this->input->post('cg_ppbs'),
-            'cg_topography' => $this->input->post('cg_topography'),
-            'cg_oct' => $this->input->post('cg_oct'),
-            'cg_arthritis' => $this->input->post('cg_arthritis'),
-            'cg_rate' => $this->input->post('cg_rate'),
-            'cg_gst' => $this->input->post('cg_gst'),
-            'cg_blood_thinner' => $this->input->post('cg_blood_thinner'),
-            'cg_cardiac_history' => $this->input->post('cg_cardiac_history'),
-            'cg_drug_reaction' => $this->input->post('cg_drug_reaction'),
-            'cg_special_consent' => $this->input->post('cg_special_consent'),
-            'cg_b_scan' => $this->input->post('cg_b_scan'),
+            'cg_aust_anti' => $val('cg_aust_anti'),
+            'cg_hiv' => $val('cg_hiv'),
+            'cg_fbs' => $val('cg_fbs'),
+            'cg_ppbs' => $val('cg_ppbs'),
+            'cg_topography' => $val('cg_topography'),
+            'cg_oct' => $val('cg_oct'),
+            'cg_arthritis' => $val('cg_arthritis'),
+            'cg_rate' => $cg_rate,
+            'cg_gst' => $cg_gst,
+            'cg_qty' => 1, // Quantity: "One"
+            'cg_blood_thinner' => $val('cg_blood_thinner'),
+            'cg_cardiac_history' => $val('cg_cardiac_history'),
+            'cg_drug_reaction' => $val('cg_drug_reaction'),
+            'cg_special_consent' => $val('cg_special_consent'),
+            'cg_b_scan' => $val('cg_b_scan'),
 
-            'cg_accept' => $this->input->post('cg_accept'),
+            'cg_accept' => $val('cg_accept'), // still 'Yes' / 'No' (Q1 Business I reads it)
 
             'update_uid' => $this->session->userdata('user_id'),
             'update_date' => date("Y-m-d H:i:s"),
             'date' => date("Y-m-d"),
-            'time' => date("H:i:s"), 
+            'time' => date("H:i:s"),
         );
-        // $insert = $this->category->save($data);         
-        $this->category->update(array('cg_id' => $this->input->post('cg_id')), $data); 
+        // $insert = $this->category->save($data);
+        $this->category->update(array('cg_id' => (int) $cg->cg_id), $data);
 
-        $im_unique_id = $this->input->post('cg_id');
+        $im_unique_id = (int) $cg->cg_id;
         $get_im_id = "";
         $sql_query = $this->db->query("select im_id, im_vertical_short_code, im_unique_id from ". TBL_INCOME ." where  im_vertical_short_code='CG' AND im_unique_id='$im_unique_id'")->row(); 
         if (isset($sql_query)) 
@@ -306,11 +545,11 @@ class Counselling extends CI_Controller
         if(!empty($get_im_id))
         {
             $income_data = array(   
-                'im_p_id' => $this->input->post('cg_qp_id'),  
+                'im_p_id' => $cg_qp_id,  
                 'im_pa_qty' => "1",  
-                'im_pa_rate' => $this->input->post('cg_rate'),   
-                'im_pa_gst' => $this->input->post('cg_gst'),   
-                'im_pa_amount' => $this->input->post('cg_rate'), 
+                'im_pa_rate' => $cg_rate,   
+                'im_pa_gst' => $cg_gst,   
+                'im_pa_amount' => $cg_rate, 
                 'add_uid' => $this->session->userdata('user_id'),
                 'add_date' => date("Y-m-d H:i:s"),
                 'date' => date("Y-m-d"),
@@ -323,11 +562,11 @@ class Counselling extends CI_Controller
             $income_data = array(  
                 'im_unique_id' => $im_unique_id, 
                 'im_vertical_short_code' => "CG",                 
-                'im_p_id' => $this->input->post('cg_qp_id'),  
+                'im_p_id' => $cg_qp_id,  
                 'im_pa_qty' => "1",  
-                'im_pa_rate' => $this->input->post('cg_rate'),   
-                'im_pa_gst' => $this->input->post('cg_gst'),   
-                'im_pa_amount' => $this->input->post('cg_rate'), 
+                'im_pa_rate' => $cg_rate,   
+                'im_pa_gst' => $cg_gst,   
+                'im_pa_amount' => $cg_rate, 
                 'add_uid' => $this->session->userdata('user_id'),
                 'add_date' => date("Y-m-d H:i:s"),
                 'date' => date("Y-m-d"),
@@ -354,8 +593,17 @@ class Counselling extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['cg_data'] = $this->category->get_by_id($id); 
-        $data['cg_id'] =  $data['cg_data']->cg_id; 
+        $data['cg_data'] = $this->category->get_by_id((int) $id);
+        if(!$data['cg_data'] || !in_array(TRUE, $this->cg_access($data['cg_data']), TRUE))
+        {
+            deny_json('You are not allowed to edit this counselling.');
+        }
+        $data['access'] = $this->cg_access($data['cg_data']); // QA16 - Counselling
+        // Lock rules: the form opens a step only when the earlier steps are filled, and shows locked fields read-only.
+        date_default_timezone_set('Asia/Calcutta');
+        $data['cg_locks'] = $this->cg_locks($data['cg_data']);
+        $data['cg_steps'] = array_values($this->cg_steps());
+        $data['cg_id'] =  $data['cg_data']->cg_id;
         $data['cg_qp_id'] =  $data['cg_data']->cg_qp_id;  
 
         if(!empty($data['cg_data']->cg_date_2))  { $cg_date_2 = date("d M, Y", strtotime($data['cg_data']->cg_date_2));  }
@@ -391,7 +639,11 @@ class Counselling extends CI_Controller
         $data['cg_b_scan'] =  $data['cg_data']->cg_b_scan; 
         $data['cg_b_scan_report'] =  $data['cg_data']->cg_b_scan_report; 
 
-        $data['cg_presentation'] =  $data['cg_data']->cg_presentation; 
+        $data['cg_presentation'] =  $data['cg_data']->cg_presentation;
+        // Diopter: View "3".
+        $data['can_view_diopter'] = rule_can_view('3');
+        if(!$data['can_view_diopter']) unset($data['cg_diopter']);
+        unset($data['cg_data']);
 
         echo json_encode($data);
     }
@@ -443,12 +695,14 @@ class Counselling extends CI_Controller
             $quality_services_info = $this->category->get_details($id); 
 
             $f_date = date("d-m-Y", strtotime($quality_services_info->add_date)); 
-            $heading = $f_date." ".$quality_services_info->s_name." Details"; 
+            $heading = $f_date." ".html_escape($quality_services_info->s_name)." Details";
+            $q = $quality_services_info;
+            $e = function($v) { return html_escape($v); };
 
-            $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
+            $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">';
+            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $e($q->s_code) . '</td></tr>';
 
-            $html .= '<tr><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td><th>Product</th><td>:</td><td>' . $quality_services_info->p_name . '</td></tr>';   
+            $html .= '<tr><th>Name</th><td>:</td><td>' . $e($q->s_name) . '</td><th>Product</th><td>:</td><td>' . $e($q->p_name) . '</td></tr>';
 
             if($quality_services_info->cg_date_2 == "") $cg_date_2 = ""; 
             else $cg_date_2 = date("d-m-Y", strtotime($quality_services_info->cg_date_2));   
@@ -459,29 +713,33 @@ class Counselling extends CI_Controller
             $html .= '<tr><th>Date II</th><td>:</td><td>' . $cg_date_2 . '</td><th>Time</th><td>:</td><td>' . $cg_time . '</td></tr>';   
 
 
-            $html .= '<tr><th>Residual Cylinder - Left</th><td>:</td><td>' . $quality_services_info->cg_rcl . '</td><th>Residual Cylinder - Right</th><td>:</td><td>' . $quality_services_info->cg_rcr . '</td></tr>';    
-            $html .= '<tr><th>Diopter </th><td>:</td><td>' . $quality_services_info->cg_diopter . '</td><th>Eye </th><td>:</td><td>' . $quality_services_info->e_name . '</td></tr>';  
- 
+            $html .= '<tr><th>Residual Cylinder - Left</th><td>:</td><td>' . $e($q->cg_rcl) . '</td><th>Residual Cylinder - Right</th><td>:</td><td>' . $e($q->cg_rcr) . '</td></tr>';
+            // Diopter: View "3" (QA16 - Counselling).
+            if(rule_can_view('3'))
+                $html .= '<tr><th>Diopter </th><td>:</td><td>' . $e($q->cg_diopter) . '</td><th>Eye </th><td>:</td><td>' . $e($q->e_name) . '</td></tr>';
+            else
+                $html .= '<tr><th>Eye </th><td>:</td><td>' . $e($q->e_name) . '</td><th></th><td></td><td></td></tr>';
+
             if($quality_services_info->cg_presentation == "")
                 $cg_presentation = "---";
             else
-                $cg_presentation = '<a target="_blank" href="assets/docs/'.$quality_services_info->cg_presentation.'">View</a>'; 
-            
+                $cg_presentation = '<a target="_blank" href="assets/docs/'.$e($q->cg_presentation).'">View</a>';
+
 
             if($quality_services_info->cg_consent == "")
                 $cg_consent = "---";
             else
-                $cg_consent = '<a target="_blank" href="assets/docs/'.$quality_services_info->cg_consent.'">View</a>';
+                $cg_consent = '<a target="_blank" href="assets/docs/'.$e($q->cg_consent).'">View</a>';
 
             if($quality_services_info->cg_special_consent == "No")
                 $cg_consent_ii = "---";
             else
-                $cg_consent_ii = '<a target="_blank" href="assets/docs/'.$quality_services_info->cg_consent_ii.'">View</a>'; 
+                $cg_consent_ii = '<a target="_blank" href="assets/docs/'.$e($q->cg_consent_ii).'">View</a>';
 
             if($quality_services_info->cg_b_scan == "No")
                 $cg_b_scan_report = "---";
             else
-                $cg_b_scan_report = '<a target="_blank" href="assets/docs/'.$quality_services_info->cg_b_scan_report.'">View</a>'; 
+                $cg_b_scan_report = '<a target="_blank" href="assets/docs/'.$e($q->cg_b_scan_report).'">View</a>';
 
             $cg_query = $this->db->query('SELECT * FROM counselling where cg_accept="Yes"');
             $total_cg = $cg_query->num_rows(); 
@@ -496,22 +754,30 @@ class Counselling extends CI_Controller
 
 
             if($quality_services_info->cg_d_r_id > 0)
-                $doctor_name = $this->db->query('SELECT s_id, s_name FROM '. TBL_STAKEHOLDER .' WHERE s_id='.$quality_services_info->cg_d_r_id.' ')->row()->s_name;
+                $doctor_name = $this->db->query('SELECT s_id, s_name FROM '. TBL_STAKEHOLDER .' WHERE s_id='.(int) $quality_services_info->cg_d_r_id.' ')->row()->s_name;
             else
                 $doctor_name = "";
 
-            $html .= '<tr><th>Doctor </th><td>:</td><td>' . $doctor_name . '</td><th>Conversion </th><td>:</td><td>' . $coversion . '</td></tr>';
+            // Conversion: View "7".
+            if(rule_can_view('7'))
+                $html .= '<tr><th>Doctor </th><td>:</td><td>' . $e($doctor_name) . '</td><th>Conversion </th><td>:</td><td>' . $coversion . '</td></tr>';
+            else
+                $html .= '<tr><th>Doctor </th><td>:</td><td>' . $e($doctor_name) . '</td><th></th><td></td><td></td></tr>';
 
-            $html .= '<tr><th>Presentation </th><td>:</td><td>' . $cg_presentation . '</td><th>Australia Antigen</th><td>:</td><td>' . $quality_services_info->cg_aust_anti . '</td></tr>';   
-            $html .= '<tr><th>Human Immunodeficiency Virus </th><td>:</td><td>' . $quality_services_info->cg_hiv . '</td><th>Fasting Blood Sugar</th><td>:</td><td>' . $quality_services_info->cg_fbs . '</td></tr>';   
-            $html .= '<tr><th>Post Prandial Blood Sugar </th><td>:</td><td>' . $quality_services_info->cg_ppbs . '</td><th>Topography</th><td>:</td><td>' . $quality_services_info->cg_topography . '</td></tr>';   
-            $html .= '<tr><th>Optical Coherence Tomography </th><td>:</td><td>' . $quality_services_info->cg_oct . '</td><th>Consent</th><td>:</td><td>' . $cg_consent . '</td></tr>';   
-            $html .= '<tr><th>Arthritis </th><td>:</td><td>' . $quality_services_info->cg_arthritis . '</td><th>Rate</th><td>:</td><td>' . $quality_services_info->p_price . '</td></tr>';  
-            $html .= '<tr><th>Accept </th><td>:</td><td>' . $quality_services_info->cg_accept . '</td><th>Quantity</th><td>:</td><td>' . $quality_services_info->cg_qty . '</td></tr>'; 
+            $html .= '<tr><th>Presentation </th><td>:</td><td>' . $cg_presentation . '</td><th>Australia Antigen</th><td>:</td><td>' . $e($q->cg_aust_anti) . '</td></tr>';   
+            $html .= '<tr><th>Human Immunodeficiency Virus </th><td>:</td><td>' . $e($q->cg_hiv) . '</td><th>Fasting Blood Sugar</th><td>:</td><td>' . $e($q->cg_fbs) . '</td></tr>';   
+            $html .= '<tr><th>Post Prandial Blood Sugar </th><td>:</td><td>' . $e($q->cg_ppbs) . '</td><th>Topography</th><td>:</td><td>' . $e($q->cg_topography) . '</td></tr>';   
+            $html .= '<tr><th>Optical Coherence Tomography </th><td>:</td><td>' . $e($q->cg_oct) . '</td><th>Consent</th><td>:</td><td>' . $cg_consent . '</td></tr>';   
+            $html .= '<tr><th>Arthritis </th><td>:</td><td>' . $e($q->cg_arthritis) . '</td><th>Rate</th><td>:</td><td>' . $e($q->p_price) . '</td></tr>';  
+            // Quantity: View "Administrator".
+            if(rule_can_view('Administrator'))
+                $html .= '<tr><th>Accept </th><td>:</td><td>' . $e($q->cg_accept) . '</td><th>Quantity</th><td>:</td><td>' . $e($q->cg_qty) . '</td></tr>';
+            else
+                $html .= '<tr><th>Accept </th><td>:</td><td>' . $e($q->cg_accept) . '</td><th></th><td></td><td></td></tr>';
 
-            $html .= '<tr><th>Blood Thinner </th><td>:</td><td>' . $quality_services_info->cg_blood_thinner . '</td><th>Cardiac History</th><td>:</td><td>' . $quality_services_info->cg_cardiac_history . '</td></tr>';   
-            $html .= '<tr><th>Drug Reaction </th><td>:</td><td>' . $quality_services_info->cg_drug_reaction . '</td><th>Special Consent</th><td>:</td><td>' . $quality_services_info->cg_special_consent . '</td></tr>';   
-            $html .= '<tr><th>B Scan </th><td>:</td><td>' . $quality_services_info->cg_b_scan . '</td><th>B Scan Report</th><td>:</td><td>' . $cg_b_scan_report . '</td></tr>';  
+            $html .= '<tr><th>Blood Thinner </th><td>:</td><td>' . $e($q->cg_blood_thinner) . '</td><th>Cardiac History</th><td>:</td><td>' . $e($q->cg_cardiac_history) . '</td></tr>';   
+            $html .= '<tr><th>Drug Reaction </th><td>:</td><td>' . $e($q->cg_drug_reaction) . '</td><th>Special Consent</th><td>:</td><td>' . $e($q->cg_special_consent) . '</td></tr>';   
+            $html .= '<tr><th>B Scan </th><td>:</td><td>' . $e($q->cg_b_scan) . '</td><th>B Scan Report</th><td>:</td><td>' . $cg_b_scan_report . '</td></tr>';  
             $html .= '<tr><th>Consent II</th><td>:</td><td>' . $cg_consent_ii . '</td><th></th><td> </td><td></td></tr>';   
 
             $html .= '</table>';
@@ -531,9 +797,15 @@ class Counselling extends CI_Controller
         // echo json_encode($response);  
         // die;
 
+        // Delete: Edit "Administrator" (QA16 - Counselling).
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can delete a counselling.');
+        }
+        $id = (int) $id;
         $response = array("status" => "ok", "heading" => "Delete successfully.", "message" => "Record Delete Successfully.");
         $this->category->delete_by_id($id);
-        $this->category->delete_income_by_id($id);   
+        $this->category->delete_income_by_id($id);
         echo json_encode($response);  
         die;
     }

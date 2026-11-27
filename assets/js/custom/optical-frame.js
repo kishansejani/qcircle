@@ -71,8 +71,15 @@ function edit_data(id)
             $('[name="p_of_p_qty"]').val(data.p_of_p_qty);  
             $('[name="p_of_p_amount"]').val(data.p_of_p_amount);  
             $('[name="p_of_frame"]').val(data.p_of_frame);  
-            $('[name="get_p_of_image"]').val(data.p_of_image);       
-            $("#btnSave").html('Update'); 
+            $('[name="get_p_of_image"]').val(data.p_of_image);
+            // QA14 - Optical Frame: only the fields this user may change are open (the server checks again).
+            var access = data.access || {};
+            $('#p_of_p_id, #p_of_frame').prop('disabled', !access.product).prop('required', !!access.product);
+            // Lock: all data must be pinned (a new image is needed only when none is saved).
+            $('#p_of_p_qty').prop('readonly', !access.qty).prop('required', !!access.qty);
+            $('#presentation').prop('required', !!access.image && !data.p_of_image);
+            $('#image_div').toggle(!!access.image);
+            $("#btnSave").html('Update');
         },
         error: function (jqXHR, textStatus, errorThrown) {
             alert('Error! Get data from database.');

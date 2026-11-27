@@ -24,7 +24,7 @@ $(document).ready(function ()
         },
         //Set column definition initialisation properties.
         "columnDefs": [{
-            "targets": [-1],
+            "targets": [3, -1], // Notes and (Administrator) Delete
             "orderable": false, //set not orderable            
         }, ],
 
@@ -85,9 +85,16 @@ function edit_data(id)
     });
 }  
 
-$('#form').submit(function (e) 
+$('#form').submit(function (e)
 {
-    if ($('#form').parsley().isValid()) 
+    // Lock - Diagnosis II: all data must be pinned - the Note is required.
+    if ($('#pa_d2_details').summernote('isEmpty') || $.trim($('<div>').html($('#pa_d2_details').summernote('code')).text()) === '')
+    {
+        e.preventDefault();
+        alert('Please write the Note before saving.');
+        return false;
+    }
+    if ($('#form').parsley().isValid())
     {
         $('#submit').attr('disabled', true);
         var url;
@@ -146,3 +153,36 @@ $('#form').submit(function (e)
     }
 });
   
+// QA9 - Diagnosis II: Delete (Administrator) clears the Note.
+$(document).on("click", ".delete_btn", function (event) 
+{
+    var id = $(this).attr('data-id');
+    Swal.fire({
+        title: "Are you sure?",
+        text: "The Diagnosis II note will be removed.",
+        icon: "warning",
+        showCancelButton: !0,
+        confirmButtonText: "Yes, delete it!",
+        cancelButtonText: "No, Cancel!",
+        confirmButtonClass: "btn btn-success mt-2",
+        cancelButtonClass: "btn btn-danger ml-2 mt-2",
+        buttonsStyling: !1
+    }).then(function (t) {
+        if (t.value) {
+            $.ajax({
+                type: 'POST',
+                url: BASEURL + 'diagnosis-ii/ajax_delete/' + id,
+                data: {id: id},
+                dataType: 'json',
+                success: function (returnData) {
+                    Swal.fire({title: returnData.heading, text: returnData.message, icon: returnData.status == 'ok' ? "success" : "error"});
+                    reload_table();
+                },
+                error: function (xhr) {
+                    var r = xhr.responseJSON || {};
+                    Swal.fire({title: "Not allowed", text: r.message || "You are not allowed to do this.", icon: "error"});
+                }
+            });
+        }
+    });
+});

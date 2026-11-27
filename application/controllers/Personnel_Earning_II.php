@@ -11,7 +11,12 @@ class Personnel_Earning_II extends CI_Controller
         }        
         $this->load->helper('url'); 
         $this->load->model('Personnel_Earning_II_Model');
-        $this->load->model('Personnel_Earning_II_Model','category'); 
+        $this->load->model('Personnel_Earning_II_Model','category');
+        // Q8 - Personnel Earning II: View - Personnel (Personnel column: Administrator); every field is Application (nobody edits).
+        if(!rule_can_view('Personnel') && !rule_can_view('Administrator'))
+        {
+            show_error('You are not allowed to open Personnel Earning II.', 403, 'Access denied');
+        }
     }
     
     public function index()
@@ -29,6 +34,11 @@ class Personnel_Earning_II extends CI_Controller
 
     public function ajax_list()
     {
+        // Old list, not used by the page; it shows the Personnel column (Q8 - View: Administrator).
+        if(!rule_can_view('Administrator'))
+        {
+            deny_json('Not allowed.');
+        }
         $user_id = $this->session->userdata('user_id'); 
         $u_type = $this->session->userdata('u_type'); 
 
@@ -92,9 +102,9 @@ class Personnel_Earning_II extends CI_Controller
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
 
-        if(!empty($_POST["s_name"]))
+        if(!empty($_POST["s_name"]) && rule_can_view('Administrator')) // Personnel filter: the Administrator (Q8 - Personnel: View Administrator)
         {
-            $s_name = $this->input->post('s_name');
+            $s_name = (int) $this->input->post('s_name');
             $personnel_cond = "AND s_id='".$s_name."'";
         }
         else
@@ -119,10 +129,12 @@ class Personnel_Earning_II extends CI_Controller
             $vertical_cond = "im_vertical_short_code='PA' OR im_vertical_short_code='CG'";
         }
 
-        if(!empty($_POST["from_date"]) && !empty($_POST["to_date"]))
+        $from_dt = !empty($_POST["from_date"]) ? DateTime::createFromFormat($formatInput, (string) $_POST['from_date']) : FALSE;
+        $to_dt = !empty($_POST["to_date"]) ? DateTime::createFromFormat($formatInput, (string) $_POST['to_date']) : FALSE;
+        if($from_dt && $to_dt)
         {
-            $start_date = DateTime::createFromFormat($formatInput, $_POST['from_date'])->format($formatOutput);
-            $end_date = DateTime::createFromFormat($formatInput, $_POST['to_date'])->format($formatOutput);
+            $start_date = $from_dt->format($formatOutput);
+            $end_date = $to_dt->format($formatOutput);
             $date_cond = "AND date BETWEEN '".$start_date."' AND '".$end_date."' ";
         }
         else
@@ -162,14 +174,14 @@ class Personnel_Earning_II extends CI_Controller
 
             // $total += $sum_total;
 
-            if($u_type == "Admin") 
+            if(rule_can_view('Administrator')) // Q8 - Personnel Earning II: Personnel column - View Administrator
             {
                 $sql_stakeholder = "select * from stakeholder where s_type='Personnel' $personnel_cond AND s_personnel_ratio IS NOT NULL  "; 
                 $res_stakeholder = $this->db->query($sql_stakeholder); 
                 foreach ($res_stakeholder->result_array() as $stakeholder_data)
                 {    
-                    $personnel = $stakeholder_data['s_name'];
-                    $personnel_ratio = $stakeholder_data['s_personnel_ratio'];
+                    $personnel = html_escape($stakeholder_data['s_name']);
+                    $personnel_ratio = html_escape($stakeholder_data['s_personnel_ratio']);
                     $personnel_amount = ($sum_total * $stakeholder_data['s_personnel_ratio'])/100;
 
                     $total += $personnel_amount;       
@@ -186,14 +198,14 @@ class Personnel_Earning_II extends CI_Controller
             }
             else
             {
-                $personnel_cond_user = "AND s_id='".$user_id."'";
+                $personnel_cond_user = "AND s_id='".(int) $user_id."'";
 
                 $sql_stakeholder = "select * from stakeholder where s_type='Personnel' $personnel_cond_user AND s_personnel_ratio IS NOT NULL  "; 
                 $res_stakeholder = $this->db->query($sql_stakeholder); 
                 foreach ($res_stakeholder->result_array() as $stakeholder_data)
                 {    
-                    $personnel = $stakeholder_data['s_name'];
-                    $personnel_ratio = $stakeholder_data['s_personnel_ratio'];
+                    $personnel = html_escape($stakeholder_data['s_name']);
+                    $personnel_ratio = html_escape($stakeholder_data['s_personnel_ratio']);
                     $personnel_amount = ($sum_total * $stakeholder_data['s_personnel_ratio'])/100;
 
                     $total += $personnel_amount;       
@@ -210,8 +222,8 @@ class Personnel_Earning_II extends CI_Controller
                                 
         }  
 
-        if($u_type == "Admin") 
-        {   
+        if(rule_can_view('Administrator'))
+        {
             $data[] = [
                 '',
                 '',
@@ -243,8 +255,13 @@ class Personnel_Earning_II extends CI_Controller
         echo json_encode($output);
     }   
 
-    function get_details() 
+    function get_details()
     {
+        // Lists every Personnel with ratio and amount (Q8 - Personnel: View Administrator).
+        if(!rule_can_view('Administrator'))
+        {
+            deny_json('Not allowed.');
+        }
         $html = '';
         if ($this->input->post('total') > 0) 
         {
@@ -261,8 +278,8 @@ class Personnel_Earning_II extends CI_Controller
             $res_stakeholder = $this->db->query($sql_stakeholder); 
             foreach ($res_stakeholder->result_array() as $stakeholder_data)
             {    
-                $personnel = $stakeholder_data['s_name'];
-                $personnel_ratio = $stakeholder_data['s_personnel_ratio'];
+                $personnel = html_escape($stakeholder_data['s_name']);
+                $personnel_ratio = html_escape($stakeholder_data['s_personnel_ratio']);
                 $personnel_amount = ($total_amount * $stakeholder_data['s_personnel_ratio'])/100;
 
                 $total += $personnel_amount;
@@ -288,6 +305,11 @@ class Personnel_Earning_II extends CI_Controller
 
     public function datatable_list_filterlist()
     {
+        // Old list, not used by the page; it shows the Personnel column (Q8 - View: Administrator).
+        if(!rule_can_view('Administrator'))
+        {
+            deny_json('Not allowed.');
+        }
         if (!$this->input->is_ajax_request()) 
         {
             exit('No direct script access allowed');

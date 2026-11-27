@@ -23,6 +23,8 @@ class Intraocular_Pressure extends CI_Controller
         $data['heading'] = "Intraocular Pressure";
         $data['button_title'] = "Add New";
         $data["intraocular_pressure_array"] = $this->Common->intraocular_pressure_array(1, 'array'); 
+        // QA2 - Intraocular Pressure: Left / Right are added and edited by employee 0002 only.
+        $data["can_edit_ip"] = rule_can_change('2');
         $data['main_content'] = 'Masters/intraocular-pressure';
         $this->load->view('main_content', $data); 
 	} 
@@ -41,31 +43,31 @@ class Intraocular_Pressure extends CI_Controller
                 $row[] = date("d-m-Y", strtotime($category->update_date));
 
             if($category->s_code == "Qcircle")                
-                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->ip_id."'".')" class="edit_btn ">'.$category->s_name.'</a> '; 
+                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->ip_id."'".')" class="edit_btn ">'.html_escape($category->s_name).'</a> '; 
             else
-                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->ip_id."'".')" class="edit_btn">'.$category->s_name.'</a> ';
+                $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->ip_id."'".')" class="edit_btn">'.html_escape($category->s_name).'</a> ';
 
-            $row[] = $category->s_code;
+            $row[] = html_escape($category->s_code);
             if($category->pa_ip_left == "")                
                 $row[] = "";
             else
-                $row[] = $category->pa_ip_left; 
+                $row[] = html_escape($category->pa_ip_left); 
 
             if($category->pa_ip_right == "")
                 $row[] = "";
             else
-                $row[] = $category->pa_ip_right;
+                $row[] = html_escape($category->pa_ip_right);
 
-            $row[] = $category->pa_ip_manual;
+            $row[] = html_escape($category->pa_ip_manual);
             if($category->pa_ip_m_left == "")                
                 $row[] = "";
             else
-                $row[] = $category->pa_ip_m_left; 
+                $row[] = html_escape($category->pa_ip_m_left); 
 
             if($category->pa_ip_m_right == "")
                 $row[] = "";
             else
-                $row[] = $category->pa_ip_m_right;  
+                $row[] = html_escape($category->pa_ip_m_right);  
             
             $url = base_url();  
             $data[] = $row;
@@ -113,17 +115,20 @@ class Intraocular_Pressure extends CI_Controller
         }
 
         $data = array(
-                'pa_ip_left' => $this->input->post('pa_ip_left'),  
-                'pa_ip_right' => $this->input->post('pa_ip_right'),
                 'pa_ip_manual' => $this->input->post('pa_ip_manual'),  
                 'pa_ip_m_left' => $new_pa_ip_m_left,
                 'pa_ip_m_right' => $new_pa_ip_m_right,  
                 'update_uid' => $this->session->userdata('user_id'),
                 'update_date' => date("Y-m-d H:i:s"),  
             );
-        
+        // QA2 - Intraocular Pressure: Left / Right are taken only from employee 0002 (Add / Edit: 2).
+        if(rule_can_change('2'))
+        {
+            $data['pa_ip_left'] = $this->input->post('pa_ip_left');
+            $data['pa_ip_right'] = $this->input->post('pa_ip_right');
+        }
          
-        $this->category->update(array('ip_id' => $this->input->post('ip_id')), $data); 
+        $this->category->update(array('ip_id' => (int) $this->input->post('ip_id')), $data); 
         $response = array("status" => "ok", "heading" => "Update", "message" => "Intraocular Pressure Update Successfully.");
         echo json_encode($response);
         die;        

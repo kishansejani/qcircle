@@ -55,6 +55,39 @@ function add_data()
     $(".modal-title").html('Add Data');
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
+    $('#s_id_edit').val('');
+    $('#p_img').attr('disabled', false);
+}
+
+// QC1 - Profit, Edit: own record (Amount I [Customer], Date II); the Administrator also Amount I [Company], Amount II [Company], Company, Presentation.
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $('#p_img').attr('disabled', false);
+    $.ajax({
+        url: BASEURL + 'amount/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('#s_id_edit').val(data.s_id);
+            $('[name="s_amount_1_cust"]').val(data.s_amount_1_cust);
+            $('[name="s_date_2"]').val(data.s_date_2);
+            if (typeof data.s_amount_1_comp !== 'undefined') {
+                $('[name="s_amount_1_comp"]').val(data.s_amount_1_comp);
+                $('[name="s_amount_2_comp"]').val(data.s_amount_2_comp);
+                $('#s_company_name').val(data.s_company_name).trigger('change');
+            }
+            $(".modal-title").html('Edit Data');
+            $('#submit').attr('disabled', false);
+            $("#submit").html('Update');
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 }
  
 
@@ -82,6 +115,10 @@ $('#form').submit(function (e)
             cache: false,
             // async: false,
             dataType: "JSON",
+            error: function (jqXHR) {
+                $('#submit').text('Save');
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Could not save.');
+            },
             success: function (result) {
                 if (result.status == 'ok') 
                 {
@@ -250,7 +287,7 @@ $(document).on("click", ".delete_btn", function (event)
                             var tbl_name = returnData.tbl_name;
                             Swal.fire({
                                 title: "Cancelled",
-                                text: "Record can't delete, Because they are used in " + tbl_name + ".",
+                                text: returnData.message ? returnData.message : "Record can't delete, Because they are used in " + tbl_name + ".",
                                 icon: "error"
                             })
                             reload_table();

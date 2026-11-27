@@ -8,6 +8,10 @@ class Profit extends CI_Controller {
         }
         $this->load->helper('url');
         $this->load->model('Profit_Model', 'profit');
+        // Q12 - Profit: Date, Income, Expense I, Expense II, Profit - View: Administrator (all system-filled).
+        if (!rule_can_view('Administrator')) {
+            show_error('You are not allowed to open Profit.', 403, 'Access denied');
+        }
     }
 
     public function index() {

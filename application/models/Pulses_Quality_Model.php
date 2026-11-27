@@ -15,7 +15,9 @@ class Pulses_Quality_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			$column = array('t.add_date','t.pq_clean','t.pq_seal','t.pq_colour','t.pq_verification','t.pq_id');	
+			// Sortable column for each list column, in the order the list shows them (QB2 - Pulses - Quality).
+			$column = array('t.add_date','t.pq_clean','t.pq_seal','t.pq_colour');
+			if(rule_can_view('4')) $column[] = 't.pq_verification';	
 			$this->db->select('t.*') 
 			->from(TBL_PULSES_QUALITY . ' t')     
 			 
@@ -29,15 +31,18 @@ class Pulses_Quality_Model extends CI_Model {
 			->like('t.pq_seal', $term)
 			 
 			->or_where('t.publish', "1")
-			->like('t.pq_colour', $term)
-			 
-			->or_where('t.publish', "1")
-			->like('t.pq_verification', $term);	
+			->like('t.pq_colour', $term);
+			// Verification is searched only by those who see it (QB2 - Pulses - Quality: View 4).
+			if(rule_can_view('4'))
+			{
+				$this->db->or_where('t.publish', "1")
+				->like('t.pq_verification', $term);
+			}	
 		 
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{

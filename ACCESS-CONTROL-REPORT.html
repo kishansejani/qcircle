@@ -1,0 +1,1037 @@
+<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8"><title>Access Control – Module wise report</title><style>
+body{font-family:"Segoe UI",Arial,sans-serif;color:#1f2937;background:#f4f5f7;margin:0;line-height:1.5}
+.wrap{max-width:1250px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:26px;margin:0 0 4px;color:#0016A3}h2{font-size:20px;margin:34px 0 10px;color:#0016A3;border-bottom:2px solid #e5e7eb;padding-bottom:6px}
+h3{font-size:17px;margin:0 0 8px;color:#0016A3}.sub{color:#6b7280;margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card .v{font-size:24px;font-weight:700;color:#0016A3}.card .l{color:#6b7280;font-size:13px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px;margin:8px 0 12px}
+th{background:#F1F1F1;color:#475F7B;text-align:left;padding:7px 9px;border:1px solid #e1e4e8;font-weight:600}
+td{padding:6px 9px;border:1px solid #e1e4e8;vertical-align:top}
+.mod{background:#fff;border-radius:8px;padding:16px 18px;margin:16px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ok{color:#047857;font-weight:600}.bad{color:#b91c1c;font-weight:700}.den{color:#6b7280}.warn{color:#b45309;font-weight:600}
+.tag{display:inline-block;padding:0 7px;border-radius:9px;font-size:11px;font-weight:600;background:#e0e7ff;color:#3730a3}
+.box{border-left:4px solid #0016A3;background:#eef2ff;padding:10px 14px;border-radius:4px;margin:10px 0}
+.warnbox{border-left-color:#b45309;background:#fffbeb}
+ul{margin:6px 0 6px 18px;padding:0}li{margin:2px 0}.small{font-size:12px;color:#6b7280}
+.mx td,.mx th{text-align:center;padding:4px 5px;font-size:12px}.mx td:first-child,.mx th:first-child{text-align:left}
+.toc{columns:3;font-size:13px}.toc a{color:#0016A3;text-decoration:none}
+@media print{body{background:#fff}.mod{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}}
+</style></head><body><div class="wrap">
+<h1>Access Control – Module wise report</h1>
+<p class="sub">Excel "App [U].xlsx" na Add / Edit / View niyam pramane badha module – su karvanu hatu, su karyu ane alag alag login thi tapas nu parinaam. Tapas: 27-11-2026, local (qcircle.test).</p>
+<div class="cards">
+<div class="card"><div class="v">43</div><div class="l">module tapasya</div></div>
+<div class="card"><div class="v">688 / 688</div><div class="l">page kholvano hakk Excel pramane</div></div>
+<div class="card"><div class="v">40 / 40</div><div class="l">lakhvana khota prayatna rokaya</div></div>
+<div class="card"><div class="v">Sarkhu</div><div class="l">database test pehla/pachhi</div></div>
+<div class="card"><div class="v">6</div><div class="l">saacha browser login</div></div>
+</div>
+<h2>Niyam kai rite vanchya</h2><table><tr><th>Excel ma</th><th>Arth</th></tr>
+<tr><td><b>All / User</b></td><td>Login thayelo koi pan user. &quot;Edit: All&quot; = potanu record badle (Admin badha na).</td></tr>
+<tr><td><b>Administrator</b></td><td>Admin.</td></tr>
+<tr><td><b>Application</b></td><td>System pote bhare, koi badli na shake.</td></tr>
+<tr><td><b>Personnel, Doctor, Supplier, Producer, Lens, Fitter, Mail, Logistic</b></td><td>E Designation vala user.</td></tr>
+<tr><td><b>Number (3, 5, 6, 7, 21, 30, 31, 40, 41…)</b></td><td>Employee number: 3 = 0003, 21 = 0021.</td></tr>
+<tr><td><b>A - B</b></td><td>A ke B, bemathi koi pan.</td></tr>
+<tr><td><b>One</b></td><td>Hamesha 1.</td></tr>
+<tr><td><b>Admin (tamaro nirnay)</b></td><td>Admin badhu JOI shake; Add/Edit khali tya jya Excel ma Administrator / All / User che.</td></tr>
+</table>
+<h2>Kai rite tapasyu</h2><ol>
+<li><b>Page kholvanu:</b> darek module 16 login thi kholyu: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic. Darek ma Excel pramane "khulvu joie / na khulvu joie" sathe sarkhavyu.</li>
+<li><b>Column:</b> darek login ne list ma kaya column dekhay che, e Excel na View niyam sathe sarkhavya.</li>
+<li><b>Lakhvana prayatna:</b> darek group ma, jene hakk nathi eva user thi Add / Edit / Delete / Verify / switch moklya; badha rokaya ke nahi, ane database na 17 table nu checksum pehla/pachhi sarkhavyu.</li>
+<li><b>Saacha login:</b> browser ma Admin, 0003, 0006, 0007, Doctor 0008, Supplier 0016 thi login karyu ane menu tatha page joya.</li></ol>
+<div class="box warnbox"><b>Na tapasi shakaya:</b> 0021, 0030, 0031, 0040, 0041 employee database ma nathi; Producer/Lens/Fitter/Mail/Logistic tarike Designation badli ne (session thi) tapasya. Navo Edit form browser ma jate click kari ne nathi tapasya.</div>
+<h2>Tamaro nirnay joie / dhyan rakhvanu</h2><ul>
+<li><b>QA17 Surgery:</b> 0002 ne checklist "Add" che pan page "View: 7" che, etle 0002 page kholi nathi shakta. 0002 ne page kholva daun?</li>
+<li><b>QA16 Counselling:</b> "Edit" column ma 7 che, pan field ma 3, 6, Admin, All ne badlvanu che – haal field na niyam pramane.</li>
+<li><b>QA12 Diagnosis Referral:</b> Edit column Doctor ne pan dekhay (Doctor Personnel aej form thi umere che).</li>
+<li><b>Menu:</b> ghana user ne page kholvano hakk che pan menu ma link nathi (non-Admin menu juno j che). Jem ke 0006/0007 ne Expense I, Income; 0003 ne Refraction I; 0006 ne Stakeholder. Menu ma link umeravu che?</li>
+<li><b>Juni query bhul (local MySQL):</b> QA10 Diagnostic Test, QA11 Blood Collection, Q8 Personnel Earning II na list "only_full_group_by" error aape che. Live par tapasvu.</li>
+<li><b>Live par:</b> sql/2026_11_26_stakeholder_business2.sql ane sql/2026_11_26_stakeholder_new_designations.sql chalavvi; pachhi Ctrl+F5.</li>
+</ul>
+<h2>Saacha browser login</h2><table><tr><th>Login</th><th>Naam</th><th>Menu ma dekhay</th><th>Page (khule / rokay)</th></tr>
+<tr><td><b>Admin (Qcircle)</b></td><td>Vivan Maheshwari</td><td class="small">Qcircle (Stakeholder, Credit, Credit Statement, Leave, Task, Schedule, Personnel Earning I/II, Expense I/II, Income, Profit, System Verification, Inventory I/II, Feedback, Notification), Healthcare (badha), Agriculture (badha), Space, Travel, Master (badha)</td><td class="small">stakeholder: ✅, credit-master: ✅, leave-master: ✅, task-master: ✅, expense-i: ✅, income: ✅, refraction-i: ✅, surgery: ✅, counselling: ✅, new-customers: ✅, product-master: ✅</td></tr>
+<tr><td><b>0003</b></td><td>Reena Ahuja</td><td class="small">Leave, Task, Schedule, Credit, Credit Statement, Healthcare (Patient Appointment, Counselling, Diagnosis, Diagnosis Referral), Order, Space, Profit, Travel, Preference</td><td class="small">stakeholder: ✅, credit-master: ✅, leave-master: ✅, task-master: ✅, expense-i: ⛔, income: ✅, refraction-i: ✅, surgery: ⛔, counselling: ✅, new-customers: ⛔, product-master: ⛔</td></tr>
+<tr><td><b>0006</b></td><td>Aishwarya Nair</td><td class="small">Leave, Task, Schedule, Credit, Credit Statement, Healthcare (Patient Appointment, Counselling, Diagnosis, Diagnosis Referral), Order, Space, Profit, Travel, Preference</td><td class="small">stakeholder: ✅, credit-master: ✅, leave-master: ✅, task-master: ✅, expense-i: ✅, income: ✅, refraction-i: ⛔, surgery: ⛔, counselling: ✅, new-customers: ⛔, product-master: ⛔</td></tr>
+<tr><td><b>0007</b></td><td>Lata Xyz</td><td class="small">Leave, Task, Schedule, Credit, Credit Statement, Healthcare (Patient Appointment, Counselling, Diagnosis, Diagnosis Referral, Surgery), Order, Space, Profit, Travel, Preference</td><td class="small">stakeholder: ✅, credit-master: ✅, leave-master: ✅, task-master: ✅, expense-i: ✅, income: ✅, refraction-i: ⛔, surgery: ✅, counselling: ✅, new-customers: ⛔, product-master: ⛔</td></tr>
+<tr><td><b>Doctor 0008</b></td><td>Deepak Ts</td><td class="small">Leave, Credit, Credit Statement, Healthcare (Patient Appointment, Counselling, Diagnosis, Diagnosis Referral), Order, Space, Profit, Travel, Preference</td><td class="small">stakeholder: ✅, credit-master: ✅, leave-master: ✅, task-master: ⛔, expense-i: ⛔, income: ⛔, refraction-i: ⛔, surgery: ⛔, counselling: ✅, new-customers: ⛔, product-master: ⛔</td></tr>
+<tr><td><b>Supplier 0016</b></td><td>Demo Supplier</td><td class="small">Credit, Credit Statement, Healthcare (Patient Appointment, Counselling, Diagnosis, Diagnosis Referral), Order, Space, Profit, Travel, Preference</td><td class="small">stakeholder: ✅, credit-master: ✅, leave-master: ⛔, task-master: ⛔, expense-i: ⛔, income: ⛔, refraction-i: ⛔, surgery: ⛔, counselling: ✅, new-customers: ⛔, product-master: ⛔</td></tr>
+</table>
+<h2>Page kholvano hakk – badha module × badha login</h2><p class="small">✅ = khulyu ane khulvu joie, ⛔ = rokayu ane rokavu joie, ❌ = Excel thi alag.</p>
+<table class="mx"><tr><th>Module</th><th>Admin</th><th>0001</th><th>0002</th><th>0003</th><th>0004</th><th>0005</th><th>0006</th><th>0007</th><th>Doctor 0008</th><th>Personnel 0012</th><th>Supplier 0016</th><th>Producer</th><th>Lens</th><th>Fitter</th><th>Mail</th><th>Logistic</th></tr>
+<tr><td><a href="#Q1 - Stakeholder">Q1 - Stakeholder</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#Q2 - Credit">Q2 - Credit</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#Q3 - Credit Statement">Q3 - Credit Statement</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#Q4 - Leave">Q4 - Leave</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q5 - Task">Q5 - Task</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q6 - Schedule">Q6 - Schedule</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q7 - Personnel Earning I">Q7 - Personnel Earning I</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q8 - Personnel Earning II">Q8 - Personnel Earning II</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q9 - Expense I">Q9 - Expense I</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q10 - Expense II">Q10 - Expense II</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q11 - Income">Q11 - Income</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q12 - Profit">Q12 - Profit</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q13 - System Verification">Q13 - System Verification</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q14 - Inventory I">Q14 - Inventory I</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q15 - Inventory II">Q15 - Inventory II</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Q16 - Feedback">Q16 - Feedback</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#QA1 - Patient Appointment">QA1 - Patient Appointment</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA2 - Intraocular Pressure">QA2 - Intraocular Pressure</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA3 - History">QA3 - History</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA4 - Vision">QA4 - Vision</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA5 - Refraction I">QA5 - Refraction I</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#QA6 - Dilation">QA6 - Dilation</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA7 - Refraction II">QA7 - Refraction II</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA8 - Diagnosis I">QA8 - Diagnosis I</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA9 - Diagnosis II">QA9 - Diagnosis II</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA10 - Diagnostic Test">QA10 - Diagnostic Test</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA11 - Blood Collection">QA11 - Blood Collection</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA12 - Diagnosis - Referral">QA12 - Diagnosis - Referral</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA13 - Optical Lens">QA13 - Optical Lens</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA14 - Optical Frame">QA14 - Optical Frame</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA15 - Optical Delivery">QA15 - Optical Delivery</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA16 - Counselling">QA16 - Counselling</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QA17 - Surgery">QA17 - Surgery</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#QA18 - Pharmacy">QA18 - Pharmacy</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QB1 - Order">QB1 - Order</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QB2 - Pulses - Quality">QB2 - Pulses - Quality</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QB3 - Milk - Quality">QB3 - Milk - Quality</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QB4 - Delivery">QB4 - Delivery</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QC1 - Profit">QC1 - Profit</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#QD1 - Preference">QD1 - Preference</a></td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td><td title="open (Excel: open)">✅</td></tr>
+<tr><td><a href="#Master 1 - Product">Master 1 - Product</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Master 2 - History">Master 2 - History</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+<tr><td><a href="#Master 3 - Vision">Master 3 - Vision</a></td><td title="open (Excel: open)">✅</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td><td title="denied (Excel: denied)">⛔</td></tr>
+</table>
+<h2>Module vaar vigat</h2><div class="toc"><div><a href="#Q1 - Stakeholder">Q1 - Stakeholder</a></div><div><a href="#Q2 - Credit">Q2 - Credit</a></div><div><a href="#Q3 - Credit Statement">Q3 - Credit Statement</a></div><div><a href="#Q4 - Leave">Q4 - Leave</a></div><div><a href="#Q5 - Task">Q5 - Task</a></div><div><a href="#Q6 - Schedule">Q6 - Schedule</a></div><div><a href="#Q7 - Personnel Earning I">Q7 - Personnel Earning I</a></div><div><a href="#Q8 - Personnel Earning II">Q8 - Personnel Earning II</a></div><div><a href="#Q9 - Expense I">Q9 - Expense I</a></div><div><a href="#Q10 - Expense II">Q10 - Expense II</a></div><div><a href="#Q11 - Income">Q11 - Income</a></div><div><a href="#Q12 - Profit">Q12 - Profit</a></div><div><a href="#Q13 - System Verification">Q13 - System Verification</a></div><div><a href="#Q14 - Inventory I">Q14 - Inventory I</a></div><div><a href="#Q15 - Inventory II">Q15 - Inventory II</a></div><div><a href="#Q16 - Feedback">Q16 - Feedback</a></div><div><a href="#QA1 - Patient Appointment">QA1 - Patient Appointment</a></div><div><a href="#QA2 - Intraocular Pressure">QA2 - Intraocular Pressure</a></div><div><a href="#QA3 - History">QA3 - History</a></div><div><a href="#QA4 - Vision">QA4 - Vision</a></div><div><a href="#QA5 - Refraction I">QA5 - Refraction I</a></div><div><a href="#QA6 - Dilation">QA6 - Dilation</a></div><div><a href="#QA7 - Refraction II">QA7 - Refraction II</a></div><div><a href="#QA8 - Diagnosis I">QA8 - Diagnosis I</a></div><div><a href="#QA9 - Diagnosis II">QA9 - Diagnosis II</a></div><div><a href="#QA10 - Diagnostic Test">QA10 - Diagnostic Test</a></div><div><a href="#QA11 - Blood Collection">QA11 - Blood Collection</a></div><div><a href="#QA12 - Diagnosis - Referral">QA12 - Diagnosis - Referral</a></div><div><a href="#QA13 - Optical Lens">QA13 - Optical Lens</a></div><div><a href="#QA14 - Optical Frame">QA14 - Optical Frame</a></div><div><a href="#QA15 - Optical Delivery">QA15 - Optical Delivery</a></div><div><a href="#QA16 - Counselling">QA16 - Counselling</a></div><div><a href="#QA17 - Surgery">QA17 - Surgery</a></div><div><a href="#QA18 - Pharmacy">QA18 - Pharmacy</a></div><div><a href="#QB1 - Order">QB1 - Order</a></div><div><a href="#QB2 - Pulses - Quality">QB2 - Pulses - Quality</a></div><div><a href="#QB3 - Milk - Quality">QB3 - Milk - Quality</a></div><div><a href="#QB4 - Delivery">QB4 - Delivery</a></div><div><a href="#QC1 - Profit">QC1 - Profit</a></div><div><a href="#QD1 - Preference">QD1 - Preference</a></div><div><a href="#Master 1 - Product">Master 1 - Product</a></div><div><a href="#Master 2 - History">Master 2 - History</a></div><div><a href="#Master 3 - Vision">Master 3 - Vision</a></div></div>
+<div class="mod" id="Q1 - Stakeholder"><h3>Q1 - Stakeholder <span class="tag">/stakeholder</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Name</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Contact</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Country</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>State</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>City</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Pin</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Designation</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Birth Date</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Password</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Good Service Tax</td><td>User</td><td>Supplier</td><td>Supplier</td></tr>
+<tr><td>Business I</td><td>Application [Counselling: Lens]</td><td>Application</td><td>Personnel 6</td></tr>
+<tr><td>Business II</td><td>Administrator</td><td>Administrator</td><td>Personnel 6</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Identification system pote aape che (0001, 0002…); Add form ma field nathi.</li><li>Badha potani details Profile mathi badle che (Edit: All). Bija nu record badlvano prayatna server rokhe che.</li><li>Designation: user Profile ma Personnel/Customer/Supplier/Doctor pasand kare; Admin Stakeholder list ma koi ne pan Designation (navi Producer, Lens… sahit) aapi shake.</li><li>GST khali Supplier record ma dekhay ane save thay.</li><li>Business I: Counselling (Eye Surgery product + Accept) parthi system pote &quot;Yes&quot; kare. Business II: khali Admin switch thi. Banne 0006 ane Admin ne dekhay.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0006</td><td class="small">Identification | Name | Designation | Contact | Birth Date | City | Pin | Business I | Business II | Delete</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Identification | Name | Designation | Contact | Birth Date | City | Pin | Delete</td></tr>
+</table></li>
+<li class="warn">Excel sathe fark dekhayo: Business I (0006), Business II (0006)<br><span class="small">Sachu che: Excel ma &quot;Personnel 6&quot; = 0006, ene Business I/II dekhavu j joie (checker e lakhan samjyu nahi).</span></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Business II set karvu</td><td>Administrator</td><td>0006</td><td class="ok">Rokayu</td><td class="small">You are not allowed to change Business II.</td></tr>
+<tr><td>Designation badlvi (bija ni)</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can change a Designation here.</td></tr>
+<tr><td>Bija nu record edit</td><td>All (potanu)</td><td>0007</td><td class="ok">Rokayu</td><td class="small">You can only update your own details.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q2 - Credit"><h3>Q2 - Credit <span class="tag">/credit-master</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Amount</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Mode</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Credit</td><td>3 - 5 - 6 - 7</td><td>3 - 5 - 6 - 7</td><td>3 - 5 - 6 - 7</td></tr>
+<tr><td>Verification</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Identification/Name: credit umernar user, system pote.</li><li>Product, Amount, Mode: user umere; potanu credit Verify pehla badli shake, Admin badha na.</li><li>Credit switch khali 0003, 0005, 0006, 0007 ne (emne badha users na credit dekhay). Admin khali jove.</li><li>Verification ane Delete khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Name | Identification | Product | Amount | Mode | Date | Credit | Verified | Action</td></tr>
+<tr><td>0001, 0002, 0004, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Name | Identification | Product | Amount | Mode | Date | Action</td></tr>
+<tr><td>0003, 0005, 0006, 0007</td><td class="small">Name | Identification | Product | Amount | Mode | Date | Credit | Action</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Verify</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">[&quot;not allowed&quot;]</td></tr>
+<tr><td>Credit switch</td><td>3 - 5 - 6 - 7</td><td>0001</td><td class="ok">Rokayu</td><td class="small">[&quot;not allowed&quot;]</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete a credit.</td></tr>
+<tr><td>Bija nu credit edit</td><td>All (potanu)</td><td>0006</td><td class="ok">Rokayu</td><td class="small">You are not allowed to edit this credit.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q3 - Credit Statement"><h3>Q3 - Credit Statement <span class="tag">/credit-stmt</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application [Income: Date] - [Credit: Date]</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Product [Qcircle]</td><td>Application [Income: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Vertical</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Credit</td><td>Application [Credit: Amount]</td><td>Application</td><td>All</td></tr>
+<tr><td>Debit</td><td>Application [Income: Amount]</td><td>Application</td><td>All</td></tr>
+<tr><td>Balance</td><td>Application [Credit Statement: Credit - Debit]</td><td>Application</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Badha column system bhare che, koi edit nathi.</li><li>Name ane Identification have badha ne dekhay (pehla khali Admin ne). Column Excel na kram ma.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Vertical | Credit | Debit | Balance</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q4 - Leave"><h3>Q4 - Leave <span class="tag">/leave-master</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>User</td><td>Personnel - Doctor</td><td>Personnel - Doctor</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>Personnel - Doctor</td></tr>
+<tr><td>Substitute</td><td>User</td><td>Personnel - Doctor</td><td>Personnel - Doctor</td></tr>
+<tr><td>Delete</td><td>User</td><td>Personnel - Doctor</td><td>Personnel - Doctor</td></tr>
+<tr><td>Warning I</td><td>Administrator</td><td>Administrator</td><td>Personnel - Doctor</td></tr>
+<tr><td>Warning II</td><td>Administrator</td><td>Administrator</td><td>Personnel - Doctor</td></tr>
+<tr><td>Warning III</td><td>Administrator</td><td>Administrator</td><td>Personnel - Doctor</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Leave menu/page khali Personnel, Doctor ane Admin ne.</li><li>Personnel/Doctor potani aavnari leave edit ane delete kare.</li><li>Substitute: bijo user aavnari leave par &quot;Coming&quot; kare (ek vaar).</li><li>Warning I/II/III khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012; rokay: Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012</td><td class="small">Date | Name | Substitute | Warning I | Warning II | Warning III | Action</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Warning I</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">[&quot;not allowed&quot;]</td></tr>
+<tr><td>Bija ni leave delete</td><td>Personnel - Doctor (potani)</td><td>0001</td><td class="ok">Rokayu</td><td class="small">You can only delete your own upcoming leave.</td></tr>
+<tr><td>Leave page</td><td>Personnel - Doctor</td><td>0016</td><td class="ok">Rokayu</td><td class="small">ERROR: Access denied You are not allowed to open Leave.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q5 - Task"><h3>Q5 - Task <span class="tag">/task-master</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Task</td><td>Administrator</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Frequency</td><td>–</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Status</td><td>User</td><td>Personnel</td><td>Personnel</td></tr>
+<tr><td>Verified</td><td>Administrator</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Date I</td><td>Administrator</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Date II</td><td>Application [Task: Verified]</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Personnel</td><td>Administrator</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page khali Personnel ane Admin.</li><li>Task, Date I, Personnel, Frequency: Admin umere ane edit kare (navo Edit umeryo).</li><li>Status: Personnel potana task par j badle. Verified: Admin. Date II verify thi system bhare.</li><li>Delete: Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012; rokay: Doctor 0008, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Task | Personnel | Frequency | Date I | Date II | Status | Verified | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012</td><td class="small">Task | Personnel | Frequency | Date I | Date II | Status | Verified</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Task add</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can add a task.</td></tr>
+<tr><td>Verify</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can verify a task.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q6 - Schedule"><h3>Q6 - Schedule <span class="tag">/employee-schedule</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Task</td><td>Administrator</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Time I</td><td>Administrator</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Time II</td><td>Administrator</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Status</td><td>User</td><td>Personnel</td><td>Personnel</td></tr>
+<tr><td>Personnel</td><td>Application [Counselling: Date II]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>–</td><td>–</td></tr>
+<tr><td>Type</td><td>–</td><td>–</td><td>–</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page khali Personnel ane Admin. Personnel column khali Admin ne.</li><li>Status (kaam puru): Personnel potana schedule par j. Delete: Admin.</li><li>Schedule master (template): Admin j.</li><li>&quot;Personnel = Application [Counselling: Date II]&quot; haju nathi karyu: Counselling mathi kayo Personnel levo e spasht nathi.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012; rokay: Doctor 0008, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Task | Personnel | Time I | Time II | Type | Work Status | Delete</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012</td><td class="small">Date | Task | Time I | Time II | Type | Work Status</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Bija nu Status</td><td>Personnel (potanu)</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">You are not allowed to change the status of this schedule.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q7 - Personnel Earning I"><h3>Q7 - Personnel Earning I <span class="tag">/personnel-earning-i</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application [Income: Date]</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Name</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Identification</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Personnel</td><td>–</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Product</td><td>Application [Income: Product]</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Vertical</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Quantity</td><td>Application [Income: Quantity]</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Personnel Rate</td><td>Application [Personnel Earning: Product - Personnel]</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Amount</td><td>Application [Personnel Earning: Quantity - Rate]</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Date I</td><td>User</td><td>Personnel</td><td>Personnel</td></tr>
+<tr><td>Date II</td><td>User</td><td>Personnel</td><td>Personnel</td></tr>
+<tr><td>Personnel [Filter]</td><td>Application</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Product [Filter]</td><td>–</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page Personnel ane Admin. Badha amount column system bhare.</li><li>Personnel column ane Personnel/Product filter khali Admin.</li><li>Date I/Date II filter Personnel vapri shake.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012; rokay: Doctor 0008, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Personnel | Vertical | Product | Quantity | Personnel Rate | Amount</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012</td><td class="small">Date | Name | Identification | Vertical | Product | Quantity | Personnel Rate | Amount</td></tr>
+</table></li>
+<li class="warn">Excel sathe fark dekhayo: Product [Filter] (0001), Product [Filter] (0002), Product [Filter] (0003), Product [Filter] (0004), Product [Filter] (0005), Product [Filter] (0006), Product [Filter] (0007), Product [Filter] (Personnel 0012)<br><span class="small">Sachu che: list ma &quot;Product&quot; column (View: Personnel) che; &quot;Product [Filter]&quot; alag dropdown che je khali Admin ne dekhay. Naam sarkhu hovathi checker ne fark laagyo.</span></li>
+</ul></div>
+<div class="mod" id="Q8 - Personnel Earning II"><h3>Q8 - Personnel Earning II <span class="tag">/personnel-earning-ii</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Eye Consultation</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Eye Surgery</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Amount</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Personnel</td><td>–</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Personnel Ratio</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Personnel Amount</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page Personnel ane Admin. Personnel column/filter khali Admin.</li><li>Badhu system bhare. &quot;Amount&quot; column haal list ma nathi (pehla thi comment ma che).</li><li>Local MySQL ma list query error aape che (only_full_group_by) – juni bhul, live par tapasvu.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012; rokay: Doctor 0008, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Vertical | Personnel | Personnel Ratio | Personnel Amount | Amount</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012</td><td class="small">Date | Vertical | Personnel Ratio | Personnel Amount | Amount</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q9 - Expense I"><h3>Q9 - Expense I <span class="tag">/expense-i</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>6 - 7</td></tr>
+<tr><td>Vertical</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Head I</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Head II</td><td>–</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Mode</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Supplier</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Bill</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Product</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Expiry</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Quantity</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Rate</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Amount</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Verification</td><td>6</td><td>6</td><td>6 - 7</td></tr>
+<tr><td>Paid</td><td>Administrator</td><td>Administrator</td><td>6 - 7</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page khali 0006, 0007 ane Admin.</li><li>Vertical, Head, Mode, Supplier, Bill, Product, Expiry, Quantity, Rate, Amount: khali 0007 umere ane edit kare (navo Edit).</li><li>Verification: khali 0006. Paid ane Delete: khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0006, 0007; rokay: 0001, 0002, 0003, 0004, 0005, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">No. | Date | Vertical | Head I | Head II | Mode | Supplier | Bill | Product | Expiry | Order | Quantity | Amount | Verification | Paid | Delete</td></tr>
+<tr><td>0006, 0007</td><td class="small">No. | Date | Vertical | Head I | Head II | Mode | Supplier | Bill | Product | Expiry | Order | Quantity | Amount | Verification | Paid | Edit</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Paid</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can mark Expense I as paid.</td></tr>
+<tr><td>Add</td><td>7</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">Only employee 0007 can add Expense I.</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>0006</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete Expense I.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q10 - Expense II"><h3>Q10 - Expense II <span class="tag">/expense-ii</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>6 - 7</td></tr>
+<tr><td>Vertical</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Head I</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Head II</td><td>–</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Mode</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Supplier</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Bill</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Amount</td><td>7</td><td>7</td><td>6 - 7</td></tr>
+<tr><td>Verification</td><td>6</td><td>6</td><td>6 - 7</td></tr>
+<tr><td>Paid</td><td>Administrator</td><td>Administrator</td><td>6 - 7</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Expense I jevu j: 0007 bhare/badle, 0006 Verification, Admin Paid ane Delete.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0006, 0007; rokay: 0001, 0002, 0003, 0004, 0005, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Vertical | Head I | Head II | Supplier | Bill | Amount | Mode | Verification | Paid | Delete</td></tr>
+<tr><td>0006, 0007</td><td class="small">Date | Vertical | Head I | Head II | Supplier | Bill | Amount | Mode | Verification | Paid | Edit</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q11 - Income"><h3>Q11 - Income <span class="tag">/income</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Name</td><td>Application [Patient Appointment - Optical Lens - Optical Frame - Counselling - Pharmacy - Order - Preference: Name]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Identification</td><td>Application [Patient Appointment - Optical Lens - Optical Frame - Counselling - Pharmacy - Order - Preference: Identification]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Product [Qcircle]</td><td>Application [Patient Appointment - Optical Lens - Optical Frame - Counselling - Pharmacy - Order - Preference: Product]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Vertical</td><td>Application [Income: Product]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Quantity</td><td>Application [Patient Appointment - Optical Lens - Optical Frame - Counselling - Pharmacy - Order - Preference: Quantity]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Rate</td><td>Application [Patient Appointment - Optical Lens - Optical Frame - Counselling - Pharmacy - Order - Preference: Rate - Amount]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Good Service Tax [Qcircle]</td><td>Appilcation [Income: Product]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Amount</td><td>Application [Patient Appointment - Optical Lens - Optical Frame - Counselling - Pharmacy - Order - Preference: Amount - Rate]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Bill</td><td>Application</td><td>Application</td><td>3 - 5 - 6 - 7</td></tr>
+<tr><td>Verification</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page Admin ane 0003, 0005, 0006, 0007.</li><li>Badha column Admin ne; Bill column 3-5-6-7 ne.</li><li>Verification khali Admin. Baki badhu system bhare.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0003, 0005, 0006, 0007; rokay: 0001, 0002, 0004, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Vertical | Product | Qty | Rate | GST | Amount | Bill | Verification</td></tr>
+<tr><td>0003, 0005, 0006, 0007</td><td class="small">Bill</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Verification</td><td>Administrator</td><td>0003</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can verify Income.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q12 - Profit"><h3>Q12 - Profit <span class="tag">/profit</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application [Income - Expense I - Expense II: Date]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Income</td><td>Application [Income: Amount]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Expense I</td><td>Application [Expense I: Amount]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Expense II</td><td>Application [Expense II: Amount]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Profit</td><td>Application [Income - Expense I - Expense II]</td><td>Application</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Aakhu module khali Admin (badha field View: Administrator).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin; rokay: 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Income | Expense I | Expense II | Profit</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Profit list</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">ERROR: Access denied You are not allowed to open Profit.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q13 - System Verification"><h3>Q13 - System Verification <span class="tag">/system-verification</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date I</td><td>User</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Date II</td><td>User</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Credit</td><td>Application</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Amount</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Verification I</td><td>Appilcation [System Verification: Balance - Amount]</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Verification II</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Delete</td><td>–</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Aakhu module khali Admin.</li><li>Credit system pote gane che (Date I – Date II na Credit no saravalo).</li><li>Verification I = Credit ane Amount sarkha hoy to &quot;Yes&quot; (system); Verification II Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin; rokay: 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date 1 | Date 2 | Credit | Amount | Verification I | Verification II | Edit / Delete</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Add</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">ERROR: Access denied You are not allowed to open System Verification.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q14 - Inventory I"><h3>Q14 - Inventory I <span class="tag">/inventory-i</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application [Expense I - Income: Date]</td><td>Application</td><td>5 - 6 - 7</td></tr>
+<tr><td>Product</td><td>Application [Expense I - Income: Product]</td><td>Application</td><td>5 - 6 - 7</td></tr>
+<tr><td>Vertical</td><td>–</td><td>Application</td><td>5 - 6 - 7</td></tr>
+<tr><td>Credit</td><td>Application [Expense I - Income: Quantity]</td><td>Application</td><td>5 - 6 - 7</td></tr>
+<tr><td>Debit</td><td>Application [Expense I - Income: Quantity]</td><td>Application</td><td>5 - 6 - 7</td></tr>
+<tr><td>Balance</td><td>Application [Inventory I: Credit - Debit]</td><td>Application</td><td>5 - 6 - 7</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page khali 0005, 0006, 0007 ane Admin. Badhu system bhare.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0005, 0006, 0007; rokay: 0001, 0002, 0003, 0004, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0005, 0006, 0007</td><td class="small">Date | Vertical | Product | Credit | Debit | Balance</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q15 - Inventory II"><h3>Q15 - Inventory II <span class="tag">/inventory-ii</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Product</td><td>Administrator</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Location</td><td>Administrator</td><td>Administrator</td><td>Personnel</td></tr>
+<tr><td>Personnel</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page Personnel ane Admin. Product, Location Personnel ne dekhay.</li><li>Add, Edit (navo), Delete ane Personnel column khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012; rokay: Doctor 0008, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Product | Location | Personnel | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012</td><td class="small">Product | Location</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Delete</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete from Inventory II.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Q16 - Feedback"><h3>Q16 - Feedback <span class="tag">/feedback</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Vertical</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Feedback Average</td><td>–</td><td>Application</td><td>Personnel</td></tr>
+<tr><td>Date</td><td>–</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Feedback</td><td>–</td><td>Application</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Page Personnel ane Admin. Vertical ane Average Personnel ne.</li><li>Date ane Feedback (vigat popup) khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012; rokay: Doctor 0008, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012</td><td class="small">Vertical | Feedback Average</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA1 - Patient Appointment"><h3>QA1 - Patient Appointment <span class="tag">/patient-appointment</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Doctor</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Product</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Rate [Qcircle]</td><td>Application [Patient Appointment: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Time</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>In</td><td>User</td><td>6</td><td>All</td></tr>
+<tr><td>Out</td><td>User</td><td>6</td><td>All</td></tr>
+<tr><td>Feedback</td><td>User</td><td>All</td><td>Administrator</td></tr>
+<tr><td>Presentation</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Forward</td><td>User</td><td>6</td><td>6</td></tr>
+<tr><td>Quantity</td><td>One</td><td>–</td><td>–</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Date, Doctor, Product, Time: user umere; potani appointment edit (navo Edit), Admin badhi.</li><li>Rate product mathi system; Quantity hamesha 1.</li><li>In/Out: pehli vaar koi pan; badlvu khali 0006. Forward: khali 0006.</li><li>Feedback column khali Admin; Presentation khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Doctor | Time | In | Out | Feedback | Presentation | Forward | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Doctor | Time | In | Out | Presentation | Action</td></tr>
+<tr><td>0006</td><td class="small">Date | Name | Identification | Doctor | Time | In | Out | Presentation | Forward | Action</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA2 - Intraocular Pressure"><h3>QA2 - Intraocular Pressure <span class="tag">/intraocular-pressure</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Patient Appointment: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Patient Appointment: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Intraocular Pressure - Left</td><td>2</td><td>2</td><td>All</td></tr>
+<tr><td>Intraocular Pressure - Right</td><td>2</td><td>2</td><td>All</td></tr>
+<tr><td>Manual</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Intraocular Pressure - Manual - Left</td><td>–</td><td>–</td><td>–</td></tr>
+<tr><td>Intraocular Pressure - Manual - Right</td><td>–</td><td>–</td><td>–</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Left/Right khali 0002 bhare/badle. Baki badha jove.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">No. | Date | Name | Identification | Intraocular Pressure - Left | Intraocular Pressure - Right | Manual | Intraocular Pressure - Manual - Left | Intraocular Pressure - Manual - Right | Remarks | Status | Action</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA3 - History"><h3>QA3 - History <span class="tag">/history</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Intraocular Pressure: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Intraocular Pressure: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Systolic</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Diastolic</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Edit</td><td>–</td><td>3</td><td>3</td></tr>
+<tr><td>Yes</td><td>–</td><td>3</td><td>3</td></tr>
+<tr><td>Problem</td><td>–</td><td>Application</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Systolic, Diastolic, Yes ane Edit khali 0003. &quot;Yes&quot; ane Edit column 0003 + Admin ne.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0003</td><td class="small">Date | Name | Identification | Diastolic | Systolic | Edit</td></tr>
+<tr><td>0001, 0002, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Diastolic | Systolic</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Edit</td><td>3</td><td>0001</td><td class="ok">Rokayu</td><td class="small">Only employee 0003 can edit History.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA4 - Vision"><h3>QA4 - Vision <span class="tag">/vision</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [History: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [History: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Left - Unaided</td><td>3</td><td>3</td><td>All</td></tr>
+<tr><td>Left - Aided</td><td>3</td><td>3</td><td>All</td></tr>
+<tr><td>Left - Near</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Left - Colour</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Right - Unaided</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Right - Aided</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Right - Near</td><td>–</td><td>3</td><td>All</td></tr>
+<tr><td>Right - Colour</td><td>–</td><td>3</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Badha field khali 0003 bhare/badle. Badha jove.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Left - Unaided | Left - Aided | Left - Near | Left - Colour</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Edit</td><td>3</td><td>0006</td><td class="ok">Rokayu</td><td class="small">Only employee 0003 can edit Vision.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA5 - Refraction I"><h3>QA5 - Refraction I <span class="tag">/refraction-i</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>3</td></tr>
+<tr><td>Name</td><td>Application [Vision: Name]</td><td>Application</td><td>3</td></tr>
+<tr><td>Identification</td><td>Application [Vision: Identification]</td><td>Application</td><td>3</td></tr>
+<tr><td>Left Eye - Distant - Sphere</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Left Eye - Distant - Cylinder</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Left Eye - Distant - Axis</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Left Eye - Addition</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Left Eye - Near - Sphere</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Left Eye - Near - Cylinder</td><td>Application [Refraction I: Left Eye - Distant - Cylinder]</td><td>3</td><td>3</td></tr>
+<tr><td>Left Eye - Near - Axis</td><td>Application [Refraction I: Left Eye - Distant - Axis]</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Distant - Sphere</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Distant - Cylinder</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Distant - Axis</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Addition</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Near - Sphere</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Near - Cylinder</td><td>Application [Refraction I: Right Eye - Distant - Cylinder]</td><td>3</td><td>3</td></tr>
+<tr><td>Right Eye - Near - Axis</td><td>Application [Refraction I: Right Eye - Distant - Axis]</td><td>3</td><td>3</td></tr>
+<tr><td>Pupillary Distance</td><td>User</td><td>3</td><td>3</td></tr>
+<tr><td>Left - Best Corrected Visual Acuity - Distant</td><td>–</td><td>3</td><td>3</td></tr>
+<tr><td>Left - Best Corrected Visual Acuity - Near</td><td>–</td><td>3</td><td>3</td></tr>
+<tr><td>Right - Best Corrected Visual Acuity - Distant</td><td>–</td><td>3</td><td>3</td></tr>
+<tr><td>Right - Best Corrected Visual Acuity - Near</td><td>–</td><td>3</td><td>3</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Aakhu module khali 0003 (ane Admin jove).</li><li>Near Cylinder/Axis pehli vaar Distant mathi system copy kare.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0003; rokay: 0001, 0002, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0003</td><td class="small">Date | Name | Identification | Left Eye - Distant - Sphere | Left Eye - Distant - Cylinder | Left Eye - Distant - Axis | Right Eye - Distant - Sphere | Right Eye - Distant - Cylinder | Right Eye - Distant - Axis | Edit</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Edit</td><td>3</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">Only employee 0003 can edit Refraction I.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA6 - Dilation"><h3>QA6 - Dilation <span class="tag">/dilation</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Refraction I: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Refraction I: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Dilation</td><td>3</td><td>3</td><td>All</td></tr>
+<tr><td>Dilation I</td><td>2</td><td>2</td><td>All</td></tr>
+<tr><td>Dilation II</td><td>2</td><td>2</td><td>All</td></tr>
+<tr><td>Dilation III</td><td>2</td><td>2</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Dilation: 0003. Dilation I/II/III: 0002. Badha jove.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Dilation | Dilation I | Dilation II | Dilation III</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Dilation I</td><td>2</td><td>0001</td><td class="ok">Rokayu</td><td class="small">Only employee 0002 can set Dilation I.</td></tr>
+<tr><td>Dilation</td><td>3</td><td>0002</td><td class="ok">Rokayu</td><td class="small">Only employee 0003 can change Dilation.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA7 - Refraction II"><h3>QA7 - Refraction II <span class="tag">/refraction-ii</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Refraction I: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Refraction I: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Left Eye - Distant - Sphere</td><td>Application [Refraction I: Left Eye - Distant - Sphere]</td><td>21</td><td>All</td></tr>
+<tr><td>Left Eye - Distant - Cylinder</td><td>Application [Refraction I: Left Eye - Distant - Cylinder]</td><td>21</td><td>All</td></tr>
+<tr><td>Left Eye - Distant - Axis</td><td>Application [Refraction I: Left Eye - Distant - Axis]</td><td>21</td><td>All</td></tr>
+<tr><td>Left Eye - Addition</td><td>Application [Refraction I: Left Eye - Addition]</td><td>21</td><td>All</td></tr>
+<tr><td>Left Eye - Near - Sphere</td><td>Application [Refraction I: Left Eye - Near - Sphere]</td><td>21</td><td>All</td></tr>
+<tr><td>Left Eye - Near - Cylinder</td><td>Application [Refraction I: Left Eye - Near - Cylinder]</td><td>21</td><td>All</td></tr>
+<tr><td>Left Eye - Near - Axis</td><td>Application [Refraction I: Left Eye - Near - Axis]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Distant - Sphere</td><td>Application [Refraction I: Right Eye - Distant - Sphere]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Distant - Cylinder</td><td>Application [Refraction I: Right Eye - Distant - Cylinder]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Distant - Axis</td><td>Application [Refraction I: Right Eye - Distant - Axis]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Addition</td><td>Application [Refraction I: Right Eye - Addition]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Near - Sphere</td><td>Application [Refraction I: Right Eye - Near - Sphere]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Near - Cylinder</td><td>Application [Refraction I: Right Eye - Near - Cylinder]</td><td>21</td><td>All</td></tr>
+<tr><td>Right Eye - Near - Axis</td><td>Application [Refraction I: Right Eye - Near - Axis]</td><td>21</td><td>All</td></tr>
+<tr><td>Suggestion</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Pupillary Distance</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Prescription</td><td>Doctor</td><td>Application</td><td>All</td></tr>
+<tr><td>Left - Best Corrected Visual Acuity - Distant</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Left - Best Corrected Visual Acuity - Near</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Right - Best Corrected Visual Acuity - Distant</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Right - Best Corrected Visual Acuity - Near</td><td>Doctor</td><td>21</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Aankh na aankda Refraction I mathi system; badlvu khali 0021.</li><li>Suggestion, PD, BCVA: Doctor umere, pachhi 0021 badle. Prescription system.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Left Eye - Distant - Sphere | Left Eye - Distant - Cylinder | Left Eye - Distant - Axis | Suggestion | Action</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Edit</td><td>21</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">You are not allowed to change Refraction II.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA8 - Diagnosis I"><h3>QA8 - Diagnosis I <span class="tag">/diagnosis-i</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Refraction II: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Refraction II: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Diagnosis</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Treatment</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Product</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Frequency</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Day</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Rate</td><td>–</td><td>Application</td><td>21</td></tr>
+<tr><td>Amount</td><td>–</td><td>Application</td><td>21</td></tr>
+<tr><td>Product - Eye - Instil</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Eye</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Quantity</td><td>Doctor</td><td>21</td><td>21</td></tr>
+<tr><td>Consultation 2</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Consultation 3</td><td>Doctor</td><td>21</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Diagnosis, Treatment, Product… Doctor umere; pachhi khali 0021 badle.</li><li>Rate/Amount product mathi system. Treatment column khali 0021 ane Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Diagnosis | Treatment | Consultation 2 | Consultation 3 | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Diagnosis | Consultation 2 | Consultation 3 | Action</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA9 - Diagnosis II"><h3>QA9 - Diagnosis II <span class="tag">/diagnosis-ii</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Refraction II: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Refraction II: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Note</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Delete</td><td>–</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Note Doctor umere, pachhi 0021 badle. Delete (navo) khali Admin – note kadhe, appointment nahi.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Notes | Delete</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Notes</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Doctor 0008</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete a Diagnosis II note.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA10 - Diagnostic Test"><h3>QA10 - Diagnostic Test <span class="tag">/diagnosis-test</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Rate</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Accept</td><td>–</td><td>All</td><td>All</td></tr>
+<tr><td>Report</td><td>–</td><td>21</td><td>All</td></tr>
+<tr><td>Past Record</td><td>–</td><td>Application</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Product Doctor umere, pachhi 0021 badle. Report: 0021. Accept: potanu (Admin badha).</li><li>Rate product mathi. Local MySQL ma list query error (juni bhul).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Rate | Accept | Report | Action</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA11 - Blood Collection"><h3>QA11 - Blood Collection <span class="tag">/blood-test</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>Doctor - 7</td><td>7 - 21</td><td>All</td></tr>
+<tr><td>Rate</td><td>–</td><td>Application</td><td>All</td></tr>
+<tr><td>Accept</td><td>–</td><td>All</td><td>All</td></tr>
+<tr><td>Report</td><td>–</td><td>7</td><td>All</td></tr>
+<tr><td>Past Record</td><td>–</td><td>Application</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Product: Doctor ke 0007 umere, 0007/0021 badle. Report: 0007. Accept: potanu.</li><li>Local MySQL ma list query error (juni bhul).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Rate | Accept | Feedback | Report | Action</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA12 - Diagnosis - Referral"><h3>QA12 - Diagnosis - Referral <span class="tag">/diagnosis-referral</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Refraction II: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Refraction II: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Diagnosis</td><td>Doctor</td><td>Application</td><td>21</td></tr>
+<tr><td>Personnel</td><td>Doctor</td><td>21</td><td>All</td></tr>
+<tr><td>Edit</td><td>–</td><td>21</td><td>21</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Diagnosis column khali 0021 + Admin ne. Personnel Doctor umere, pachhi 0021.</li><li>Edit column Doctor ne pan dekhay, kemke Doctor Personnel aej form thi umere che (Excel ma View 21).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">No. | Date | Name | Identification | Diagnosis | Doctor | Edit | Remarks | Status | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">No. | Date | Name | Identification | Doctor | Remarks | Status | Action</td></tr>
+<tr><td>Doctor 0008</td><td class="small">No. | Date | Name | Identification | Doctor | Edit | Remarks | Status | Action</td></tr>
+</table></li>
+<li class="warn">Excel sathe fark dekhayo: Edit (Doctor 0008)<br><span class="small">Jani joi ne: Doctor ne Personnel umervano hakk che ane e &quot;Edit&quot; form thi j thay, etle Edit column Doctor ne dekhay. Excel ma Edit View 21 che – tamaro nirnay joie.</span></li>
+</ul></div>
+<div class="mod" id="QA13 - Optical Lens"><h3>QA13 - Optical Lens <span class="tag">/optical-lens</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Contact</td><td>Application [Stakeholder: Contact I]</td><td>Application</td><td>5</td></tr>
+<tr><td>Product [Qcircle]</td><td>5</td><td>5</td><td>All</td></tr>
+<tr><td>Lens [Manufacturer]</td><td>Application [Optical - Lens: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Lens [Kind]</td><td>Application [Optical - Lens: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Rate [Qcircle]</td><td>Application [Optical - Lens: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Quantity</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Amount</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Presentation</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Product (ane Lens Manufacturer/Kind) khali 0005. Quantity: user umere, potanu badle.</li><li>Contact khali 0005 + Admin. Presentation khali Admin. Rate/Amount system.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0005</td><td class="small">Date | Name | Identification | Contact | Product | Lens [Manufacturer] | Lens [Kind] | Amount | Edit</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Lens [Manufacturer] | Lens [Kind] | Amount | Edit</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Edit</td><td>5 / All</td><td>Doctor 0008</td><td class="ok">Rokayu</td><td class="small">You are not allowed to edit this optical lens.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA14 - Optical Frame"><h3>QA14 - Optical Frame <span class="tag">/optical-frame</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Contact</td><td>Application [Stakeholder: Contact I]</td><td>Application</td><td>5</td></tr>
+<tr><td>Product [Qcircle]</td><td>5</td><td>5</td><td>All</td></tr>
+<tr><td>Frame [Kind]</td><td>Application [Optical - Frame: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Image</td><td>Application [Optical - Frame: Product]</td><td>5</td><td>All</td></tr>
+<tr><td>Rate [Qcircle]</td><td>Application [Optical - Frame: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Quantity</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Amount</td><td>Application</td><td>Application</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Product, Frame Kind, Image khali 0005. Quantity potanu. Contact 0005 + Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0005</td><td class="small">Date | Name | Identification | Contact | Product | Frame | Amount | Edit</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Frame | Amount | Edit</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA15 - Optical Delivery"><h3>QA15 - Optical Delivery <span class="tag">/optical-delivery</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Optical - Lens - Optical - Frame: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Optical - Lens - Optical - Frame: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Contact</td><td>Application [Optical - Lens - Optical - Frame: Contact I]</td><td>Application</td><td>5</td></tr>
+<tr><td>Frame</td><td>5</td><td>5</td><td>All</td></tr>
+<tr><td>Lens I</td><td>5</td><td>5</td><td>All</td></tr>
+<tr><td>Lens II</td><td>Lens</td><td>5</td><td>All</td></tr>
+<tr><td>Fitting</td><td>Fitter</td><td>40</td><td>All</td></tr>
+<tr><td>Quality</td><td>5</td><td>5</td><td>All</td></tr>
+<tr><td>Mail I</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Mail II [Rate]</td><td>Mail</td><td>41</td><td>All</td></tr>
+<tr><td>Accept</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Logistic</td><td>–</td><td>41</td><td>All</td></tr>
+<tr><td>Feedback</td><td>User</td><td>All</td><td>Administrator</td></tr>
+<tr><td>Conversion</td><td>Application [Refraction II: Name - Optical Delivery: Name]</td><td>Application</td><td>5</td></tr>
+<tr><td>Delivery II</td><td>User</td><td>All</td><td>5 - All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Frame, Lens I, Quality: 0005. Lens II: Lens (umere) / 0005 (badle). Fitting: Fitter / 0040.</li><li>Mail II, Logistic: Mail / 0041. Mail I, Accept, Feedback, Delivery II: potanu.</li><li>Feedback column Admin; Conversion ane Contact 0005 + Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Contact | Frame | Mail II | Accept | Delivery II | Feedback | Conversion | Edit</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Frame | Mail II | Accept | Delivery II | Edit</td></tr>
+<tr><td>0005</td><td class="small">Date | Name | Identification | Contact | Frame | Mail II | Accept | Delivery II | Conversion | Edit</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA16 - Counselling"><h3>QA16 - Counselling <span class="tag">/counselling</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Patient Appointment: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Patient Appointment: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Date II</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Time</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Residual Cylinder - Left</td><td>3</td><td>3</td><td>All</td></tr>
+<tr><td>Residual Cylinder - Right</td><td>3</td><td>3</td><td>All</td></tr>
+<tr><td>Diopter</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>Eye</td><td>3</td><td>3</td><td>All</td></tr>
+<tr><td>Doctor</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Conversion</td><td>Application [Counselling: Name - Diagnosis - Referral: Diagnosis]</td><td>Application</td><td>7</td></tr>
+<tr><td>Presentation</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Australia�Antigen</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Human Immunodeficiency Virus</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Fasting Blood Sugar</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Post Prandial Blood Sugar</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Topography</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Optical Coherence Tomography</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Consent</td><td>7</td><td>6</td><td>All</td></tr>
+<tr><td>Arthritis</td><td>7</td><td>7</td><td>All</td></tr>
+<tr><td>Rate [Qcircle]</td><td>Application [Counselling: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Accept</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Quantity</td><td>One</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Edit</td><td>User</td><td>7</td><td>7</td></tr>
+<tr><td>Delete</td><td>User</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>0007: Product, Date II, Time, Doctor, test field, Arthritis. 0003: Residual Cylinder, Diopter, Eye. Consent: 0007 umere / 0006 badle.</li><li>Presentation ane Delete: Admin. Accept: potanu. Quantity hamesha 1.</li><li>Excel na &quot;Edit&quot; column ma &quot;7&quot; che, pan field ma 3/6/Admin ne pan edit che – field na niyam pramane rakhyu.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">No. | Date | Name | Identification | Product | Date II | Time | Doctor | Conversion | Rate | Accept | Edit | Delete | Remarks | Status | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">No. | Date | Name | Identification | Product | Date II | Time | Doctor | Rate | Accept | Edit | Remarks | Status | Action</td></tr>
+<tr><td>0007</td><td class="small">No. | Date | Name | Identification | Product | Date II | Time | Doctor | Conversion | Rate | Accept | Edit | Remarks | Status | Action</td></tr>
+</table></li>
+<li class="warn">Excel sathe fark dekhayo: Edit (0001), Edit (0002), Edit (0003), Edit (0004), Edit (0005), Edit (0006), Edit (Doctor 0008), Edit (Fitter), Edit (Lens), Edit (Logistic), Edit (Mail), Edit (Personnel 0012), Edit (Producer), Edit (Supplier 0016)<br><span class="small">Jani joi ne: Excel na &quot;Edit&quot; column ma 7 che, pan field ma 3, 6, Admin ane All ne pan badlvanu che. Field na niyam pramane Edit button rakhyu – tamaro nirnay joie.</span></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Delete</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete a counselling.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA17 - Surgery"><h3>QA17 - Surgery <span class="tag">/surgery</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application [Counselling: Date II]</td><td>Application</td><td>7</td></tr>
+<tr><td>Name</td><td>Application [Counselling: Name]</td><td>Application</td><td>7</td></tr>
+<tr><td>Identification</td><td>Application [Counselling: Identification]</td><td>Application</td><td>7</td></tr>
+<tr><td>Product</td><td>Application [Counselling: Product]</td><td>Application</td><td>7</td></tr>
+<tr><td>Diopter</td><td>Application [Counselling: Diopter]</td><td>Application</td><td>7</td></tr>
+<tr><td>Eye</td><td>Application [Counselling: Eye]</td><td>Application</td><td>7</td></tr>
+<tr><td>Doctor</td><td>Application [Counselling: Doctor]</td><td>Application</td><td>7</td></tr>
+<tr><td>Australia�Antigen</td><td>Application [Counselling: Australian Antigen]</td><td>Application</td><td>7</td></tr>
+<tr><td>Human Immunodeficiency Virus</td><td>Application [Counselling: Human Immunodeficiency Virus]</td><td>Application</td><td>7</td></tr>
+<tr><td>Fasting Blood Sugar</td><td>Application [Counselling: Fasting Blood Sugar]</td><td>Application</td><td>7</td></tr>
+<tr><td>Post Prandial Blood Sugar</td><td>Application [Counselling: Post Prandial Blood Sugar]</td><td>Application</td><td>7</td></tr>
+<tr><td>Topography</td><td>Application [Counselling: Topography]</td><td>Application</td><td>7</td></tr>
+<tr><td>Optical Coherence Tomography</td><td>Application [Counselling: Optical Coherence Tomography]</td><td>Application</td><td>7</td></tr>
+<tr><td>Consent</td><td>Application [Counselling: Consent]</td><td>Application</td><td>7</td></tr>
+<tr><td>Arthritis</td><td>Application [Counselling: Arthritis]</td><td>Application</td><td>7</td></tr>
+<tr><td>Accessory</td><td>2</td><td>7</td><td>7</td></tr>
+<tr><td>Washroom</td><td>2</td><td>7</td><td>7</td></tr>
+<tr><td>Gown</td><td>2</td><td>7</td><td>7</td></tr>
+<tr><td>Cap</td><td>2</td><td>7</td><td>7</td></tr>
+<tr><td>Sock</td><td>2</td><td>7</td><td>7</td></tr>
+<tr><td>Verification</td><td>2</td><td>7</td><td>7</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Aakhu module khali 0007 (ane Admin jove).</li><li>Accessory…Verification: 0002 umere, 0007 badle. Consent system.</li><li>Prashn: 0002 ne Add che pan page View 7 che, etle 0002 page kholi nathi shakta.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0007; rokay: 0001, 0002, 0003, 0004, 0005, 0006, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0007</td><td class="small">Date | Name | Identification | Product | Diopter | Eye | Doctor | Feedback | Edit</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Edit</td><td>7</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">You are not allowed to change this surgery.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QA18 - Pharmacy"><h3>QA18 - Pharmacy <span class="tag">/pharmacy</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date [Patient Appointment: Date]</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Patient Appointment: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Patient Appointment: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>1</td><td>Application</td><td>All</td></tr>
+<tr><td>Frequency</td><td>1</td><td>Application</td><td>All</td></tr>
+<tr><td>Day</td><td>1</td><td>Application</td><td>All</td></tr>
+<tr><td>Product - Eye - Instil</td><td>5</td><td>Application</td><td>Administrator</td></tr>
+<tr><td>Eye</td><td>1</td><td>Application</td><td>All</td></tr>
+<tr><td>Subscribe</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Reminder</td><td>Application [Pharmacy: Day]</td><td>5</td><td>5</td></tr>
+<tr><td>Check</td><td>5</td><td>5</td><td>5</td></tr>
+<tr><td>Rate [Qcircle]</td><td>Application [Pharmacy: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Quantity</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Amount</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Conversion</td><td>Application [Pharmacy: Name - Accept]</td><td>Application</td><td>5</td></tr>
+<tr><td>Doctor</td><td>User</td><td>Application</td><td>All</td></tr>
+<tr><td>Mail I</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Mail II [Rate]</td><td>Logistic</td><td>41</td><td>All</td></tr>
+<tr><td>Accept</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Logistic</td><td>Logistic</td><td>41</td><td>All</td></tr>
+<tr><td>Feedback</td><td>User</td><td>All</td><td>Administrator</td></tr>
+<tr><td>Delivery II</td><td>User</td><td>All</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Product, Frequency, Day, Eye: 0001. Product-Eye-Instil: 0005. Check ane Reminder: 0005.</li><li>Mail II, Logistic: Logistic / 0041. Subscribe, Quantity, Mail I, Accept: potanu.</li><li>Rate product mathi; Reminder system gane.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Product | Amount | Accept | Delivery II | Feedback | Conversion | Edit</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Amount | Accept | Delivery II | Edit</td></tr>
+<tr><td>0005</td><td class="small">Date | Name | Identification | Product | Amount | Accept | Delivery II | Conversion | Edit</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QB1 - Order"><h3>QB1 - Order <span class="tag">/order-master</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Unit</td><td>Application [Product: Unit]</td><td>Application</td><td>All</td></tr>
+<tr><td>Quantity</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Rate [Qcircle]</td><td>Application [Product: Rate]</td><td>Application</td><td>All</td></tr>
+<tr><td>Amount</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Subscribe</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Accept</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Feedback</td><td>User</td><td>All</td><td>Administrator</td></tr>
+<tr><td>Delete</td><td>User</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Product, Quantity, Subscribe: user umere, potano order badle (navo Edit). Unit/Rate/Amount product mathi.</li><li>Accept, Feedback: potano order. Feedback column ane Delete khali Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Product | Quantity | Rate | Amount | Subscribe | Accept | Feedback | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Quantity | Rate | Amount | Subscribe | Accept | Action</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Delete</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete an order.</td></tr>
+<tr><td>Bija no order Accept</td><td>All (potanu)</td><td>0007</td><td class="ok">Rokayu</td><td class="small">You can only accept your own order.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QB2 - Pulses - Quality"><h3>QB2 - Pulses - Quality <span class="tag">/pulses-quality</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Clean</td><td>Producer</td><td>31</td><td>All</td></tr>
+<tr><td>Seal</td><td>Producer</td><td>31</td><td>All</td></tr>
+<tr><td>Colour</td><td>Producer</td><td>31</td><td>All</td></tr>
+<tr><td>Verification</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Add khali Producer. Edit (navo) khali 0031. Verification khali 0004. Delete Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">No. | Date | Clean | Seal | Colour | Verification | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">No. | Date | Clean | Seal | Colour</td></tr>
+<tr><td>0004</td><td class="small">No. | Date | Clean | Seal | Colour | Verification</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Add</td><td>Producer</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">Only a Producer can add this.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QB3 - Milk - Quality"><h3>QB3 - Milk - Quality <span class="tag">/milk-quality</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Fat</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Taste</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Smell</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Colour</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Viscosity</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Clean</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Seal</td><td>Producer</td><td>30</td><td>All</td></tr>
+<tr><td>Verification</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Add khali Producer. Edit (navo) khali 0030. Verification khali 0004. Delete Admin.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">No. | Date | Fat | Taste | Smell | Colour | Viscosity | Clean | Seal | Verification | Action | Remarks | Status | Action</td></tr>
+<tr><td>0001, 0002, 0003, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">No. | Date | Fat | Taste | Smell | Colour | Viscosity | Clean | Seal | Remarks | Status | Action</td></tr>
+<tr><td>0004</td><td class="small">No. | Date | Fat | Taste | Smell | Colour | Viscosity | Clean | Seal | Verification | Remarks | Status | Action</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Add</td><td>Producer</td><td>Admin</td><td class="ok">Rokayu</td><td class="small">Only a Producer can add this.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QB4 - Delivery"><h3>QB4 - Delivery <span class="tag">/delivery-master</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application [Order: Date]</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Product</td><td>Application [Order: Product]</td><td>Application</td><td>All</td></tr>
+<tr><td>Quantity</td><td>Application [Order: Quantity]</td><td>Application</td><td>All</td></tr>
+<tr><td>Accept</td><td>4</td><td>All</td><td>All</td></tr>
+<tr><td>Delivered</td><td>User</td><td>4</td><td>All</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Accept khali 0004. Delivered: order aapnar user, Admin ke 0004 (Accept pachhi).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Product | Quantity | Accept | Delivered</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QC1 - Profit"><h3>QC1 - Profit <span class="tag">/amount</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date I</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Amount I [Customer]</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Amount I [Company]</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Stake</td><td>Appilcation [Amount: Amount I [Customer] - Amount I [Company]]</td><td>Application</td><td>All</td></tr>
+<tr><td>Amount II [Customer]</td><td>Application [Amount: Amount II [Company]]</td><td>Application</td><td>All</td></tr>
+<tr><td>Amount II [Company]</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Profit</td><td>Appilcation [Amount: Amount I [Customer] - Amount II [Customer]]</td><td>Application</td><td>All</td></tr>
+<tr><td>Date II</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Presentation</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Company</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Feedback</td><td>–</td><td>All</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Amount I [Customer], Date II: user umere, potanu badle (navo Edit).</li><li>Amount I/II [Company], Company, Presentation, Delete: Admin. Stake/Profit system gane.</li><li>Feedback column Admin; feedback potanu. Baki feedback hoy to pehla feedback form aave (juno flow).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">No. | Date | Name | Identification | Company | Amount I[Customer] | Amount I[Company] | Stake | Amount II[Customer] | Amount II[Company] | Profit | Date II | Presentation | Feedback | Action | Status | Action</td></tr>
+<tr><td>0001</td><td class="small">(list nathi / feedback form pehla)</td></tr>
+<tr><td>0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">No. | Date | Name | Identification | Company | Amount I[Customer] | Amount I[Company] | Stake | Amount II[Customer] | Amount II[Company] | Profit | Date II | Presentation | Action | Status | Action</td></tr>
+</table></li>
+<li class="warn">Excel sathe fark dekhayo: Amount I [Company] (0001), Amount I [Customer] (0001), Amount II [Company] (0001), Amount II [Customer] (0001), Company (0001), Date II (0001), Identification (0001), Name (0001), Presentation (0001), Profit (0001), Stake (0001)<br><span class="small">Juno flow: 0001 nu ek feedback baki che, etle ene pehla feedback form aave che, list nahi. Feedback aapya pachhi list dekhay.</span></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Delete</td><td>Administrator</td><td>0014</td><td class="ok">Rokayu</td><td class="small">Only the Administrator can delete a record.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="QD1 - Preference"><h3>QD1 - Preference <span class="tag">/preference</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Date</td><td>Application</td><td>Application</td><td>All</td></tr>
+<tr><td>Identification</td><td>Application [Stakeholder: Identification]</td><td>Application</td><td>All</td></tr>
+<tr><td>Name</td><td>Application [Stakeholder: Name]</td><td>Application</td><td>All</td></tr>
+<tr><td>Location</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Date I</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Date II</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Flight</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Drive</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Car</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Stay</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Presentation</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Personnel</td><td>User</td><td>All</td><td>All</td></tr>
+<tr><td>Amount</td><td>Administrator</td><td>Administrator</td><td>All</td></tr>
+<tr><td>Feedback</td><td>–</td><td>All</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Location, Date I/II, Flight, Drive, Car, Stay, Personnel: user umere, potanu badle (navo Edit).</li><li>Presentation, Amount: Admin. Feedback column Admin.</li><li>Excel ma Delete nathi, etle Delete jem hatu tem.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin, 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic; rokay: koi nahi.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Date | Name | Identification | Location | Date I | Date II | Presentation | Personnel | Amount | Feedback | Action</td></tr>
+<tr><td>0001</td><td class="small">(list nathi / feedback form pehla)</td></tr>
+<tr><td>0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic</td><td class="small">Date | Name | Identification | Location | Date I | Date II | Presentation | Personnel | Amount | Action</td></tr>
+</table></li>
+<li class="warn">Excel sathe fark dekhayo: Amount (0001), Date (0001), Date I (0001), Date II (0001), Identification (0001), Location (0001), Name (0001), Personnel (0001), Presentation (0001)<br><span class="small">Juno flow: 0001 nu ek feedback baki che, etle ene pehla feedback form aave che, list nahi.</span></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Bija nu edit</td><td>All (potanu)</td><td>Doctor 0008</td><td class="ok">Rokayu</td><td class="small">You can only edit your own record.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Master 1 - Product"><h3>Master 1 - Product <span class="tag">/product-master</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Name</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Unit</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Rate</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Delete</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Status</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Vertical</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Good Service Tax</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Order</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Aakho master khali Admin (bija ne 403).</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin; rokay: 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Vertical | Name | Personnel Rate | Rate | Unit | GST | Order | Status | Delete</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Add</td><td>Administrator</td><td>0007</td><td class="ok">Rokayu</td><td class="small">ERROR: Access denied You are not allowed to open Product.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Master 2 - History"><h3>Master 2 - History <span class="tag">/systolic</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Systolic</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Diastolic</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Complaint</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Systolic, Diastolic, Complaint master khali Admin. Edit (navo) Admin mate.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin; rokay: 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Name | Delete</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Add</td><td>Administrator</td><td>Doctor 0008</td><td class="ok">Rokayu</td><td class="small">ERROR: Access denied You are not allowed to open Systolic.</td></tr>
+</table></li>
+</ul></div>
+<div class="mod" id="Master 3 - Vision"><h3>Master 3 - Vision <span class="tag">/vision1</span></h3>
+<b>Excel na niyam</b><table><tr><th>Field</th><th>Add</th><th>Edit</th><th>View</th></tr>
+<tr><td>Vision 1</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+<tr><td>Vision 2</td><td>Administrator</td><td>Administrator</td><td>Administrator</td></tr>
+</table><b>Kai rite karyu</b><ul><li>Vision 1, Vision 2 master khali Admin. Edit (navo) Admin mate.</li></ul>
+<b>Tapas</b><ul><li>Page: <span class="ok">Excel pramane ✅</span> – khule: Admin; rokay: 0001, 0002, 0003, 0004, 0005, 0006, 0007, Doctor 0008, Personnel 0012, Supplier 0016, Producer, Lens, Fitter, Mail, Logistic.</li>
+<li>Column (login pramane):<table><tr><th>Login</th><th>List ma dekhata column</th></tr>
+<tr><td>Admin</td><td class="small">Name | Delete</td></tr>
+</table></li>
+<li>Lakhvana prayatna:<table><tr><th>Shu</th><th>Niyam</th><th>Kon e karyu</th><th>Parinaam</th><th>Message</th></tr>
+<tr><td>Add</td><td>Administrator</td><td>Doctor 0008</td><td class="ok">Rokayu</td><td class="small">ERROR: Access denied You are not allowed to open Vision 1.</td></tr>
+</table></li>
+</ul></div>
+<p class="small">Kai commit nathi karyu. Test vakhte database ma kai badlyu nathi (checksum sarkho).</p></div></body></html>

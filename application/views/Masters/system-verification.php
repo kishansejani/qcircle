@@ -39,7 +39,8 @@
         </div> 
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6  ml-1">
             <?php echo form_label('Credit I', 'sv_credit_1'); ?>
-            <?php echo form_input(array("name"=>"sv_credit_1", "id"=>"sv_credit_1", "class"=>"form-control", "required"=>"required", "readonly"=>"readonly"))?> 
+            <?php echo form_input(array("name"=>"sv_credit_1", "id"=>"sv_credit_1", "class"=>"form-control", "required"=>"required", "readonly"=>"readonly"))?>
+            <?php echo form_input(array("name"=>"sv_id", "id"=>"sv_id", "type"=>"hidden"))?> 
         </div>  
          
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6  ml-1">
@@ -48,7 +49,7 @@
         </div>    
             
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6  ml-1">
-            <?php echo form_label('Verification', 'sv_verification'); ?>
+            <?php echo form_label('Verification II', 'sv_verification'); ?>
             <?php echo form_dropdown('sv_verification', array('' => 'Select', 'Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="sv_verification" tabindex="5"'); ?>
         </div>     
         <div class="row col-sm-12 col-md-12 col-lg-12 col-xl-12 ml-1 mt-1 mb-2">
@@ -65,8 +66,9 @@
                                             #data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2) { width:15%;  text-align: left;}   
                                             #data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3) { width:15%;  text-align: left;}   
                                             #data_info thead tr th:nth-child(4), #data_info tbody tr td:nth-child(4) { width:15%;  text-align: left;}   
-                                            #data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5) { width:20%;  text-align: left;}   
-                                            #data_info thead tr th:nth-child(6), #data_info tbody tr td:nth-child(6) { width:10%;  text-align: center;}   
+                                            #data_info thead tr th:nth-child(5), #data_info tbody tr td:nth-child(5) { width:10%;  text-align: left;}
+                                            #data_info thead tr th:nth-child(6), #data_info tbody tr td:nth-child(6) { width:20%;  text-align: left;}
+                                            #data_info thead tr th:nth-child(7), #data_info tbody tr td:nth-child(7) { width:10%;  text-align: center;}   
                                         </style>
                                         <table id="data_info" class="table table-bordered dt-responsive nowrap">
                                             <thead>
@@ -75,8 +77,9 @@
                                                     <th>Date 2</th>
                                                     <th>Credit</th>
                                                     <th>Amount</th> 
-                                                    <th>Verification</th>  
-                                                    <th>Delete</th>  
+                                                    <th>Verification I</th>
+                                                    <th>Verification II</th>
+                                                    <th>Edit / Delete</th>  
                                                 </tr>
                                             </thead>
                                             <tbody>

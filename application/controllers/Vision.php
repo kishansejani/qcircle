@@ -42,14 +42,15 @@ public function ajax_list()
             : '<a href="javascript:void(0);" onclick="view_data(' . "'" . $category->pa_id . "'" . ')" class="viewBtn text-primary">' . date("d-m-Y", strtotime($category->pa_date)) . '</a>';
 
 
-        if ($category->s_code == "Qcircle") {
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data(' . "'" . $category->pa_id . "'" . ')" class="edit_btn ">' . $category->s_name . '</a>';
+        // QA4 - Vision: every vision field is edited by employee 0003 only (the Name opens the Edit form).
+        if (rule_can_change('3')) {
+            $row[] = '<a href="javascript:void(0);" onclick="edit_data(' . "'" . $category->pa_id . "'" . ')" class="edit_btn">' . html_escape($category->s_name) . '</a>';
         } else {
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data(' . "'" . $category->pa_id . "'" . ')" class="edit_btn">' . $category->s_name . '</a>';
+            $row[] = html_escape($category->s_name);
         }
 
        
-        $row[] = $category->s_code;
+        $row[] = html_escape($category->s_code);
 
        
         // $row[] = ($category->pa_v_vim_name == "") ? "" : $category->pa_v_vim_name;
@@ -58,15 +59,15 @@ public function ajax_list()
         // $row[] = ($category->vision4 == "") ? "" : $category->vision4;
 
         
-        $row[] = $category->left_unaided;
-        $row[] = $category->left_aided;
-        $row[] = $category->left_near;
-        $row[] = $category->pa_v_left_colour;
+        $row[] = html_escape($category->left_unaided);
+        $row[] = html_escape($category->left_aided);
+        $row[] = html_escape($category->left_near);
+        $row[] = html_escape($category->pa_v_left_colour);
 
-        $row[] = $category->right_unaided;
-        $row[] = $category->right_aided;
-        $row[] = $category->right_near;
-        $row[] = $category->pa_v_right_colour;
+        $row[] = html_escape($category->right_unaided);
+        $row[] = html_escape($category->right_aided);
+        $row[] = html_escape($category->right_near);
+        $row[] = html_escape($category->pa_v_right_colour);
 
         $data[] = $row;
     }
@@ -128,6 +129,11 @@ public function ajax_add()
         'pa_in_time' => date("Y-m-d H:i:s")
     );
 
+    // QA4 - Vision: Left - Unaided / Left - Aided are added by employee 0003 only (no Add rule for the others: as before).
+    if (!rule_can_change('3')) {
+        unset($data['pa_v_left_unaided'], $data['pa_v_left_aided']);
+    }
+
     $this->category->save($data); 
 
     echo json_encode(array("status" => "ok", "message" => "Vision added successfully"));
@@ -159,6 +165,10 @@ public function ajax_edit($id)
 
 public function ajax_update()
 {
+    // QA4 - Vision: Edit: 3 for every vision field.
+    if (!rule_can_change('3')) {
+        deny_json('Only employee 0003 can edit Vision.');
+    }
     $data = array(
         // 'pa_v_vision1' => $this->input->post('pa_v_vision1'),  
         // 'pa_v_vision2' => $this->input->post('pa_v_vision2'),  
@@ -179,7 +189,7 @@ public function ajax_update()
         'pa_v_date' => date("Y-m-d H:i:s")
     );
 
-    $this->category->update(array('pa_id' => $this->input->post('pa_id')), $data); 
+    $this->category->update(array('pa_id' => (int) $this->input->post('pa_id')), $data); 
 
     $response = array("status" => "ok", "heading" => "Update", "message" => "History Updated Successfully.");
     echo json_encode($response);

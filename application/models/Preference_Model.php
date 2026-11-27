@@ -17,7 +17,10 @@ class Preference_Model extends CI_Model {
 
 		 
 			// $column = array('t.add_date','sh.s_name','l.l_name','t.t_date_1','t.t_date_2','f.f_name','d.d_name','c.c_name', 's.s_name', 't.t_present','t.t_personnel','t.t_amount','t.t_quantity','t.t_id');	
-			$column = array('t.add_date','sh.s_name','l.p_name','t.t_date_1','t.t_date_2','t.t_present','t.t_personnel','t.t_amount','t.t_quantity','t.t_id');	
+			// Same order as the list columns (QD1 - Preference); Feedback is a column for the Administrator only.
+			$column = array('t.add_date','sh.s_name','sh.s_code','l.p_name','t.t_date_1','t.t_date_2','t.t_present','t.t_personnel','t.t_amount');
+			if(rule_can_view('Administrator')) $column[] = 't.t_feedback';
+			$column[] = 't.t_id';	
 			$this->db->select('t.*, l.p_name, f.f_name, d.d_name, c.c_name,  s.s_name, sh.s_name as shname, sh.s_code') 
 			->from(TBL_TRAVEL . ' t')     
 			->join(TBL_PRODUCTS . ' l', 'l.p_id = t.t_l_id', 'LEFT')  
@@ -57,7 +60,8 @@ class Preference_Model extends CI_Model {
 		
 		if(isset($_REQUEST['order'])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $order_col = (int) $_REQUEST['order']['0']['column'];
+		   $this->db->order_by(isset($column[$order_col]) ? $column[$order_col] : 't.t_id', $_REQUEST['order']['0']['dir'] === 'asc' ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{
@@ -122,6 +126,15 @@ class Preference_Model extends CI_Model {
 		$this->db->where('t_id', $id);
 		$this->db->delete($this->table);
 	}
+	// Income entry written by Preference::ajax_add for this record (vertical TL).
+	public function update_income($t_id, $data)
+	{
+		$this->db->where('im_vertical_short_code', "TL");
+		$this->db->where('im_unique_id', $t_id);
+		$this->db->update($this->table3, $data);
+		return $this->db->affected_rows();
+	}
+
 	public function delete_income_by_id($id)
 	{
 		$this->db->where('im_vertical_short_code', "TL");

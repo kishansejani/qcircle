@@ -43,15 +43,18 @@ class Diagnosis_Referral extends CI_Controller
             
             $row[] = $category->shname; 
             $row[] = $category->s_code; 
-            $row[] = $category->d_name; 
-            $row[] = $category->doctor_name;   
+            // QA12 - Diagnosis - Referral: Diagnosis viewed by 21 only (the Administrator views everything).
+            if(rule_can_view('21')) $row[] = html_escape($category->d_name);
+            $row[] = html_escape($category->doctor_name);   
             $url = base_url();  
             // if($category->status == '1')
             //     $row[] = '<a class="active-btn" href="javascript:void(0)" onclick="status_deactive('."'".$category->dr_id."'".')"><span class="badge badge-success">Active</span></a>';   
             // else
             //     $row[] = '<a class="deactive-btn" href="javascript:void(0)" onclick="status_active('."'".$category->dr_id."'".')"><span class="badge badge-danger">Deactive</span></a>';
           
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>';
+            // QA12 - Diagnosis - Referral: Edit column - 21 (and the Doctor, who adds the Personnel).
+            if($this->_show_edit_column())
+                $row[] = $this->_can_change($category->dr_personnel) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
             // $row[] = '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>';  
             $data[] = $row;
         }
@@ -64,9 +67,38 @@ class Diagnosis_Referral extends CI_Controller
         echo json_encode($output);
     } 
 
+    // QA12 - Diagnosis - Referral: Personnel - Add by Doctor (not chosen yet), Edit by 21. Diagnosis - Application on edit.
+    private function _can_change($personnel)
+    {
+        return empty($personnel) ? rule_can_change('Doctor') : rule_can_change('21');
+    }
+
+    private function _show_edit_column()
+    {
+        return rule_can_view('21') || rule_can_change('Doctor');
+    }
+
+    // Personnel currently saved for an appointment (diagnosis_referral row), FALSE when there is no referral row.
+    private function _personnel($pa_id)
+    {
+        $ref = $this->db->query('SELECT pa_dr_d_r_id FROM ' . TBL_DIAGNOSIS_REFERRAL . ' WHERE pa_id = ?', array((int) $pa_id))->row();
+        return $ref ? $ref->pa_dr_d_r_id : FALSE;
+    }
+
     public function ajax_add()
-    {        
+    {
+        // QA12 - Diagnosis - Referral: Diagnosis / Personnel - Add by Doctor.
+        if(!rule_can_change('Doctor'))
+        {
+            deny_json('You are not allowed to add a Diagnosis - Referral.');
+        }
         date_default_timezone_set('Asia/Calcutta');
+        // Lock - Diagnosis - Referral: all data must be pinned (Diagnosis and Personnel).
+        if(trim((string) $this->input->post('dr_d_id')) === '' || trim((string) $this->input->post('dr_d_r_id')) === '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Add", "message" => "Please fill all fields: Diagnosis and Personnel."));
+            die;
+        }
         $dr_d_id = $this->input->post('dr_d_id');
         $dr_d_r_id = $this->input->post('dr_d_r_id');
         $fetch_details = "";
@@ -100,15 +132,34 @@ class Diagnosis_Referral extends CI_Controller
 
     public function ajax_edit($id)
     {
-        $data['cg_data'] = $this->category->get_by_id($id); 
-        $data['cg_id'] =  $data['cg_data']->pa_id; 
-        $data['dr_d_id'] =  $data['cg_data']->pa_dr_d_id;   
-        $data['dr_d_r_id'] =  $data['cg_data']->pa_dr_d_r_id;   
+        $data['cg_data'] = $this->category->get_by_id((int) $id);
+        $personnel = $data['cg_data'] ? $this->_personnel($data['cg_data']->pa_id) : FALSE;
+        if($personnel === FALSE || !$this->_can_change($personnel))
+        {
+            deny_json('You are not allowed to change this Diagnosis - Referral.');
+        }
+        $data['cg_id'] =  $data['cg_data']->pa_id;
+        // QA12 - Diagnosis - Referral: Diagnosis viewed by 21 only.
+        $data['dr_d_id'] =  rule_can_view('21') ? $data['cg_data']->pa_dr_d_id : '';
+        $data['dr_d_r_id'] =  $data['cg_data']->pa_dr_d_r_id;
+        unset($data['cg_data']); // the whole appointment row is not sent to the browser
         echo json_encode($data);
     }
 
     public function ajax_update()
-    {        
+    {
+        // QA12 - Diagnosis - Referral: Personnel - Add by Doctor, Edit by 21 (Diagnosis is never taken from the form).
+        $personnel = $this->_personnel($this->input->post('cg_id'));
+        if($personnel === FALSE || !$this->_can_change($personnel))
+        {
+            deny_json('You are not allowed to change this Diagnosis - Referral.');
+        }
+        // Lock - Diagnosis - Referral: all data must be pinned (Personnel; Diagnosis is Application on edit).
+        if(trim((string) $this->input->post('dr_d_r_id')) === '')
+        {
+            echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please choose the Personnel."));
+            die;
+        }
         date_default_timezone_set('Asia/Calcutta');
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d'; 
@@ -122,7 +173,7 @@ class Diagnosis_Referral extends CI_Controller
             // 'time' => date("H:i:s"), 
         );
 
-        $this->category->update(array('pa_id' => $this->input->post('cg_id')), $data); 
+        $this->category->update(array('pa_id' => (int) $this->input->post('cg_id')), $data); 
         $response = array("status" => "ok", "heading" => "Update", "message" => "Data Update Successfully."); 
         echo json_encode($response);
         die;

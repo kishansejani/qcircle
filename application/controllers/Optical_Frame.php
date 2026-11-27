@@ -36,14 +36,19 @@ class Optical_Frame extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             $row[] = date("d-m-Y", strtotime($category->pa_date));   
-            $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_name.'</a> ';   
-            $row[] = $category->s_code; 
-            $row[] = "+".$category->phonecode." ".$category->s_mobile1;   
-            $row[] = $category->p_name; 
-            $row[] = $category->p_of_frame; 
-            $row[] = $category->p_of_p_amount;  
+            $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';
+            $row[] = html_escape($category->s_code);
+            // Contact: View "5" (QA14 - Optical Frame).
+            if(rule_can_view('5'))
+            {
+                $row[] = "+".html_escape($category->phonecode)." ".html_escape($category->s_mobile1);
+            }
+            $row[] = html_escape($category->p_name);
+            $row[] = html_escape($category->p_of_frame);
+            $row[] = html_escape($category->p_of_p_amount);
 
-            $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>';
+            // Edit: only when the user may change at least one field (QA14 - Optical Frame).
+            $row[] = in_array(TRUE, $this->frame_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
 
             $data[] = $row;
         }
@@ -64,9 +69,33 @@ class Optical_Frame extends CI_Controller
         echo json_encode($data);
     } 
 
+    /*
+    | QA14 - Optical Frame: what the logged-in user may change on one appointment's frame entry.
+    | The entry is "added" once somebody saved it (p_of_id = that user, its owner); before that the Add row applies.
+    |   Product  : Add "5", Edit "5"
+    |   Image    : Add "Application [Optical - Frame: Product]" (goes with the Product, so "5"), Edit "5"
+    |   Quantity : Add "User", Edit "All" (own entry; the Administrator any)
+    | Date, Name, Identification, Contact, Frame [Kind], Rate, Amount: "Application".
+    */
+    private function frame_access($pa)
+    {
+        $added = !empty($pa->p_of_id);
+        $own = is_admin_user() || (int) $pa->p_of_id === (int) $this->session->userdata('user_id');
+        return array(
+            'product' => rule_can_change('5'),
+            'image' => rule_can_change('5'),
+            'qty' => $added ? (rule_can_change('All') && $own) : rule_can_change('User'),
+        );
+    }
+
     public function ajax_edit($id)
     {
-        $data['get_data'] = $this->category->get_by_id($id); 
+        $data['get_data'] = $this->category->get_by_id((int) $id);
+        if(!$data['get_data'] || !in_array(TRUE, $this->frame_access($data['get_data']), TRUE))
+        {
+            deny_json('You are not allowed to edit this optical frame.');
+        }
+        $data['access'] = $this->frame_access($data['get_data']);
         $data['pa_id'] =  $data['get_data']->pa_id; 
         // $data['p_of_contact_i'] =  $data['get_data']->p_of_contact_i; 
         $data['p_of_p_id'] =  $data['get_data']->p_of_p_id; 
@@ -75,7 +104,8 @@ class Optical_Frame extends CI_Controller
         $data['p_of_p_qty'] =  $data['get_data']->p_of_p_qty; 
         $data['p_of_p_amount'] =  $data['get_data']->p_of_p_amount; 
         $data['p_of_frame'] =  $data['get_data']->p_of_frame; 
-        $data['p_of_image'] =  $data['get_data']->p_of_image;   
+        $data['p_of_image'] =  $data['get_data']->p_of_image;
+        unset($data['get_data']);
 
         echo json_encode($data);
     }
@@ -83,12 +113,19 @@ class Optical_Frame extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
+        // QA14 - Optical Frame: checked on the server; fields the user may not change keep their saved value.
+        $pa = $this->category->get_by_id((int) $this->input->post('pa_id'));
+        if(!$pa || !in_array(TRUE, $this->frame_access($pa), TRUE))
+        {
+            deny_json('You are not allowed to edit this optical frame.');
+        }
+        $access = $this->frame_access($pa);
         $this->load->library('upload');
-        $get_p_of_image = $this->input->post('get_p_of_image');
+        $get_p_of_image = $pa->p_of_image;
 
-        $presentation = "";       
-        $cg_consent = "";       
-        if(!empty($_FILES['presentation']['name']) && count(array_filter($_FILES['presentation']['name'])) > 0)
+        $presentation = "";
+        $cg_consent = "";
+        if($access['image'] && !empty($_FILES['presentation']['name']) && count(array_filter($_FILES['presentation']['name'])) > 0)
         { 
             for($i = 0; $i < count($_FILES['presentation']['name']); $i++)
             { 
@@ -111,21 +148,50 @@ class Optical_Frame extends CI_Controller
             $presentation = $get_p_of_image; 
         } 
 
-        $data = array(
-            'p_of_image' => $presentation,  
-            // 'p_of_contact_i' => $this->input->post('p_of_contact_i'),  
-            'p_of_p_id' => $this->input->post('p_of_p_id'),  
-            'p_of_p_rate' => $this->input->post('p_of_p_rate'),  
-            'p_of_p_gst' => $this->input->post('p_of_p_gst'),  
-            'p_of_p_qty' => $this->input->post('p_of_p_qty'),  
-            'p_of_p_amount' => $this->input->post('p_of_p_amount'),  
-            'p_of_frame' => $this->input->post('p_of_frame'),  
-            'p_of_id' => $this->session->userdata('user_id'),
-            'p_of_date' => date("Y-m-d H:i:s"),  
-        ); 
-        $this->category->update(array('pa_id' => $this->input->post('pa_id')), $data); 
+        // Product "5"; Frame [Kind] goes with the Product (the products table holds no frame details).
+        $p_of_p_id = $access['product'] ? $this->input->post('p_of_p_id') : $pa->p_of_p_id;
+        $p_of_frame = $access['product'] ? $this->input->post('p_of_frame') : $pa->p_of_frame;
+        // Quantity: Add "User", Edit "All".
+        $p_of_p_qty = $access['qty'] ? $this->input->post('p_of_p_qty') : $pa->p_of_p_qty;
+        // Rate: "Application [Optical - Frame: Product]"; Amount: "Application" (Quantity x Rate, as the form works it out).
+        $product = $this->category->get_product_data((int) $p_of_p_id);
+        $p_of_p_rate = $product ? $product->p_price : $pa->p_of_p_rate;
+        $p_of_p_gst = $product ? $product->p_gst : $pa->p_of_p_gst;
+        $p_of_p_amount = number_format((float) $p_of_p_qty * (float) $p_of_p_rate, 2, '.', '');
 
-        $im_unique_id = $this->input->post('pa_id');
+        // Lock (client's "Application - Lock"): all data must be pinned - every field this user fills is required.
+        $pinned = array();
+        if($access['product'])
+        {
+            $pinned['Frame'] = $p_of_frame;
+            $pinned['Product'] = $product ? $p_of_p_id : '';
+        }
+        if($access['qty']) $pinned['Quantity'] = $p_of_p_qty;
+        if($access['image']) $pinned['Image'] = $presentation;
+        foreach($pinned as $label => $value)
+        {
+            if(trim((string) $value) === '')
+            {
+                echo json_encode(array('status' => 'not', 'heading' => 'Not allowed', 'message' => $label . ' is required.'));
+                exit;
+            }
+        }
+
+        $data = array(
+            'p_of_image' => $presentation, // Image: "5" (unchanged for others, see the upload check above)
+            // 'p_of_contact_i' => $this->input->post('p_of_contact_i'),
+            'p_of_p_id' => $p_of_p_id,
+            'p_of_p_rate' => $p_of_p_rate,
+            'p_of_p_gst' => $p_of_p_gst,
+            'p_of_p_qty' => $p_of_p_qty,
+            'p_of_p_amount' => $p_of_p_amount,
+            'p_of_frame' => $p_of_frame,
+            'p_of_id' => !empty($pa->p_of_id) ? $pa->p_of_id : $this->session->userdata('user_id'), // the user who added the entry stays its owner
+            'p_of_date' => date("Y-m-d H:i:s"),
+        );
+        $this->category->update(array('pa_id' => (int) $pa->pa_id), $data);
+
+        $im_unique_id = (int) $pa->pa_id;
         $get_im_id = "";
         $sql_query = $this->db->query("select im_id, im_vertical_short_code, im_unique_id from ". TBL_INCOME ." where  im_vertical_short_code='OF' AND im_unique_id='$im_unique_id'")->row(); 
         if (isset($sql_query)) 
@@ -136,11 +202,11 @@ class Optical_Frame extends CI_Controller
         if(!empty($get_im_id))
         {
             $income_data = array(   
-                'im_p_id' => $this->input->post('p_of_p_id'),  
-                'im_pa_qty' => $this->input->post('p_of_p_qty'),  
-                'im_pa_rate' => $this->input->post('p_of_p_rate'),   
-                'im_pa_gst' => $this->input->post('p_of_p_gst'),   
-                'im_pa_amount' => $this->input->post('p_of_p_amount'), 
+                'im_p_id' => $p_of_p_id,  
+                'im_pa_qty' => $p_of_p_qty,  
+                'im_pa_rate' => $p_of_p_rate,   
+                'im_pa_gst' => $p_of_p_gst,   
+                'im_pa_amount' => $p_of_p_amount, 
                 'add_uid' => $this->session->userdata('user_id'),
                 'add_date' => date("Y-m-d H:i:s"),
                 'date' => date("Y-m-d"),
@@ -153,11 +219,11 @@ class Optical_Frame extends CI_Controller
             $income_data = array(  
                 'im_unique_id' => $im_unique_id, 
                 'im_vertical_short_code' => "OF",
-                'im_p_id' => $this->input->post('p_of_p_id'),  
-                'im_pa_qty' => $this->input->post('p_of_p_qty'),  
-                'im_pa_rate' => $this->input->post('p_of_p_rate'),   
-                'im_pa_gst' => $this->input->post('p_of_p_gst'),   
-                'im_pa_amount' => $this->input->post('p_of_p_amount'), 
+                'im_p_id' => $p_of_p_id,  
+                'im_pa_qty' => $p_of_p_qty,  
+                'im_pa_rate' => $p_of_p_rate,   
+                'im_pa_gst' => $p_of_p_gst,   
+                'im_pa_amount' => $p_of_p_amount, 
                 'add_uid' => $this->session->userdata('user_id'),
                 'add_date' => date("Y-m-d H:i:s"),
                 'date' => date("Y-m-d"),
@@ -192,23 +258,27 @@ class Optical_Frame extends CI_Controller
             $quality_services_info = $this->category->get_details($id); 
 
             $f_date = date("d-m-Y", strtotime($quality_services_info->pa_date)); 
-            $heading = $f_date." ".$quality_services_info->s_name." Details"; 
+            $heading = $f_date." ".html_escape($quality_services_info->s_name)." Details";
 
-            $contact_1 = "+".$quality_services_info->phonecode." ".$quality_services_info->s_mobile1;   
+            $contact_1 = "+".html_escape($quality_services_info->phonecode)." ".html_escape($quality_services_info->s_mobile1);
 
-            $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
-            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
+            $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">';
+            $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . html_escape($quality_services_info->s_code) . '</td></tr>';
 
-            $html .= '<tr><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td><th>Contact</th><td>:</td><td>' . $contact_1 . '</td></tr>'; 
+            // Contact: View "5" (QA14 - Optical Frame).
+            if(rule_can_view('5'))
+                $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->s_name) . '</td><th>Contact</th><td>:</td><td>' . $contact_1 . '</td></tr>';
+            else
+                $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->s_name) . '</td><th></th><td></td><td></td></tr>';
 
             if($quality_services_info->p_of_image == "")
                 $p_of_image = "---";
             else
-                $p_of_image = '<a target="_blank" href="assets/docs/'.$quality_services_info->p_of_image.'">View</a>'; 
+                $p_of_image = '<a target="_blank" href="assets/docs/'.html_escape($quality_services_info->p_of_image).'">View</a>';
 
-            $html .= '<tr><th>Product </th><td>:</td><td>' . $quality_services_info->p_name . '</td><th>Frame </th><td>:</td><td>' . $quality_services_info->p_of_frame . '</td></tr>';   
-            $html .= '<tr><th>Image</th><td>:</td><td>' . $p_of_image . '</td><th>Rate</th><td>:</td><td>' . $quality_services_info->p_of_p_rate . '</td></tr>';    
-            $html .= '<tr><th>Quantity</th><td>:</td><td>' . $quality_services_info->p_of_p_qty . '</td><th>Amount</th><td>:</td><td>' . $quality_services_info->p_of_p_amount . '</td></tr>';  
+            $html .= '<tr><th>Product </th><td>:</td><td>' . html_escape($quality_services_info->p_name) . '</td><th>Frame </th><td>:</td><td>' . html_escape($quality_services_info->p_of_frame) . '</td></tr>';
+            $html .= '<tr><th>Image</th><td>:</td><td>' . $p_of_image . '</td><th>Rate</th><td>:</td><td>' . html_escape($quality_services_info->p_of_p_rate) . '</td></tr>';
+            $html .= '<tr><th>Quantity</th><td>:</td><td>' . html_escape($quality_services_info->p_of_p_qty) . '</td><th>Amount</th><td>:</td><td>' . html_escape($quality_services_info->p_of_p_amount) . '</td></tr>';
 
             $html .= '</table>';
             $response = array("status" => "ok", "heading" => $heading, "message" => "", 'html' => $html);

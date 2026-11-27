@@ -73,17 +73,14 @@ function edit_data(id)
         type: "GET",
         dataType: "JSON",
         success: function (data) {
-            $('[name="t_id"]').val(data.t_id);
-            $('[name="t_s_id"]').val(data.t_s_id); 
-            $('[name="t_name"]').val(data.t_name); 
-            $('[name="t_start_dt"]').val(data.t_start_dt); 
-            $('[name="t_end_dt"]').val(data.t_end_dt); 
-            $('[name="t_remarks"]').val(data.t_remarks);  
-            $("#btnSave").html('Update');
-            $('#modal').modal('show');
+            $('[name="cm_id"]').val(data.cm_id);
+            $('#cm_p_id').val(data.cm_p_id).trigger('change');
+            $('[name="cm_amount"]').val(data.cm_amount);
+            $('#cm_p_mode').val(data.cm_p_mode).trigger('change');
         },
         error: function (jqXHR, textStatus, errorThrown) {
-            alert('Error! Get data from database.');
+            $('.modal').modal('hide');
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
         }
     });
 }
@@ -160,6 +157,11 @@ function verified_yes(id)
             } else {
                 alert('Status Update Fail');
             }
+        },
+        error: function (jqXHR) {
+            // Refused by the server (e.g. Verification is possible only after Credit).
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
+            reload_table();
         }
     });
 } 
@@ -176,6 +178,11 @@ function credit_by(id)
             } else {
                 alert('Status Update Fail');
             }
+        },
+        error: function (jqXHR) {
+            // Refused by the server (e.g. Credit is possible only after step 1 is filled).
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
+            reload_table();
         }
     });
 } 
@@ -222,7 +229,7 @@ $(document).on("click", ".delete_btn", function (event)
                             var tbl_name = returnData.tbl_name;
                             Swal.fire({
                                 title: "Cancelled",
-                                text: "Record can't delete, Because they are used in " + tbl_name + ".",
+                                text: returnData.message ? returnData.message : "Record can't delete, Because they are used in " + tbl_name + ".",
                                 icon: "error"
                             })
                             reload_table();

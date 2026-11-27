@@ -35,7 +35,7 @@
         </div> 
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label for="um_name">Name</label>
-            <input type="text" class="form-control" value="<?php echo $u_data[0]["s_name"]; ?>" name="um_name"  tabindex="1">    
+            <input type="text" class="form-control" value="<?php echo html_escape($u_data[0]["s_name"]); ?>" name="um_name" required tabindex="1">    
              <input type="hidden" value="<?php echo $u_data[0]["s_id"]; ?>" name="um_id"/>  
              <input type="hidden" value="<?php echo $u_data[0]["s_country"]; ?>" name="get_u_country" id="get_u_country"/>  
              <input type="hidden" value="<?php echo $u_data[0]["s_state"]; ?>" name="get_u_state" id="get_u_state"/>  
@@ -43,7 +43,7 @@
         </div>  
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label>Contact</label>
-            <input type="text" class="form-control" value="<?php echo $u_data[0]["s_mobile1"]; ?>" name="um_mobile1" required data-parsley-pattern="[0-9]{10}" maxlength="10"  tabindex="2">                
+            <input type="text" class="form-control" value="<?php echo html_escape($u_data[0]["s_mobile1"]); ?>" name="um_mobile1" required data-parsley-pattern="[0-9]{10}" maxlength="10"  tabindex="2">                
         </div>
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1" style="display: none;">
             <label for="um_mobile2">Contact II</label> 
@@ -51,14 +51,18 @@
         </div>   
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label for="s_type">Designation</label>
-            <input type="text" class="form-control" readonly value="<?php echo $u_data[0]["s_type"]; ?>" name="s_type"  tabindex="1">    
-        </div>  
-<?php if($u_data[0]["s_country"] == "Customer" OR $u_data[0]["s_country"] == "Supplier") { ?>
+<?php if(can_change_designation($u_data[0]["s_type"])) { /* Designation: editable by everyone (Q1 - Stakeholder) */ ?>
+            <?php echo form_dropdown('s_type', designation_options() + array($u_data[0]["s_type"] => $u_data[0]["s_type"]), $u_data[0]["s_type"], 'class="form-control" required tabindex="1" id="s_type"'); ?>
+<?php } else { ?>
+            <input type="text" class="form-control" readonly value="<?php echo html_escape($u_data[0]["s_type"]); ?>" tabindex="1">
+<?php } ?>
+        </div>
+<?php if(can_change_designation($u_data[0]["s_type"])) { /* Good Service Tax: Supplier only (Q1 - Stakeholder); profile.js shows it when Supplier is chosen */ ?>
 
-        <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1 s_gst_div">
+        <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1 s_gst_div"<?php echo is_supplier_type($u_data[0]["s_type"]) ? '' : ' style="display: none;"'; ?>>
             <label for="s_gst">Good Service Tax</label>
-            <input type="text" class="form-control" value="<?php echo $u_data[0]["s_gst"]; ?>" name="s_gst"  tabindex="1">    
-        </div> 
+            <input type="text" class="form-control" value="<?php echo html_escape($u_data[0]["s_gst"]); ?>" name="s_gst" id="s_gst"<?php echo is_supplier_type($u_data[0]["s_type"]) ? ' required' : ''; ?> tabindex="1">
+        </div>
 <?php } ?>
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label for="s_country">Country</label>
@@ -74,7 +78,7 @@
         </div> 
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label for="s_pincode">Pin</label>
-            <input type="text" class="form-control" name="s_pincode" id="s_pincode" tabindex="10" value="<?php echo $u_data[0]["s_pincode"]; ?>" required maxlength="6" data-parsley-pattern="[0-9]{6}">
+            <input type="text" class="form-control" name="s_pincode" id="s_pincode" tabindex="10" value="<?php echo html_escape($u_data[0]["s_pincode"]); ?>" required maxlength="6" data-parsley-pattern="[0-9]{6}">
         </div>  
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label for="s_dob">Birth Date</label> 

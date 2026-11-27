@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="gu"><head><meta charset="utf-8"><title>Lock – Status report</title><style>body{font-family:"Segoe UI",Arial,sans-serif;color:#1f2937;background:#f4f5f7;margin:0;line-height:1.5}
+.wrap{max-width:1150px;margin:0 auto;padding:28px 22px 60px}h1{font-size:26px;margin:0 0 4px;color:#0016A3}
+h2{font-size:20px;margin:30px 0 10px;color:#0016A3;border-bottom:2px solid #e5e7eb;padding-bottom:6px}h3{margin:0 0 8px;color:#0016A3;font-size:17px}
+.sub{color:#6b7280}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border-radius:8px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}.card .v{font-size:26px;font-weight:700;color:#0016A3}.card .l{color:#6b7280;font-size:13px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px;margin:8px 0}th{background:#F1F1F1;color:#475F7B;text-align:left;padding:7px 9px;border:1px solid #e1e4e8}
+td{padding:6px 9px;border:1px solid #e1e4e8;vertical-align:top}.mod{background:#fff;border-radius:8px;padding:16px 18px;margin:14px 0;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ok{color:#047857;font-weight:600}.part{color:#b45309;font-weight:600}.wait{color:#6b21a8;font-weight:600}.small{font-size:12px;color:#6b7280}
+.box{border-left:4px solid #0016A3;background:#eef2ff;padding:10px 14px;border-radius:4px;margin:10px 0}.warn{border-left-color:#b45309;background:#fffbeb}
+ol li,ul li{margin:3px 0}@media print{.mod{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}}</style></head><body><div class="wrap">
+<h1>Lock – Status report</h1>
+<p class="sub">Client ni "Application - Lock.pdf" pramane: darek module ma shu karvanu hatu, ketlu thayu, kai rite karyu ane client na javab pachhi shu baki che. Tarikh: 27-11-2026 (local).</p>
+<div class="cards">
+<div class="card"><div class="v">27</div><div class="l">module PDF ma</div></div>
+<div class="card"><div class="v">60</div><div class="l">kul sharat (niyam)</div></div>
+<div class="card"><div class="v">43</div><div class="l">thai gaya ✅</div></div>
+<div class="card"><div class="v">1</div><div class="l">adha – javab baki 🟡</div></div>
+<div class="card"><div class="v">16</div><div class="l">client na javab pachhi ⏳</div></div>
+</div>
+<h2>Kai rite karyu</h2><ul><li><b>"All data must be pinned before one can go ahead"</b> no arth tame nakki karyo: <b>(a) badha field farajiyat</b> – ek pan field khali hoy to save nahi thay. User je step bhare che, ena j field farajiyat (je field e bhari na shake e nahi).</li><li>Darek sharat <b>server par</b> tapasay che (URL thi pan bypass na thay), ane <b>form ma</b> pan: `required`, ane jya sudhi aaglo step na thay tya sudhi field/switch band.</li><li>Access control (Excel na Add/Edit/View) emnu em rakhyu; lock ena upar umeryu.</li><li>Rokay tyare spasht English message aave che (jem ke "Verification is possible only after Credit.").</li></ul>
+<h2>Kai rite tapasyu</h2><ul><li>Darek module ma "khotu" save karavyu (field khali, khoto kram) – <b>badha rokaya</b>, ane database checksum test pehla/pachhi <b>sarkhu</b>.</li><li>Counselling no kram ane surgery-day niyam data badlya vagar khas test script thi tapasya (badha juna counselling pura bharela ane juni tarikh na che).</li><li>Lock pachhi access control fari tapasyu: 43 module × 16 login = <b>688 / 688</b> Excel pramane.</li><li>Test vakhte bhool thi badlayela 3 record ane 2 Income row MySQL binary log thi <b>pachha mul jeva</b> karya; koi test data ke file rahi nathi (DATA-LOG.md).</li></ul>
+<div class="box warn"><b>Navo data banavya vagar test na thai shakya</b> (code ma che ane khoto prayatna rokay che, pan khas haalat no record database ma nathi): Expense "Verification vagar Paid", Credit "Credit switch pehla data", Milk/Pulse "khali field sathe Verification", Surgery "Accept vagar edit".</div>
+<h2>Saransh – module vaar</h2><table><tr><th>Module</th><th>Sharat</th><th>✅</th><th>🟡</th><th>⏳</th></tr>
+<tr><td><a href="#Stakeholder">Stakeholder</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Credit">Credit</a></td><td>4</td><td class="ok">3</td><td class="part"></td><td class="wait">1</td></tr>
+<tr><td><a href="#Task">Task</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Expense I">Expense I</a></td><td>3</td><td class="ok">3</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Expense II">Expense II</a></td><td>3</td><td class="ok">3</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#System Verification">System Verification</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Feedback">Feedback</a></td><td>1</td><td class="ok"></td><td class="part"></td><td class="wait">1</td></tr>
+<tr><td><a href="#Patient Appointment">Patient Appointment</a></td><td>3</td><td class="ok">2</td><td class="part"></td><td class="wait">1</td></tr>
+<tr><td><a href="#Refraction II">Refraction II</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Diagnosis I">Diagnosis I</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Diagnosis II">Diagnosis II</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Diagnosis Referral">Diagnosis Referral</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Blood Collection">Blood Collection</a></td><td>3</td><td class="ok">2</td><td class="part"></td><td class="wait">1</td></tr>
+<tr><td><a href="#Diagnostic Test">Diagnostic Test</a></td><td>3</td><td class="ok">2</td><td class="part"></td><td class="wait">1</td></tr>
+<tr><td><a href="#Optical Lens">Optical Lens</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Optical Frame">Optical Frame</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Optical Delivery">Optical Delivery</a></td><td>4</td><td class="ok">3</td><td class="part"></td><td class="wait">1</td></tr>
+<tr><td><a href="#Counselling">Counselling</a></td><td>8</td><td class="ok">6</td><td class="part">1</td><td class="wait">1</td></tr>
+<tr><td><a href="#Surgery">Surgery</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Pharmacy">Pharmacy</a></td><td>3</td><td class="ok">1</td><td class="part"></td><td class="wait">2</td></tr>
+<tr><td><a href="#Order">Order</a></td><td>3</td><td class="ok">1</td><td class="part"></td><td class="wait">2</td></tr>
+<tr><td><a href="#Milk Quality">Milk Quality</a></td><td>2</td><td class="ok">2</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Pulse Quality">Pulse Quality</a></td><td>2</td><td class="ok">2</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Delivery">Delivery</a></td><td>1</td><td class="ok">1</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Space (QC1 Profit)">Space (QC1 Profit)</a></td><td>4</td><td class="ok"></td><td class="part"></td><td class="wait">4</td></tr>
+<tr><td><a href="#Travel (Preference)">Travel (Preference)</a></td><td>2</td><td class="ok">2</td><td class="part"></td><td class="wait"></td></tr>
+<tr><td><a href="#Master">Master</a></td><td>1</td><td class="ok"></td><td class="part"></td><td class="wait">1</td></tr>
+<tr><th>Kul</th><th>60</th><th>43</th><th>1</th><th>16</th></tr></table>
+<h2>Module vaar vigat</h2>
+<div class="mod" id="Stakeholder"><h3>Stakeholder</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Sign-up ane Profile ma Name, Contact, Country, State, City, Pin, Designation, Birth Date (ane Sign-up ma Password) farajiyat. Supplier hoy to GST farajiyat. Server ane form banne ma.</td><td class="small">Profile ma Pin khali → &quot;Pin is required.&quot; · Sign-up Supplier GST vagar → &quot;Good Service Tax is required.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Credit"><h3>Credit</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data except Credit and Verification is step number one</td><td class="ok">✅ Thai gayu</td><td>Product, Amount, Mode farajiyat (add ane edit).</td><td class="small">Amount khali → &quot;Amount is required.&quot;</td></tr>
+<tr><td>Then comes Credit</td><td class="ok">✅ Thai gayu</td><td>Step 1 na data pura hoy to j Credit switch chale.</td><td class="small">Code ma (badha record pura che, etle khoto case banavi na shakayo)</td></tr>
+<tr><td>Then comes Verification, Verification cannot happen before Credit</td><td class="ok">✅ Thai gayu</td><td>Credit na thay tya sudhi Verify switch band (tooltip sathe); server pan rokhe.</td><td class="small">Credit vagar Verify → &quot;Verification is possible only after Credit.&quot;</td></tr>
+<tr><td>If there is no credit, order cannot be placed</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: &quot;credit&quot; no arth (Balance ke Credit switch) ane &quot;order&quot; kaya module.</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Task"><h3>Task</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Task, Frequency, Date I, Personnel farajiyat; khoti tarikh pan rokay.</td><td class="small">Task khali → &quot;Task is required.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Expense I"><h3>Expense I</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data except Paid and Verification is step number one</td><td class="ok">✅ Thai gayu</td><td>Vertical, Head I/II, Supplier, Product, Rate, Quantity, Amount, Mode, Expiry, Bill farajiyat.</td><td class="small">Quantity khali → &quot;Quantity is required.&quot;</td></tr>
+<tr><td>Then comes Verification</td><td class="ok">✅ Thai gayu</td><td>Step 1 na data pura hoy to j 0006 Verification aapi shake.</td><td class="small">Code ma (badha record pura che)</td></tr>
+<tr><td>Then comes Paid, Paid cannot happen before Verification</td><td class="ok">✅ Thai gayu</td><td>Verification &quot;Yes&quot; vagar Paid switch band; server pan rokhe.</td><td class="small">Code ma (badha record pehla thi Verified che)</td></tr>
+</table></div>
+<div class="mod" id="Expense II"><h3>Expense II</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data except Paid and Verification is step number one</td><td class="ok">✅ Thai gayu</td><td>Vertical, Head I/II, Supplier, Amount, Mode, Bill farajiyat.</td><td class="small">Amount khali → &quot;Amount is required.&quot;</td></tr>
+<tr><td>Then comes Verification</td><td class="ok">✅ Thai gayu</td><td>Step 1 pura hoy to j Verification.</td><td class="small">Code ma</td></tr>
+<tr><td>Then comes Paid, Paid cannot happen before Verification</td><td class="ok">✅ Thai gayu</td><td>Verification &quot;Yes&quot; vagar Paid band.</td><td class="small">Code ma</td></tr>
+</table></div>
+<div class="mod" id="System Verification"><h3>System Verification</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Date I, Date II, Amount, Verification farajiyat.</td><td class="small">Amount khali → &quot;Amount is required.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Feedback"><h3>Feedback</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Until feedback is rolled, one cannot go ahead</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: koi feedback baki hoy to aakhi app rokvi ke e j module? Badha module ma (Profit/Preference jem) pehla feedback form?</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Patient Appointment"><h3>Patient Appointment</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Date, Time, Doctor, Product farajiyat (add ane edit). Admin &quot;New&quot; Presentation pasand kare to file farajiyat.</td><td class="small">Product khali → &quot;Please fill all fields: Product.&quot;</td></tr>
+<tr><td>Slots have to be consumed. Two cannot book the same slot</td><td class="ok">✅ Thai gayu</td><td>Slot pehla thi tapasato hato, pan Add ma juni bhul hati (slot id ne samay ma badalto, etle double booking thai shakti). Sudhari: have Add ane Edit banne ma ek slot be jan nahi.</td><td class="small">Bijana slot par Add/Edit → rokayu (agent test)</td></tr>
+<tr><td>Appointment time has to be updated in real time</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: page refresh vagar booked slot aapoaap dekhay evu?</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Refraction II"><h3>Refraction II</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>User je field bhari shake e badha farajiyat.</td><td class="small">Suggestion khali → &quot;Please fill all fields before saving Refraction II.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Diagnosis I"><h3>Diagnosis I</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Consultation 3 cannot happen on same day as Consultation 2</td><td class="ok">✅ Thai gayu</td><td>Server rokhe; form ma Consultation 3 khali bija divas thi pasand thay.</td><td class="small">Same divas → &quot;Consultation 3 cannot be on the same day as Consultation 2.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Diagnosis II"><h3>Diagnosis II</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Note khali (khali tag ke space pan) hoy to save nahi.</td><td class="small">Khali note → &quot;Please write the Note before saving.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Diagnosis Referral"><h3>Diagnosis Referral</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Add ma Diagnosis ane Personnel, Edit ma Personnel farajiyat.</td><td class="small">Personnel khali → &quot;Please choose the Personnel.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Blood Collection"><h3>Blood Collection</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Customers needs to accept, only then uploading report is possible</td><td class="ok">✅ Thai gayu</td><td>Accept &quot;Yes&quot; vagar Report upload band; server pan rokhe (upload pehla j).</td><td class="small">Accept No sathe Report → &quot;Report can be uploaded only after the customer accepts.&quot;</td></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Product, Accept farajiyat; Accept Yes ane Report no hakk hoy to Report farajiyat. Feedback khali nahi.</td><td class="small">Product/Accept khali → rokayu</td></tr>
+<tr><td>Same should be reflected in income</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: Income ni entry khali Accept pachhi j bane?</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Diagnostic Test"><h3>Diagnostic Test</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Customers needs to accept, only then uploading report is possible</td><td class="ok">✅ Thai gayu</td><td>Blood Collection jevu j.</td><td class="small">Accept No sathe Report → rokayu</td></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Product, Accept farajiyat.</td><td class="small">Rokayu</td></tr>
+<tr><td>Same should be reflected in income</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah.</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Optical Lens"><h3>Optical Lens</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Product, Lens Manufacturer/Kind, Quantity, (Admin) Presentation farajiyat.</td><td class="small">Product khali → &quot;Product is required.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Optical Frame"><h3>Optical Frame</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Frame, Product, Quantity, Image farajiyat; upload fail thay to save nahi.</td><td class="small">Frame khali → &quot;Frame is required.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Optical Delivery"><h3>Optical Delivery</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Customer needs to accept first after defining logistic preferences</td><td class="ok">✅ Thai gayu</td><td>Mail I (ane Yes hoy to Logistic) bharya pachhi j Accept; Accept &quot;Yes&quot; pachhi j aagal.</td><td class="small">Mail I vagar Accept → rokayu</td></tr>
+<tr><td>Then, if Frame is Yes, only then one can access Lens I</td><td class="ok">✅ Thai gayu</td><td>Frame &quot;Yes&quot; vagar Lens I band.</td><td class="small">Accept vagar Frame → &quot;Frame can be set only after Accept is Yes.&quot;</td></tr>
+<tr><td>In same manner, Lens II, then Fitting, then Quality</td><td class="ok">✅ Thai gayu</td><td>Darek step aagla step &quot;Yes&quot; pachhi j; aagal bharaya pachhi pehlo step badli na shakay.</td><td class="small">Frame pehla Lens I, Lens II pehla Fitting → rokayu</td></tr>
+<tr><td>Delivery II can only be accessed if Logistic is clear or Quality is clear</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: &quot;or&quot; ke &quot;and&quot;, ane &quot;clear&quot; etle &quot;Yes&quot;?</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Counselling"><h3>Counselling</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Residual Cylinder is first step</td><td class="ok">✅ Thai gayu</td><td>Residual Cylinder (Diopter, Eye sathe) vagar aagal nu kai nahi.</td><td class="small">RC vagar OCT → &quot;Fill Residual Cylinder first.&quot;</td></tr>
+<tr><td>Then Optical Coherence Tomography</td><td class="ok">✅ Thai gayu</td><td>OCT vagar Topography nahi.</td><td class="small">Rokayu (test script)</td></tr>
+<tr><td>Then Topography</td><td class="ok">✅ Thai gayu</td><td>Topography vagar Product/Date II/Time nahi.</td><td class="small">Rokayu (test script)</td></tr>
+<tr><td>Then Product - Date II - Time</td><td class="ok">✅ Thai gayu</td><td>E vagar baki data nahi.</td><td class="small">Rokayu (test script)</td></tr>
+<tr><td>Then rest of the data has to be filled 4 days before surgery</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: 4 divas pehla sudhi ma farajiyat (pachhi lock), ke 4 divas pehla thi khule?</td><td class="small">–</td></tr>
+<tr><td>Once data is updated, Personnel cannot change</td><td class="part">🟡 Adhu (javab baki)</td><td>Personnel save thayelu field badli nathi shakta. Admin haal badli shake – client no javab baki.</td><td class="small">Saved RC badlvu (0003) → &quot;...already saved and cannot be changed.&quot;</td></tr>
+<tr><td>Only consent can be filled on the day of surgery</td><td class="ok">✅ Thai gayu</td><td>Consent khali Date II na divase; e divase Consent sivay kai nahi.</td><td class="small">Biji tarikhe Consent → &quot;Consent can be filled only on the day of surgery.&quot;</td></tr>
+<tr><td>Only when Customer Accept, data is transferred to Surgery</td><td class="ok">✅ Thai gayu</td><td>Surgery list ma khali Accept thayela; Surgery edit pan Accept vagar rokay.</td><td class="small">Code ma (badha Counselling Accept thayela che)</td></tr>
+</table></div>
+<div class="mod" id="Surgery"><h3>Surgery</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Accessory, Washroom, Gown, Cap, Sock, Verification farajiyat.</td><td class="small">Khali → &quot;Accessory is required.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Pharmacy"><h3>Pharmacy</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Check can only be done when rest of data is pinned</td><td class="ok">✅ Thai gayu</td><td>Baki badha field bharaya pachhi j Check; tya sudhi switch band.</td><td class="small">Product khali → &quot;Check can be done only when the rest of the data is filled (Product is empty).&quot;</td></tr>
+<tr><td>Quantity beyond available quantity should not be allowed</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: available quantity kyathi ganvi?</td><td class="small">–</td></tr>
+<tr><td>Available quantity should be displayed</td><td class="wait">⏳ Client na javab pachhi</td><td>Upar jevu j.</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Order"><h3>Order</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Quantity beyond available quantity should not be allowed</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah.</td><td class="small">–</td></tr>
+<tr><td>Available quantity should be displayed</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah.</td><td class="small">–</td></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Product, Quantity (1 ke vadhare), Subscribe farajiyat; Feedback khali nahi.</td><td class="small">Quantity khali → &quot;Please fill all fields: Quantity.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Milk Quality"><h3>Milk Quality</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Fat, Taste, Smell, Colour, Viscosity, Clean, Seal farajiyat.</td><td class="small">Khali → &quot;Please fill all fields: ...&quot;</td></tr>
+<tr><td>Verification can happen only after rest of the data is sorted</td><td class="ok">✅ Thai gayu</td><td>Badha field bharaya pachhi j 0004 nu Verification.</td><td class="small">Code ma (badha record pura che)</td></tr>
+</table></div>
+<div class="mod" id="Pulse Quality"><h3>Pulse Quality</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="ok">✅ Thai gayu</td><td>Clean, Seal, Colour farajiyat.</td><td class="small">Khali → &quot;Please fill all fields: Seal, Colour.&quot;</td></tr>
+<tr><td>Verification can happen only after rest of the data is sorted</td><td class="ok">✅ Thai gayu</td><td>Badha field pachhi j Verification.</td><td class="small">Code ma</td></tr>
+</table></div>
+<div class="mod" id="Delivery"><h3>Delivery</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Delivered can only be pinned if Accept is sorted</td><td class="ok">✅ Thai gayu</td><td>Pehla thi hatu; have message spasht.</td><td class="small">Accept vagar → &quot;Delivered can be marked only after the delivery is accepted.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Space (QC1 Profit)"><h3>Space (QC1 Profit)</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>Date II cannot be within a gap of six months from Date I</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: arth spasht nathi.</td><td class="small">–</td></tr>
+<tr><td>Date II can be only be entered after a week from Date I</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah.</td><td class="small">–</td></tr>
+<tr><td>Amount I [Customer] cannot be greater than Amount I [Company]</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: Company Admin pachhi bhare che, tapas kyare?</td><td class="small">–</td></tr>
+<tr><td>Amount I [Customer] should be equal to greater than 50,00,000</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: juna record (10,000 jevi rakam) par pan lagu?</td><td class="small">–</td></tr>
+</table></div>
+<div class="mod" id="Travel (Preference)"><h3>Travel (Preference)</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data should be pinned before Amount is presented</td><td class="ok">✅ Thai gayu</td><td>Location, Date I/II, Flight, Drive, Car, Stay, Personnel bharaya pachhi j Admin Amount aapi shake. Admin mate Amount ane Presentation farajiyat.</td><td class="small">Stay khali → &quot;Please fill all fields: Stay. Amount can be given only after these are filled.&quot;</td></tr>
+<tr><td>Accept can be pinned only after Amount is presented</td><td class="ok">✅ Thai gayu</td><td>Amount vagar Accept nahi.</td><td class="small">→ &quot;Accept is possible only after the Amount is given.&quot;</td></tr>
+</table></div>
+<div class="mod" id="Master"><h3>Master</h3><table><tr><th style="width:30%">PDF ma sharat</th><th style="width:14%">Sthiti</th><th>Kai rite karyu / kem baki</th><th style="width:26%">Tapas</th></tr>
+<tr><td>All data must be pinned before one can go ahead</td><td class="wait">⏳ Client na javab pachhi</td><td>Client na javab ni rah: kaya Master (Product, History, Vision, Diagnosis, Travel…)?</td><td class="small">–</td></tr>
+</table></div>
+<h2>Client na javab pachhi shu thase</h2><ol><li><b>Credit:</b> "If there is no credit, order cannot be placed" – credit no arth (Credit Statement Balance ke Credit switch) ane kaya order (khali Order ke Pharmacy, Optical…).</li><li><b>Feedback:</b> "Until feedback is rolled, one cannot go ahead" – aakhi app rokvi ke e j module; badha module ma feedback-pehla form?</li><li><b>Patient Appointment:</b> "updated in real time" – page refresh vagar booked slot aapoaap dekhay?</li><li><b>Blood Collection / Diagnostic Test:</b> "reflected in income" – Income entry khali Accept pachhi j?</li><li><b>Optical Delivery:</b> Delivery II – "Logistic or Quality clear" ma "or" ke "and"; "clear" = Yes?</li><li><b>Counselling:</b> "4 days before surgery" – (a) 4 divas pehla sudhi farajiyat ke (b) 4 divas pehla thi khule; ane save pachhi Admin badli shake?</li><li><b>Pharmacy / Order:</b> available quantity kyathi – Inventory I Balance ke Product master?</li><li><b>Space:</b> Date II ni be sharat no chokkas arth.</li><li><b>Space:</b> "Customer ≤ Company" ni tapas kyare (Company Admin pachhi bhare che).</li><li><b>Space:</b> 50,00,000 ni sharat juna record par pan?</li><li><b>Master:</b> kaya Master ma "all data pinned"?</li></ol>
+<h2>Juna data par asar (jani rakhvu)</h2><ul><li><b>Travel:</b> Admin dar vakhte save kare tyare Presentation (navi file ke "Old") farajiyat; juna travel record ma Presentation khali che.</li><li><b>Order:</b> jema Subscribe khali che e juna order edit karva Subscribe pasand karvu padshe.</li><li><b>Optical Lens:</b> file upload thai jay ane pachhi biju field khali hovathi save rokay, to file `assets/docs` ma rahi jay (database ma kai nathi jatu).</li></ul>
+<h2>Kaam vakhte mali juni bhul (lock nathi, haal nathi badli)</h2><ul><li>Sign-up ma Contact number sidho SQL ma jay che (SQL injection nu jokham); Stakeholder Add ma Email pan.</li><li>Stakeholder no juno Add endpoint koi pan user URL thi vapri shake (Admin tapas nathi).</li><li>Counselling (non-Admin form) ma Australia Antigen / HIV ma "Yes/No", jyare database "Positive/Negative" le che.</li></ul>
+<p class="small">Kai commit nathi karyu.</p></div></body></html>

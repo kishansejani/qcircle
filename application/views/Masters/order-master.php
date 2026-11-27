@@ -47,7 +47,7 @@
 
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
             <?php echo form_label('Quantity ', 'o_p_qty'); ?> 
-            <?php echo form_input(array("name"=>"o_p_qty", "id"=>"o_p_qty", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"2"));?>
+            <?php echo form_input(array("name"=>"o_p_qty", "id"=>"o_p_qty", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "data-parsley-min"=>"1", "tabindex"=>"2"));?>
         </div>  
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">
             <?php echo form_label('Amount', 'o_p_amount'); ?>
@@ -207,8 +207,10 @@
                                                     <th>Amount</th>
                                                     <th>Subscribe</th> 
                                                     <th>Accept</th>  
-                                                    <th>Feedback</th>  
-                                                    <th>Delete</th>  
+<?php if(rule_can_view('Administrator')) { /* QB1 - Order: Feedback is viewed by the Administrator */ ?>
+                                                    <th>Feedback</th>
+<?php } ?>
+                                                    <th>Action</th>  
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -220,6 +222,10 @@
                         </div> 
                     </div> 
                 </div>     
+    <script>
+        // QB1 - Order: Feedback column for the Administrator only.
+        var ORDER_SHOW_FEEDBACK = <?php echo rule_can_view('Administrator') ? 'true' : 'false'; ?>;
+    </script>
     <?php $this->load->view('include/footer'); ?>  
     <script src="<?php echo base_url(); ?>assets/libs/bootstrap-rating/bootstrap-rating.min.js"></script>
     <script src="<?php echo base_url(); ?>assets/js/pages/rating-init.js"></script>

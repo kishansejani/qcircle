@@ -23,14 +23,17 @@ $(document).ready(function ()
             "type": "POST"
         },
         //Set column definition initialisation properties.
-        "columnDefs": [{
+        "columnDefs": (typeof QUALITY_HAS_ACTION === 'undefined' || QUALITY_HAS_ACTION) ? [{
             "targets": [-1],
-            "orderable": false, //set not orderable            
-        }, ],
+            "orderable": false, //set not orderable
+        }, ] : [],
 
-        "fnInitComplete": function () 
-        { 
-            $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
+        "fnInitComplete": function ()
+        {
+            // Add: Producer only (QB3 - Milk - Quality).
+            if (typeof QUALITY_CAN_ADD === 'undefined' || QUALITY_CAN_ADD) {
+                $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
+            }
         },
 
     });
@@ -52,9 +55,40 @@ function add_data()
     save_method = 'add';
     $('#form').parsley().reset();
     $('#form')[0].reset();
+    $('[name="mq_id"]').val('');
     $(".modal-title").html('Add New');
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
+}
+
+// Edit: employee 30 only (QB3 - Milk - Quality).
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $(".modal-title").html('Edit');
+    $('#submit').attr('disabled', false);
+    $("#submit").html('Update');
+    $.ajax({
+        url: BASEURL + 'milk-quality/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('[name="mq_id"]').val(data.mq_id);
+            $('[name="mq_fat"]').val(data.mq_fat);
+            $('[name="mq_taste"]').val(data.mq_taste);
+            $('[name="mq_smell"]').val(data.mq_smell);
+            $('[name="mq_colour"]').val(data.mq_colour);
+            $('[name="mq_viscosity"]').val(data.mq_viscosity);
+            $('[name="mq_clean"]').val(data.mq_clean);
+            $('[name="mq_seal"]').val(data.mq_seal);
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 }
  
 
@@ -113,6 +147,12 @@ $('#form').submit(function (e)
                         $(".alert-danger").fadeOut(1000);
                     }, 10000);
                 }
+            },
+            error: function (jqXHR) {
+                // Refused by the server (e.g. a field is empty): keep the form open and show why.
+                $('#submit').text(save_method == 'add' ? 'Save' : 'Update');
+                $('#submit').attr('disabled', false);
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');
             }
         });
         return false;
@@ -132,6 +172,10 @@ function mq_verification(id)
             } else {
                 alert('Status Update Fail');
             }
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
+            reload_table();
         }
     });
 }  

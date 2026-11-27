@@ -12,6 +12,12 @@ class Products extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Products_Model');
         $this->load->model('Products_Model','category'); 
+        // Master 1 - Product: every field (Name, Unit, Rate, Delete, Status, Vertical, Good Service Tax, Order) is Add / Edit / View "Administrator".
+        // Nobody else opens the page or calls its endpoints (product dropdowns elsewhere come from the Common model).
+        if(!is_admin_user())
+        {
+            show_error('You are not allowed to open Product.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -35,13 +41,13 @@ class Products extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;
-            $row[] = $category->vertical;
-            $row[] = $category->p_name;
-            $row[] = $category->p_price2;
-            $row[] = $category->p_price;
-            $row[] = $category->p_unit;
-            $row[] = $category->p_gst;
-            $row[] = $category->p_qty;
+            $row[] = html_escape($category->vertical);
+            $row[] = html_escape($category->p_name);
+            $row[] = html_escape($category->p_price2);
+            $row[] = html_escape($category->p_price);
+            $row[] = html_escape($category->p_unit);
+            $row[] = html_escape($category->p_gst);
+            $row[] = html_escape($category->p_qty);
             $url = base_url();  
             if($category->status == '1')
                 $row[] = '<a class="active-btn" href="javascript:void(0)" onclick="status_deactive('."'".$category->p_id."'".')"><span class="badge badge-success">Active</span></a>';   

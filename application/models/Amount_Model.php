@@ -15,7 +15,10 @@ class Amount_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 		 
-		$column = array('t.add_date','sh.s_name','t.s_amount_1_cust','t.s_amount_1_comp','t.s_id','l.p_name','t.s_amount_2_comp','t.s_id','t.s_date_2','t.s_presentation','t.s_id');	
+		// Same order as the list columns (QC1 - Profit); Feedback is a column for the Administrator only.
+		$column = array('t.add_date','sh.s_name','sh.s_code','l.p_name','t.s_amount_1_cust','t.s_amount_1_comp','t.s_id','t.s_id','t.s_amount_2_comp','t.s_id','t.s_date_2','t.s_presentation');
+		if(rule_can_view('Administrator')) $column[] = 't.s_feedback';
+		$column[] = 't.s_id';	
 		$this->db->select('t.*, l.p_name, sh.s_name, sh.s_code') 
 		->from(TBL_SPACE . ' t')     
 		->join(TBL_PRODUCTS . ' l', 'l.p_id = t.s_company_name', 'LEFT')  
@@ -33,7 +36,8 @@ class Amount_Model extends CI_Model {
 		
 		if(isset($_REQUEST['order'])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $order_col = (int) $_REQUEST['order']['0']['column'];
+		   $this->db->order_by(isset($column[$order_col]) ? $column[$order_col] : 't.s_id', $_REQUEST['order']['0']['dir'] === 'asc' ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{
@@ -103,6 +107,15 @@ class Amount_Model extends CI_Model {
 	{
 		$this->db->insert($this->table3, $data);
 		return $this->db->insert_id();
+	}
+
+	// Income entry written by Amount::ajax_add for this record (vertical SE).
+	public function update_income($s_id, $data)
+	{
+		$this->db->where('im_vertical_short_code', "SE");
+		$this->db->where('im_unique_id', $s_id);
+		$this->db->update($this->table3, $data);
+		return $this->db->affected_rows();
 	}
 
 	public function delete_income_by_id($id)

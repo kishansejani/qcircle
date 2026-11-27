@@ -52,52 +52,34 @@
                                                 </div> 
                                             </div> 
                                         </div>   
-<?php $u_type = $this->session->userdata('u_type');     ?>                                          
                                         <style type="text/css">
-<?php   if($u_type == 'Admin')  { ?>  
                                             #data_info tbody tr td { text-transform: capitalize; }
                                             #data_info tbody tr td:nth-child(1) { width:15%  }
-                                            #data_info tbody tr td:nth-child(2) { width:5% }
+                                            #data_info tbody tr td:nth-child(2) { width:8% }
                                             #data_info tbody tr td:nth-child(3) { width:15% }
-                                            #data_info tbody tr td:nth-child(4) { width:10% }  
-                                            #data_info tbody tr td:nth-child(5) { width:15% }  
-                                            #data_info tbody tr td:nth-child(6) { width:15% }  
-                                            #data_info tbody tr td:nth-child(7) { width:15% }  
-                                            /*#data_info tbody tr td:nth-child(8) { width:5%; text-align: center; }  */
-                                            #data_info tbody tr td:nth-child(8) { width:5% }   
-                                            #data_info tbody tr td:nth-child(9) { width:5% }   
-                                            #data_info tbody tr td{overflow-wrap: break-word; white-space: normal;} 
-                                            #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1) { text-align: left; } 
-<?php } else { ?>    
-                                            #data_info tbody tr td { text-transform: capitalize; }
-                                            #data_info tbody tr td:nth-child(1) { width:20%  }
-                                            #data_info tbody tr td:nth-child(2) { width:10% }
-                                            #data_info tbody tr td:nth-child(3) { width:20% }
-                                            #data_info tbody tr td:nth-child(4) { width:10% }  
-                                            #data_info tbody tr td:nth-child(5) { width:10% }  
-                                            #data_info thead tr th:nth-child(6), #data_info tbody tr td:nth-child(6) { width:15%; text-align: left;}  
-                                            /*#data_info tbody tr td:nth-child(7) { width:10%; text-align: left;}  */
-                                            #data_info thead tr th:nth-child(7), #data_info tbody tr td:nth-child(7) { width:10%; text-align: center; }   
-                                            #data_info tbody tr td{overflow-wrap: break-word; white-space: normal;} 
-                                            #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1) 
-                                             { text-align: left; } 
-<?php } ?>                                               
+                                            #data_info tbody tr td:nth-child(4) { width:10% }
+                                            #data_info tbody tr td:nth-child(5) { width:15% }
+                                            #data_info tbody tr td:nth-child(6) { width:10% }
+                                            #data_info tbody tr td{overflow-wrap: break-word; white-space: normal;}
+                                            #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1) { text-align: left; }
+                                            #data_info thead tr th:last-child, #data_info tbody tr td:last-child { width:6%; text-align: center; }
                                         </style>
                                         <table id="data_info" class="table table-bordered dt-responsive nowrap">
                                             <thead>
                                                 <tr>
-                                                    <th>Name</th> 
-                                                    <th>Identification</th> 
+                                                    <th>Name</th>
+                                                    <th>Identification</th>
                                                     <th>Product</th>
                                                     <th>Amount</th>
                                                     <th>Mode</th>
-                                                    <!-- <th>Credit</th>  -->
-                                                    <th>Date</th> 
+                                                    <th>Date</th>
+<?php if(is_credit_team() || is_admin_user()) { /* Q2 - Credit: Credit column for employees Q2_CREDIT_TEAM (and the Administrator, view only) */ ?>
                                                     <th>Credit</th>
+<?php } ?>
+<?php if(is_admin_user()) { /* Q2 - Credit: Verification for the Administrator only */ ?>
                                                     <th>Verified</th>
-<?php   if($u_type == 'Admin')  { ?>   
+<?php } ?>
                                                     <th class="text-center">Action</th>
-<?php } ?>  
                                                 </tr>
                                             </thead>
                                             <tbody>

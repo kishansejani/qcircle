@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q Circle: Implementation Plan for Notifications, Access Control, Logs and Feedback</title>
+<style>
+  :root{
+    --ink:#1f2933; --muted:#5f6b7a; --line:#dde3ea; --bg:#f6f8fa; --card:#ffffff;
+    --blue:#2563eb; --blue-bg:#eaf1ff; --green:#15803d; --green-bg:#e8f6ee;
+    --amber:#b45309; --amber-bg:#fff5e6; --red:#b91c1c; --red-bg:#fdecec; --violet:#6d28d9; --violet-bg:#f1ebff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  .wrap{display:grid;grid-template-columns:270px 1fr;max-width:1320px;margin:0 auto}
+  nav{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--line);background:#fff}
+  nav h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+  nav a{display:block;color:var(--ink);text-decoration:none;padding:5px 8px;border-radius:6px;font-size:14px}
+  nav a:hover{background:var(--blue-bg);color:var(--blue)}
+  nav a.sub{padding-left:22px;font-size:13px;color:var(--muted)}
+  main{padding:36px 48px 80px;min-width:0}
+  header.title{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:14px;padding:30px 34px;margin-bottom:28px}
+  header.title h1{margin:0 0 6px;font-size:28px}
+  header.title p{margin:0;opacity:.9}
+  .meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;opacity:.9}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px 30px;margin-bottom:22px}
+  h2{margin:0 0 14px;font-size:22px}
+  h3{margin:24px 0 10px;font-size:17px}
+  h4{margin:18px 0 6px;font-size:15px}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  code{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;background:#f1f4f8;border:1px solid #e3e8ef;border-radius:4px;padding:1px 5px}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow:auto;font-size:13px;line-height:1.5}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f3f6fa;font-weight:600}
+  tr:nth-child(even) td{background:#fbfcfd}
+  .callout{border-left:4px solid var(--blue);background:var(--blue-bg);padding:12px 16px;border-radius:8px;margin:14px 0}
+  .callout.warn{border-color:var(--amber);background:var(--amber-bg)}
+  .callout.risk{border-color:var(--red);background:var(--red-bg)}
+  .callout.ok{border-color:var(--green);background:var(--green-bg)}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:4px}
+  .t-new{background:var(--green-bg);color:var(--green)}
+  .t-chg{background:var(--blue-bg);color:var(--blue)}
+  .t-fix{background:var(--red-bg);color:var(--red)}
+  .t-q{background:var(--amber-bg);color:var(--amber)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+  .card h4{margin-top:0}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+  .flow .n{background:#fff;border:1.5px solid var(--blue);color:#1e3a8a;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600}
+  .flow .n.g{border-color:var(--green);color:var(--green)}
+  .flow .n.a{border-color:var(--amber);color:var(--amber)}
+  .flow .n.v{border-color:var(--violet);color:var(--violet)}
+  .flow .arr{color:var(--muted);font-weight:700}
+  .phase{border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow:hidden}
+  .phase .ph{background:#f3f6fa;padding:10px 16px;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+  .phase .pb{padding:10px 18px 14px}
+  .size{font-size:12px;color:var(--muted);font-weight:500}
+  .small{font-size:13px;color:var(--muted)}
+  @media (max-width:1000px){.wrap{grid-template-columns:1fr}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.grid3,.grid2{grid-template-columns:1fr}main{padding:20px}}
+  @media print{nav{display:none}.wrap{display:block}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <h2>Contents</h2>
+  <a href="#summary">1. Executive summary</a>
+  <a href="#today">2. What exists today</a>
+  <a class="sub" href="#today-acl">Access control</a>
+  <a class="sub" href="#today-notif">Notifications</a>
+  <a class="sub" href="#today-logs">Logs</a>
+  <a class="sub" href="#today-fb">Feedback</a>
+  <a href="#live">2b. Live application review</a>
+  <a href="#scope">3. Scope and pilot modules</a>
+  <a href="#acl">4. Access Control design</a>
+  <a href="#notif">5. Notifications design</a>
+  <a href="#logs">6. Logs design</a>
+  <a href="#feedback">7. Feedback module</a>
+  <a href="#interaction">8. How the features interact</a>
+  <a href="#modules">9. Changes per module</a>
+  <a class="sub" href="#m-shared">Shared / core</a>
+  <a class="sub" href="#m-pa">Patient Appointment</a>
+  <a class="sub" href="#m-order">Order and Delivery</a>
+  <a class="sub" href="#m-leave">Leave Master</a>
+  <a class="sub" href="#m-fbmod">Feedback module</a>
+  <a href="#db">10. Database changes</a>
+  <a href="#start">11. How we start (first steps)</a>
+  <a href="#workflow">12. Step-by-step workflow</a>
+  <a href="#testing">13. Testing and acceptance</a>
+  <a href="#deploy">14. Deployment and rollback</a>
+  <a href="#risks">15. Risks and prerequisites</a>
+  <a href="#questions">16. Open questions</a>
+</nav>
+
+<main>
+<header class="title">
+  <h1>Q Circle: Implementation Plan</h1>
+  <p>Notifications · Access Control · Logs · Feedback (review and redesign), piloted on 3 modules</p>
+  <div class="meta">
+    <span>Status: <b>Plan only. Nothing has been implemented.</b></span>
+    <span>Prepared: 25 Nov 2026</span>
+    <span>Codebase: CodeIgniter 3.1.11 · PHP 7.4 · MySQL</span>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="summary">
+  <h2>1. Executive summary</h2>
+  <p>We will add three cross-cutting capabilities to Q Circle and redesign the Feedback module. They will be built as <b>shared core services</b> once and then switched on in <b>three pilot modules</b>:</p>
+  <div class="grid3">
+    <div class="card"><h4>🔐 Access Control</h4>Roles plus fine-grained permissions (for example <code>order.accept</code>), with optional per-user overrides. Every controller action checks a permission on the server. Menus show only what the user is allowed to do.</div>
+    <div class="card"><h4>🔔 Notifications</h4>Each business action (an order is accepted, a patient checks out, a leave is applied for) raises an <i>event</i>. A rules table decides who is notified. Users see the notifications in the header bell and on a Notifications page.</div>
+    <div class="card"><h4>📜 Logs</h4>An append-only activity log records who did what, when and what changed. A record's log <b>is unlocked only after its process is completed</b>, and only for users with the <code>logs.view</code> permission.</div>
+  </div>
+  <p style="margin-top:14px"><b>Feedback</b> today is stored as about 8 separate star-rating columns spread across different tables. Staff can enter or overwrite it at any time. We will move it to one <code>feedback</code> table. The record's customer or patient can submit it <b>only after the process is completed</b>. It is linked to logs and notifications.</p>
+  <p><b>Pilot modules:</b> ① Patient Appointment (check-in → check-out), ② Order Master + Delivery Master (agri/dairy order lifecycle), ③ Leave Master (an HR approval flow). Together they cover a patient process, a customer/commercial process and an internal staff process. All three have a clear "completed" state.</p>
+  <div class="callout warn"><b>Prerequisite:</b> access control is pointless while the login can be bypassed. The audit found SQL injection in login and sign-up, users choosing their own role at sign-up, and plaintext passwords visible to any user. Phase 0 must close these holes first.</div>
+</section>
+
+<!-- 2 -->
+<section id="today">
+  <h2>2. What exists today (findings from the code review)</h2>
+
+  <h3 id="today-acl">2.1 Access control: effectively none</h3>
+  <ul>
+    <li>Every controller checks only <code>session validated == true</code> in its constructor. <b>No controller or action checks role.</b></li>
+    <li>Roles are a free-text <code>stakeholder.s_type</code> (Admin, Personnel, Employee, Doctor, Customer, Supplier). <b>The user chooses it themselves on the sign-up form</b> (<code>Login::register</code>), and any user can change it through <code>stakeholder/ajax_update</code>.</li>
+    <li>The admin menu is hidden only in the view, by <code>header.php:158</code> (<code>user_id==1 &amp;&amp; u_type=='Admin'</code>). Every admin URL still works for any logged-in user.</li>
+    <li>A few models scope lists with <code>u_type=='Admin'</code>. Edit, update, delete and toggle endpoints never check ownership (IDOR).</li>
+  </ul>
+
+  <h3 id="today-notif">2.2 Notifications: placeholder only</h3>
+  <ul>
+    <li>The header bell (<code>views/include/header.php</code> ~lines 48–130) contains the <b>static demo items from the admin template</b> ("Your order is placed", "3 min ago"). It has no table, no controller and no AJAX.</li>
+    <li>PHPMailer is bundled (<code>libraries/Phpmailer_lib.php</code>). Its only user is <code>Login::forgot_password</code>, which is broken: it references undefined tables and has no route.</li>
+  </ul>
+
+  <h3 id="today-logs">2.3 Logs: login/logout only</h3>
+  <ul>
+    <li><code>user_login_attempt</code> (<code>TBL_USER_LOGIN_ATTEMPS</code>) records Login and Logout with IP and type. Nothing in the app displays it.</li>
+    <li>Records carry <code>add_uid</code>/<code>add_date</code> and sometimes <code>update_uid</code>. Each step <b>overwrites</b> <code>update_uid</code>, so earlier history is lost (for example, who accepted and who delivered an order).</li>
+    <li>There is no record of before and after values, and no record of deletes.</li>
+  </ul>
+
+  <h3 id="today-fb">2.4 Feedback: how it works today</h3>
+  <table>
+    <tr><th>Where feedback is captured</th><th>Column</th><th>Set by (endpoint)</th><th>When the UI asks for it</th></tr>
+    <tr><td>Patient Appointment</td><td><code>patient_appointment.pa_feedback</code></td><td><code>Patient_Appointment::ajax_update</code></td><td>A star modal pops up for the <b>staff user</b> right after "patient out"</td></tr>
+    <tr><td>Optical Delivery (lens <i>and</i> frame)</td><td><code>patient_appointment.p_od_feedback</code> (one shared column)</td><td><code>Optical_Delivery::feedback</code></td><td>After delivery</td></tr>
+    <tr><td>Pharmacy (HP / PY)</td><td><code>patient_appointment.p_ph_feedback</code></td><td><code>Pharmacy::feedback</code></td><td>After dispensing</td></tr>
+    <tr><td>Surgery</td><td><code>counselling.sy_feedback</code></td><td><code>Surgery::feedback</code></td><td>Non-admin "surgery-feedback" view</td></tr>
+    <tr><td>Blood Test</td><td><code>blood_test.bt_feedback</code></td><td><code>Blood_Test::feedback</code></td><td>After the report</td></tr>
+    <tr><td>Agri / Dairy order</td><td><code>agri_order.o_p_feedback</code></td><td><code>Order_Master::ajax_update</code></td><td>Any time (not tied to delivery)</td></tr>
+    <tr><td>Travel</td><td><code>travel.t_feedback</code></td><td><code>Preference::ajax_update</code></td><td>Any time</td></tr>
+    <tr><td>Space</td><td><code>space.s_feedback</code></td><td><code>Amount::feedback</code></td><td>Any time</td></tr>
+  </table>
+  <p>The <b>Feedback page</b> (<code>controllers/Feedback.php</code>) lists verticals. For each one it computes an average using a <b>hard-coded chain of <code>if v_id == 2 / 7 / 4 / 11 / 12-14 / 1 / 3 / 5 / 8 / 15-18</code></b> and 2 or more raw queries per row. A details popup lists rating and date.</p>
+  <div class="callout risk"><b>Problems found:</b>
+    <ol>
+      <li>Anyone can submit or overwrite a rating for any record id. There is no check that the process finished or that the giver is the customer.</li>
+      <li>Optical lens and frame share one column, so one rating overwrites the other.</li>
+      <li>There is only a number: no comment, no "who gave it", and no "which staff member it is about".</li>
+      <li>Ratings are not validated. Values outside 1–5 and text are accepted.</li>
+      <li><code>Feedback::get_details</code> has SQL injection (<code>vertical</code>, line 234), and its output is unescaped.</li>
+      <li>Adding a new vertical requires a code change.</li>
+      <li>Nobody is told when feedback, including bad feedback, arrives.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 2b -->
+<section id="live">
+  <h2>2b. Live application review (qcircle.test, logged in as the admin)</h2>
+  <p class="small">This review was read-only. I opened the pages and read their list data; I clicked no Save, Delete, Accept or Forward button.</p>
+  <table>
+    <tr><th>Screen</th><th>What we saw</th><th>What it means for the plan</th></tr>
+    <tr><td>Header bell</td><td>A red badge "3" with the template's demo items: "Your order is placed", "James Lemire", "Your item is shipped", "Salena Layfield".</td><td>Confirms that notifications don't exist yet. The bell markup can be reused; its content must be replaced (§5.2).</td></tr>
+    <tr><td>Menu (admin)</td><td>Seven top menus: Qcircle (16 items), Healthcare (19), Agriculture (4), Space, Travel, Master (with nested History and Vision).</td><td>The menu must become permission-driven. Each item maps to a <code>*.view</code> permission.</td></tr>
+    <tr><td><code>/notifications</code>, <code>/activity-logs</code></td><td>HTTP 404</td><td>These are new pages (§9.1).</td></tr>
+    <tr><td>Patient Appointment</td><td>
+      <ul>
+        <li>Columns: Date · Name · Identification · Time · In · Out · Feedback · Presentation · <b>Forward</b> · Delete. There are 20 appointments.</li>
+        <li>The <b>Forward</b> dropdown offers Diagnostic Test / History / Intraocular Pressure / Refraction II. These are the same first steps as the "Check in" flowchart.</li>
+        <li>A completed visit shows In 11:08 PM, Out 11:08 PM and <b>Feedback 5 recorded in the same minute</b>. Visits without feedback show the literal text <b>"null"</b>.</li>
+        <li>Several appointments belong to the admin's own account, because the patient is always the logged-in user.</li>
+      </ul></td>
+      <td>
+      <ul>
+        <li>The staff member enters feedback immediately on check-out; the patient never gives it. This confirms the redesign in §7.</li>
+        <li>"Forward" is the natural trigger for "patient forwarded to X" notifications and log entries.</li>
+        <li>Reception can't book <i>for</i> a patient today. A <code>pa.create</code> on behalf of a patient needs a patient selector (see Q10).</li>
+      </ul></td></tr>
+    <tr><td>Order</td><td>
+      <ul>
+        <li>There are 33 orders, with columns Date · Name · Identification · Product · Qty · Rate · Amount · Subscribe · Accept · Feedback · Delete.</li>
+        <li><b>Orders with Name "null"</b>: the customer record is missing.</li>
+        <li><b>Feedback 5 on orders</b> with no delivery shown in the order list.</li>
+      </ul></td>
+      <td>
+      <ul>
+        <li>Orphaned orders need a data clean-up before ownership checks (<code>order.view.own</code>) are switched on.</li>
+        <li>Confirms that feedback must be gated by "delivered".</li>
+      </ul></td></tr>
+    <tr><td>Delivery</td><td>There are 32 rows. Accept and Delivered carry <b>identical timestamps</b> (29-09-2026 11:03 PM), so one person clicks both at once. Some rows have neither.</td><td>The pickup step is effectively skipped. Decide whether it is needed (Q11). Logs will show who did each step.</td></tr>
+    <tr><td>Leave</td><td>There are 7 leaves, with columns Date · Name · Substitute · Warning I–III · Delete. <b>There is no status or approval column.</b></td><td>Confirms that the Approve/Reject step (§9.4) is new functionality.</td></tr>
+    <tr><td>Feedback</td><td>
+      <ul>
+        <li>15 verticals, each showing one number, the "Feedback Average". For example: Pulses Retail 3.6, Milk Retail 2.75, Pharmacy 3.43, Optical 5.</li>
+        <li>Verticals with no ratings show <b>0</b> (Space 1A–1C, Travel).</li>
+        <li>There is no count, no date filter and no comments.</li>
+      </ul></td>
+      <td>
+      <ul>
+        <li>"0" reads as a terrible score. The new dashboard shows "No ratings" and the count next to the average.</li>
+        <li>Milk Retail at 2.75 would already trigger the low-rating alert proposed in §5.3.</li>
+      </ul></td></tr>
+  </table>
+</section>
+
+<!-- 3 -->
+<section id="scope">
+  <h2>3. Scope and pilot modules</h2>
+  <table>
+    <tr><th>Pilot</th><th>Why this module</th><th>"Process completed" means</th><th>Feedback?</th></tr>
+    <tr><td><b>① Patient Appointment</b><br><span class="small">controllers/Patient_Appointment.php, models/Patient_Appointment_Model.php, views/Masters/patient-appointment.php, assets/js/custom/patient-appointment.js</span></td><td>Core hospital process, many roles (patient, reception, doctor), feedback already exists</td><td>Patient checked out (<code>pa_out_time</code> set), or appointment cancelled</td><td>Yes, by the patient</td></tr>
+    <tr><td><b>② Order Master + Delivery Master</b><br><span class="small">Order_Master, Delivery_Master (+ models, views, JS)</span></td><td>Clear multi-step lifecycle with different actors (customer, staff, driver), money involved</td><td><code>o_p_delivered = 'Yes'</code>, or order rejected or cancelled</td><td>Yes, by the customer</td></tr>
+    <tr><td><b>③ Leave Master</b><br><span class="small">Leave_Master (+ model, views, leave-master.js)</span></td><td>An internal approval flow that shows permissions and notifications without customers</td><td>Leave approved or rejected (a new status) and the leave date has passed</td><td>No (not applicable)</td></tr>
+  </table>
+  <p>Plus the <b>Feedback module</b> itself, and new shared screens: <i>Roles &amp; Permissions</i>, <i>Notifications</i>, <i>Activity Logs</i>.</p>
+  <p class="small">Out of scope for this phase: the other ~80 modules. The design is generic, so rolling it out to them later is the same small set of steps per module (see §12, Phase 9).</p>
+</section>
+
+<!-- 4 -->
+<section id="acl">
+  <h2>4. Access Control design</h2>
+
+  <h3>4.1 Model: roles + permissions + per-user overrides</h3>
+  <div class="flow"><span class="n">User (stakeholder)</span><span class="arr">→ has one</span><span class="n">Role</span><span class="arr">→ has many</span><span class="n">Permissions</span><span class="arr">± </span><span class="n a">User overrides (grant / deny)</span><span class="arr">=</span><span class="n g">Effective permissions</span></div>
+  <ul>
+    <li><b>Role</b>: a named bundle such as Admin, Receptionist, Doctor, Optometrist, Pharmacist, Personnel, Driver, Customer, Supplier. It replaces the free-text <code>s_type</code>; we keep <code>s_type</code> in sync during the transition.</li>
+    <li><b>Permission</b>: a string key in the form <code>module.action</code>, for example <code>patient_appointment.check_in</code> or <code>order.accept</code>.</li>
+    <li><b>Override</b>: an Admin can grant or deny a single permission to one user. This covers the requirement that "each user should only have the permissions assigned to them".</li>
+    <li><b>Scope</b>: some permissions come in <code>.own</code> and <code>.all</code> variants. For example, <code>order.view.own</code> means a customer sees only their own orders, while <code>order.view.all</code> is for staff.</li>
+  </ul>
+
+  <h3>4.2 How it is enforced</h3>
+  <ol>
+    <li><b>New base controller <code>application/core/MY_Controller.php</code></b>:
+      <ul>
+        <li>performs the login check that each constructor does today;</li>
+        <li>loads the effective permissions once per session and caches them;</li>
+        <li>provides <code>$this->require_permission('order.accept')</code>, which returns HTTP 403 (JSON for AJAX calls, an error page otherwise).</li>
+      </ul>
+      Pilot controllers change from <code>extends CI_Controller</code> to <code>extends MY_Controller</code>.</li>
+    <li><b>Per-action map</b>: each pilot controller declares <code>protected $permissions = ['ajax_add' =&gt; 'order.create', 'o_p_accept' =&gt; 'order.accept', …]</code>. The base controller checks the map automatically before the method runs. A method with no entry is <b>denied by default</b>.</li>
+    <li><b>Ownership checks</b>: for <code>.own</code> permissions, the model loads the record and verifies <code>pa_s_id</code>, <code>add_uid</code> or <code>l_s_id</code> equals the session user. This closes the IDOR holes in the pilot modules.</li>
+    <li><b>Helper <code>can('order.accept')</code></b> for views and JS. Buttons and menu items appear only if they are allowed. This is cosmetic only; the server check is the real one.</li>
+    <li><b>Menu</b>: <code>header.php</code> builds its items from permissions instead of the <code>user_id==1</code> check.</li>
+  </ol>
+
+  <h3>4.3 Admin screens <span class="tag t-new">NEW</span></h3>
+  <ul>
+    <li><b>Roles &amp; Permissions</b>: a matrix of roles (columns) against permissions grouped by module (rows), with checkboxes. Saving writes <code>role_permissions</code> and logs the change.</li>
+    <li><b>User access</b>: in Stakeholder edit, an Admin picks the role and can add per-user overrides. Only users with <code>access.manage</code> can open this.</li>
+    <li><b>Sign-up</b>: the role selector is removed. New accounts get the <b>Customer</b> role and status <i>pending</i> until approved.</li>
+  </ul>
+
+  <h3>4.4 Proposed permission keys (pilots)</h3>
+  <table>
+    <tr><th>Module</th><th>Permissions</th></tr>
+    <tr><td>Patient Appointment</td><td><code>pa.view.own</code> <code>pa.view.all</code> <code>pa.create</code> <code>pa.check_in</code> <code>pa.check_out</code> <code>pa.cancel</code> <code>pa.delete</code> <code>pa.logs.view</code></td></tr>
+    <tr><td>Order / Delivery</td><td><code>order.view.own</code> <code>order.view.all</code> <code>order.create</code> <code>order.accept</code> <code>order.reject</code> <code>order.cancel.own</code> <code>order.delete</code> <code>delivery.view</code> <code>delivery.pickup</code> <code>delivery.complete</code> <code>order.logs.view</code></td></tr>
+    <tr><td>Leave</td><td><code>leave.apply</code> <code>leave.view.own</code> <code>leave.view.all</code> <code>leave.approve</code> <code>leave.warn</code> <code>leave.substitute</code> <code>leave.logs.view</code></td></tr>
+    <tr><td>Feedback</td><td><code>feedback.give.own</code> <code>feedback.record_on_behalf</code> <code>feedback.view.summary</code> <code>feedback.view.details</code> <code>feedback.respond</code></td></tr>
+    <tr><td>System</td><td><code>access.manage</code> <code>logs.view.all</code> <code>notifications.rules.manage</code></td></tr>
+  </table>
+
+  <h3>4.5 Default role matrix (to confirm with the client)</h3>
+  <table>
+    <tr><th>Permission</th><th>Admin</th><th>Receptionist</th><th>Doctor</th><th>Personnel</th><th>Driver</th><th>Customer / Patient</th></tr>
+    <tr><td>pa.create</td><td>✔</td><td>✔</td><td></td><td></td><td></td><td>✔ (own)</td></tr>
+    <tr><td>pa.check_in / check_out</td><td>✔</td><td>✔</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>pa.view</td><td>all</td><td>all</td><td>all (assigned)</td><td></td><td></td><td>own</td></tr>
+    <tr><td>order.create</td><td>✔</td><td></td><td></td><td></td><td></td><td>✔</td></tr>
+    <tr><td>order.accept / reject</td><td>✔</td><td></td><td></td><td>✔</td><td></td><td></td></tr>
+    <tr><td>delivery.pickup / complete</td><td>✔</td><td></td><td></td><td></td><td>✔</td><td></td></tr>
+    <tr><td>leave.apply</td><td></td><td>✔</td><td>✔</td><td>✔</td><td>✔</td><td></td></tr>
+    <tr><td>leave.approve / warn</td><td>✔</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>feedback.give.own</td><td></td><td></td><td></td><td></td><td></td><td>✔</td></tr>
+    <tr><td>feedback.view.summary</td><td>✔</td><td></td><td>✔</td><td></td><td></td><td></td></tr>
+    <tr><td>*.logs.view (after completion)</td><td>✔</td><td>✔ (PA)</td><td>✔ (PA)</td><td>✔ (order)</td><td></td><td></td></tr>
+    <tr><td>access.manage</td><td>✔</td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+</section>
+
+<!-- 5 -->
+<section id="notif">
+  <h2>5. Notifications design</h2>
+  <h3>5.1 Event → rule → recipients → notification</h3>
+  <div class="flow"><span class="n">Module action succeeds</span><span class="arr">→</span><span class="n v">Event raised<br><span class="small">order.accepted</span></span><span class="arr">→</span><span class="n">Rules lookup<br><span class="small">notification_rules</span></span><span class="arr">→</span><span class="n">Resolve recipients<br><span class="small">roles / record owner / assignee</span></span><span class="arr">→</span><span class="n a">Permission filter</span><span class="arr">→</span><span class="n g">Insert rows in <code>notifications</code></span></div>
+  <ul>
+    <li><b>New library <code>libraries/Notifier.php</code></b>: <code>$this-&gt;notifier-&gt;event('order.accepted', ['record_id'=&gt;$id, 'module'=&gt;'order', 'actor'=&gt;$uid, 'data'=&gt;[…]])</code>.</li>
+    <li><b>Rules table</b>: for each event, the recipients can be:
+      <ul>
+        <li><i>roles</i> (for example all users with <code>order.accept</code>);</li>
+        <li><i>record owner</i> (the customer or patient);</li>
+        <li><i>assignee</i> (doctor, substitute, driver);</li>
+        <li><i>specific users</i>.</li>
+      </ul>
+      It also holds the title and message templates, for example <code>Order #{id} for {product} was accepted</code>. An Admin can edit the templates and turn rules on or off.</li>
+    <li><b>Permission filter</b>: a recipient is notified only if they could open the record. This is the link between notifications and access control.</li>
+    <li>The actor is not notified about their own action.</li>
+    <li>Notifications are written in the <b>same DB transaction</b> as the business change, so a failed action never sends a notification.</li>
+  </ul>
+
+  <h3>5.2 Delivery to the user</h3>
+  <ul>
+    <li><b>Header bell</b> <span class="tag t-chg">CHANGE</span>: replaces the static template items.
+      <ul>
+        <li>The unread count badge, plus the latest 10 items, are loaded from <code>notifications/unread</code>.</li>
+        <li>It polls every 60 seconds; there is no websocket because the hosting is cPanel.</li>
+        <li>Clicking an item opens the record's URL and marks it read.</li>
+        <li>A "Mark all read" button is included.</li>
+      </ul></li>
+    <li><b>Notifications page</b> <span class="tag t-new">NEW</span>: the full list with filters (module, read/unread, date) and pagination.</li>
+    <li><b>Email (optional, phase 2)</b>: rules can have <code>send_email=1</code>. The email is queued and sent with the bundled PHPMailer, using SMTP settings from config, not the database.</li>
+  </ul>
+
+  <h3>5.3 Event catalogue for the pilots</h3>
+  <table>
+    <tr><th>Event</th><th>Raised when</th><th>Notified</th></tr>
+    <tr><td>pa.booked</td><td>Appointment created</td><td>Reception (pa.check_in), assigned doctor</td></tr>
+    <tr><td>pa.checked_in</td><td>Patient checked in</td><td>Assigned doctor</td></tr>
+    <tr><td>pa.checked_out</td><td>Patient checked out (completed)</td><td>Patient: "Visit complete, please rate your visit"</td></tr>
+    <tr><td>pa.cancelled</td><td>Appointment cancelled or deleted</td><td>Patient, doctor</td></tr>
+    <tr><td>order.placed</td><td>Order created</td><td>Users with order.accept</td></tr>
+    <tr><td>order.accepted / order.rejected</td><td>Staff decision</td><td>Customer; drivers (on accept)</td></tr>
+    <tr><td>delivery.picked_up</td><td>Driver accepted the delivery</td><td>Customer</td></tr>
+    <tr><td>delivery.completed</td><td>Delivered (completed)</td><td>Customer: "Delivered, please rate"; order staff</td></tr>
+    <tr><td>leave.applied</td><td>Leave applied</td><td>Users with leave.approve</td></tr>
+    <tr><td>leave.substitute_offered</td><td>Colleague volunteers</td><td>Applicant</td></tr>
+    <tr><td>leave.approved / leave.rejected</td><td>Admin decision (completed)</td><td>Applicant, substitute</td></tr>
+    <tr><td>leave.warning_issued</td><td>Warning 1/2/3 set</td><td>Employee</td></tr>
+    <tr><td>feedback.received</td><td>Feedback submitted</td><td>Module managers (feedback.view.details)</td></tr>
+    <tr><td>feedback.low_rating</td><td>Rating ≤ 2</td><td>Admin (high priority)</td></tr>
+    <tr><td>access.changed</td><td>A user's role or permissions changed</td><td>That user</td></tr>
+  </table>
+</section>
+
+<!-- 6 -->
+<section id="logs">
+  <h2>6. Logs design</h2>
+  <div class="callout"><b>Requirement:</b> "Access to logs should be available only after the relevant process has been completed."<br>
+  <b>Interpretation used in this plan:</b> logs are <i>recorded</i> from the very first action, but a record's log can only be <i>viewed</i> once that record's process is complete, and only by users with that module's <code>logs.view</code> permission. Administrators with <code>logs.view.all</code> follow the same rule; an "override" option for audits is listed as an open question.</div>
+
+  <h3>6.1 What is logged</h3>
+  <ul>
+    <li><b>Every state-changing action</b> in a pilot module: create, update, status change, delete, and feedback.</li>
+    <li>Each entry stores: module, record id, action, the actor's id and role, <b>old values and new values (JSON, changed fields only)</b>, IP, user agent and time.</li>
+    <li><b>Security events</b>: login, logout, failed login, permission denied (HTTP 403), and access-rights changes. Login and logout move from <code>user_login_attempt</code> into the same log; the old table is kept read-only.</li>
+    <li>The log is <b>append-only</b>: there is no edit or delete endpoint, and the DB user for the app gets no UPDATE/DELETE on this table where the hosting allows it.</li>
+  </ul>
+
+  <h3>6.2 "Completed" gate</h3>
+  <p>Each pilot model implements <code>is_process_completed($id)</code>:</p>
+  <table>
+    <tr><th>Module</th><th>Completed when</th></tr>
+    <tr><td>Patient Appointment</td><td><code>pa_out_time IS NOT NULL</code> or status = cancelled</td></tr>
+    <tr><td>Order</td><td><code>o_p_delivered='Yes'</code> or status rejected/cancelled</td></tr>
+    <tr><td>Leave</td><td><code>l_status IN ('Approved','Rejected')</code> and the leave date is in the past</td></tr>
+  </table>
+  <p>For speed, the library also stores a <code>process_completed_at</code> marker in <code>activity_log_process</code> when the completing event fires. The log viewer checks this marker.</p>
+
+  <h3>6.3 Viewing logs <span class="tag t-new">NEW</span></h3>
+  <ul>
+    <li><b>Record timeline</b>: a "History" button on each row. It is shown and allowed only when the process is completed <i>and</i> the user has the permission. It opens a timeline: action, who, when, and what changed.</li>
+    <li><b>Activity Logs page</b>: filters by module, user, action and date. It lists only entries whose process is completed. The lock icon on still-open processes shows "Available after completion".</li>
+    <li>Export to CSV for users with <code>logs.view.all</code>.</li>
+    <li>Viewing a log is itself logged (<code>logs.viewed</code>).</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="feedback">
+  <h2>7. Feedback module: target design</h2>
+  <h3>7.1 Rules</h3>
+  <ol>
+    <li>Feedback can be given <b>only after the process is completed</b>, using the same <code>is_process_completed()</code> as the logs.</li>
+    <li><b>Only the record's customer or patient</b> can give it (<code>feedback.give.own</code>). Reception can record it on the customer's behalf only with <code>feedback.record_on_behalf</code>, and that is flagged in the record.</li>
+    <li><b>One feedback per record per giver.</b> It can be edited within 24 hours (configurable); after that it is locked.</li>
+    <li>It contains a rating from 1 to 5 (validated on the server) and an optional comment of up to 1000 characters, escaped on output.</li>
+    <li>It can optionally be about a staff member (for example the doctor or driver) so feedback can be reported per person.</li>
+  </ol>
+
+  <h3>7.2 Flow</h3>
+  <div class="flow"><span class="n">Process completed</span><span class="arr">→</span><span class="n v">Notification: "Please rate"</span><span class="arr">→</span><span class="n">Customer opens record → star form</span><span class="arr">→</span><span class="n a">Checks: permission · owner · completed · not yet rated</span><span class="arr">→</span><span class="n g">Save in <code>feedback</code></span><span class="arr">→</span><span class="n">Log entry</span><span class="arr">→</span><span class="n v">Notify managers (low rating → Admin)</span></div>
+
+  <h3>7.3 Feedback dashboard (rebuilt Feedback page)</h3>
+  <ul>
+    <li>Reads only the new <code>feedback</code> table, grouped by vertical and module in <b>one query</b>. The hard-coded <code>v_id</code> chain is removed.</li>
+    <li>Columns: vertical, number of ratings, average, a 1–5 distribution, and the latest date. Filters: date range, module, staff member.</li>
+    <li>The details popup lists individual feedback (date, rating, comment, customer name if permitted). It is built with escaped output and replaces the SQL-injectable <code>get_details</code>.</li>
+    <li>Optional: managers can reply to a feedback (<code>feedback.respond</code>). The reply notifies the customer.</li>
+  </ul>
+
+  <h3>7.4 Migration of existing ratings</h3>
+  <ul>
+    <li>A one-time migration copies the existing values into <code>feedback</code>: <code>pa_feedback</code>, <code>p_od_feedback</code>, <code>p_ph_feedback</code>, <code>sy_feedback</code>, <code>bt_feedback</code>, <code>o_p_feedback</code>, <code>t_feedback</code> and <code>s_feedback</code>. Each keeps its date, with <code>source='legacy'</code> and the giver unknown.</li>
+    <li>For pilot modules, the old columns stop being written. Non-pilot modules keep writing the old columns until they are migrated, and a nightly sync or view keeps the dashboard complete.</li>
+    <li>Optical lens and frame ratings cannot be separated for old data, because both used one column. New data is stored separately.</li>
+  </ul>
+</section>
+
+<!-- 8 -->
+<section id="interaction">
+  <h2>8. How the features interact</h2>
+  <p>All four features plug into <b>one pipeline</b> that every pilot action goes through:</p>
+<pre>
+ HTTP request (e.g. POST order-master/o_p_accept/42)
+   │
+   ├─1─ MY_Controller: logged in?  ──no──► redirect / 401
+   ├─2─ ACCESS CONTROL: has 'order.accept'? owns/may touch record 42? ──no──► 403 + LOG(permission_denied)
+   │
+   ├─3─ BEGIN TRANSACTION
+   │      ├─ business change (o_p_accept = 'Yes')
+   │      ├─ LOG: activity_log (actor, old → new)
+   │      ├─ NOTIFY: event 'order.accepted' → rules → recipients
+   │      │            └─ recipients filtered by ACCESS CONTROL (can they view order 42?)
+   │      └─ if this action COMPLETES the process:
+   │             ├─ mark process completed → LOGS for record 42 become viewable
+   │             └─ NOTIFY customer "please give FEEDBACK"
+   │    COMMIT
+   │
+   └─4─ JSON response to the page
+
+ Later: customer submits FEEDBACK
+   ├─ ACCESS CONTROL: feedback.give.own + is owner
+   ├─ completed? (same gate as LOGS) + not yet rated
+   ├─ save feedback  → LOG(feedback.created)
+   └─ NOTIFY managers (rating ≤ 2 → Admin alert)
+</pre>
+  <table>
+    <tr><th></th><th>Access Control</th><th>Notifications</th><th>Logs</th><th>Feedback</th></tr>
+    <tr><th>Access Control</th><td>-</td><td>Decides who may <i>receive</i> each notification</td><td>Decides who may <i>view</i> logs; denials are logged</td><td>Decides who may give or view feedback</td></tr>
+    <tr><th>Notifications</th><td>Rights changes notify the user</td><td>-</td><td>Every notified event is also logged</td><td>Completion asks for feedback; new or low feedback alerts managers</td></tr>
+    <tr><th>Logs</th><td>Records rights changes and 403s</td><td>Share the same event names</td><td>-</td><td>Feedback actions are logged; both use the same "completed" gate</td></tr>
+    <tr><th>Feedback</th><td>Owner-only</td><td>Triggers manager alerts</td><td>Unlocked at the same moment as logs</td><td>-</td></tr>
+  </table>
+  <p class="small">Implementation detail: a single helper <code>$this-&gt;events-&gt;fire('order.accepted', $ctx)</code> writes the log entry and calls the Notifier, so modules make one call instead of two.</p>
+</section>
+
+<!-- 9 -->
+<section id="modules">
+  <h2>9. Changes required per module</h2>
+
+  <h3 id="m-shared">9.1 Shared / core (new and changed files)</h3>
+  <table>
+    <tr><th>File</th><th>Type</th><th>Change</th></tr>
+    <tr><td><code>application/core/MY_Controller.php</code></td><td><span class="tag t-new">NEW</span></td><td>Login check, permission loading and cache, <code>require_permission()</code>, action-map enforcement, 403 handling</td></tr>
+    <tr><td><code>libraries/Acl.php</code> + <code>models/Acl_model.php</code></td><td><span class="tag t-new">NEW</span></td><td>Effective permissions = role + overrides; <code>can()</code>; ownership helpers</td></tr>
+    <tr><td><code>libraries/Notifier.php</code> + <code>models/Notification_model.php</code></td><td><span class="tag t-new">NEW</span></td><td>Event → rules → recipients → insert; unread/list/mark-read queries</td></tr>
+    <tr><td><code>libraries/Activity_log.php</code> + <code>models/Activity_log_model.php</code></td><td><span class="tag t-new">NEW</span></td><td>Write entries with diffs, the completed marker, viewer queries</td></tr>
+    <tr><td><code>libraries/Events.php</code></td><td><span class="tag t-new">NEW</span></td><td>A single <code>fire()</code> that calls Activity_log and Notifier</td></tr>
+    <tr><td><code>models/Feedback_model.php</code></td><td><span class="tag t-chg">REWRITE</span></td><td>CRUD on the new <code>feedback</code> table, the dashboard aggregate query</td></tr>
+    <tr><td><code>controllers/Notifications.php</code>, <code>Access.php</code> (roles), <code>Activity_logs.php</code></td><td><span class="tag t-new">NEW</span></td><td>The pages and AJAX endpoints described above</td></tr>
+    <tr><td><code>views/include/header.php</code></td><td><span class="tag t-chg">CHANGE</span></td><td>A live notification bell; menu driven by <code>can()</code> instead of <code>user_id==1</code></td></tr>
+    <tr><td><code>views/include/footer.php</code> + <code>assets/js/custom/notifications.js</code></td><td><span class="tag t-new">NEW</span></td><td>Bell polling, mark-read, and a CSRF token on every AJAX call</td></tr>
+    <tr><td><code>helpers/define_helper.php</code></td><td><span class="tag t-chg">CHANGE</span></td><td>New <code>TBL_*</code> constants</td></tr>
+    <tr><td><code>config/config.php</code></td><td><span class="tag t-chg">CHANGE</span></td><td>Turn on <code>csrf_protection</code>, httponly cookies, a strong <code>encryption_key</code>, and the <code>migration</code> config</td></tr>
+    <tr><td><code>config/routes.php</code></td><td><span class="tag t-chg">CHANGE</span></td><td>Routes for the new pages; remove dead routes of pilot modules</td></tr>
+    <tr><td><code>controllers/Login.php</code>, <code>Login_model.php</code>, <code>views/Login/Before/register.php</code></td><td><span class="tag t-fix">FIX</span></td><td>Parameterized queries, <code>password_hash</code>, no plaintext <code>s_p_v</code>, no role choice at sign-up, login and failed-login events</td></tr>
+    <tr><td><code>controllers/Stakeholder.php</code>, <code>Personnel.php</code></td><td><span class="tag t-fix">FIX</span></td><td>Stop exposing <code>s_p_v</code>; role changes only via <code>access.manage</code>; protected by permissions</td></tr>
+  </table>
+
+  <h3 id="m-pa">9.2 Pilot ① Patient Appointment</h3>
+  <div class="grid2">
+    <div class="card"><h4>Access control</h4><ul>
+      <li>The controller extends MY_Controller, with the action map: <code>index/ajax_list</code> → <code>pa.view.*</code>, <code>ajax_add</code> → <code>pa.create</code>, <code>patient_in</code> → <code>pa.check_in</code>, <code>patient_out</code> → <code>pa.check_out</code>, <code>ajax_delete</code> → <code>pa.delete</code>.</li>
+      <li>List scoping: a patient sees only their own rows; a doctor sees rows where <code>pa_doctor</code> = self.</li>
+      <li>The action buttons in the list (iop, history, refraction, counselling, diagnostic test) are rendered only for roles that may use them.</li>
+    </ul></div>
+    <div class="card"><h4>Notifications</h4><ul>
+      <li><code>ajax_add</code> → pa.booked</li>
+      <li><code>patient_in</code> → pa.checked_in</li>
+      <li><code>patient_out</code> → pa.checked_out (completes the process and asks for feedback)</li>
+      <li><code>ajax_delete</code> → pa.cancelled</li>
+    </ul></div>
+    <div class="card"><h4>Logs</h4><ul>
+      <li>Log every action listed above, with diffs.</li>
+      <li><code>is_process_completed()</code> = <code>pa_out_time</code> set or cancelled.</li>
+      <li>A "History" button on completed rows.</li>
+    </ul></div>
+    <div class="card"><h4>Feedback</h4><ul>
+      <li>Remove the staff star popup after "patient out" (<code>patient-appointment.js</code> ~line 298) and the open <code>ajax_update</code> that writes <code>pa_feedback</code>.</li>
+      <li>The patient sees "Rate this visit" on their completed appointment, which goes to the shared feedback endpoint.</li>
+      <li>Reception may record on the patient's behalf only with that permission.</li>
+    </ul></div>
+  </div>
+  <p><span class="tag t-fix">FIX needed for the pilot</span> Every PA action currently sets <code>pa_publish=0</code>, which hides the row so check-out becomes unreachable. Other fixes: the double-booking check never fires; income is linked to the "latest pa_id" instead of <code>insert_id()</code>; SQL injection at line 197; unescaped cell output.</p>
+
+  <h3 id="m-order">9.3 Pilot ② Order Master + Delivery Master</h3>
+  <div class="grid2">
+    <div class="card"><h4>Access control</h4><ul>
+      <li>Customer: <code>order.create</code>, <code>order.view.own</code>, and <code>order.cancel.own</code> only until the order is accepted.</li>
+      <li>Staff: <code>order.view.all</code>, <code>order.accept</code>/<code>reject</code>.</li>
+      <li>Driver: <code>delivery.view</code> (accepted orders only), <code>delivery.pickup</code>, <code>delivery.complete</code>.</li>
+      <li>Restore the commented-out owner filter (<code>Order_Master_Model.php:87-91</code>) as the <code>.own</code> scope.</li>
+    </ul></div>
+    <div class="card"><h4>Notifications</h4><ul>
+      <li><code>ajax_add</code> → order.placed</li>
+      <li><code>o_p_accept</code> → order.accepted (new: order.rejected)</li>
+      <li><code>o_p_delivered_accept</code> → delivery.picked_up</li>
+      <li><code>o_p_delivered</code> → delivery.completed (completes the process and asks for feedback)</li>
+    </ul></div>
+    <div class="card"><h4>Logs</h4><ul>
+      <li>Log each step. This fixes the lost history caused by <code>update_uid</code> being overwritten: the log keeps who accepted, who picked up and who delivered.</li>
+      <li>Completed = delivered, rejected or cancelled.</li>
+    </ul></div>
+    <div class="card"><h4>Feedback</h4><ul>
+      <li>Today <code>ajax_update</code> lets anyone set <code>o_p_feedback</code> at any time. It is replaced by the shared feedback endpoint, available only after delivery and only to the customer.</li>
+      <li>Feedback may be about the driver.</li>
+    </ul></div>
+  </div>
+  <p><span class="tag t-fix">FIX needed for the pilot</span></p>
+  <ul>
+    <li>Enforce the step order on the server: no delivered before picked up, and no pickup before accept.</li>
+    <li>Hide deleted orders in Delivery: the model never filters on <code>publish</code>.</li>
+    <li>Recalculate the price and amount on the server from <code>products</code>.</li>
+    <li>Link income with <code>insert_id()</code>.</li>
+    <li>Add the missing JS handler <code>o_p_accept_No</code>.</li>
+  </ul>
+
+  <h3 id="m-leave">9.4 Pilot ③ Leave Master</h3>
+  <div class="grid2">
+    <div class="card"><h4>Access control</h4><ul>
+      <li>Employees: <code>leave.apply</code>, <code>leave.view.own</code>, <code>leave.substitute</code>.</li>
+      <li>Admin/HR: <code>leave.view.all</code>, <code>leave.approve</code>, <code>leave.warn</code>.</li>
+      <li>Today anyone can clear their own warnings (<code>l_warning_*_deactive</code>); these move behind <code>leave.warn</code>.</li>
+    </ul></div>
+    <div class="card"><h4>Notifications</h4><ul>
+      <li>leave.applied</li>
+      <li>leave.substitute_offered</li>
+      <li>leave.approved / rejected</li>
+      <li>leave.warning_issued</li>
+    </ul></div>
+    <div class="card"><h4>Logs</h4><ul>
+      <li>Log apply, substitute, approve/reject, warnings and deletes.</li>
+      <li>Completed = decided and the date has passed.</li>
+    </ul></div>
+    <div class="card"><h4>New field</h4><ul>
+      <li>Add <code>l_status</code> (Pending / Approved / Rejected) with <code>l_decided_by</code> and <code>l_decided_at</code>. Today there is no approval step at all, only warnings.</li>
+      <li>Feedback: not applicable.</li>
+    </ul></div>
+  </div>
+
+  <h3 id="m-fbmod">9.5 Feedback module (<code>controllers/Feedback.php</code>, <code>views/Masters/feedback.php</code>, <code>assets/js/custom/feedback.js</code>)</h3>
+  <ul>
+    <li><span class="tag t-chg">REWRITE</span> <code>ajax_list</code>: one grouped query over <code>feedback</code>. Remove the <code>v_id</code> if-chain and the per-row queries.</li>
+    <li><span class="tag t-chg">REWRITE</span> <code>get_details</code>: parameterized and escaped, with filters and pagination.</li>
+    <li><span class="tag t-new">NEW</span> <code>submit</code>: the single endpoint all modules use. Its checks are permission, owner, completed, not rated yet, and a 1–5 rating.</li>
+    <li><span class="tag t-new">NEW</span> <code>respond</code> (optional): a manager reply, which notifies the customer.</li>
+    <li><span class="tag t-new">NEW</span> A reusable star-rating partial view, <code>views/partials/feedback-form.php</code>, used by all pilots.</li>
+    <li>The page is protected by <code>feedback.view.summary</code> and the details by <code>feedback.view.details</code>.</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section id="db">
+  <h2>10. Database changes</h2>
+  <p>All changes are delivered as <b>CodeIgniter migrations</b> (<code>application/migrations/</code>), so they are versioned and repeatable. The repo has no schema today, so step 0 is to export the current structure.</p>
+<pre>
+roles                (role_id PK, role_key UNIQUE, role_name, is_system, created_at)
+permissions          (perm_id PK, perm_key UNIQUE, module, description)
+role_permissions     (role_id FK, perm_id FK, PRIMARY KEY(role_id, perm_id))
+user_permissions     (s_id FK, perm_id FK, effect ENUM('grant','deny'), granted_by, created_at)
+stakeholder          + role_id FK (backfilled from s_type), + status default 'pending'; drop s_p_v (after Phase 0)
+
+notification_rules   (rule_id PK, event_key, recipient_type ENUM('role','owner','assignee','user'),
+                      recipient_value, title_tpl, message_tpl, url_tpl, send_email TINYINT, is_active)
+notifications        (n_id PK, recipient_id FK, event_key, module, record_id, title, message, url,
+                      priority, is_read, read_at, created_at, INDEX(recipient_id, is_read, created_at))
+
+activity_log         (log_id PK BIGINT, module, record_id, action, actor_id, actor_role,
+                      old_values JSON, new_values JSON, ip, user_agent, created_at,
+                      INDEX(module, record_id), INDEX(actor_id), INDEX(created_at))
+activity_log_process (module, record_id, completed_at, completed_by, PRIMARY KEY(module, record_id))
+
+feedback             (f_id PK, module, record_id, vertical_id, given_by, about_user_id NULL,
+                      rating TINYINT CHECK 1..5, comment TEXT NULL, on_behalf TINYINT,
+                      source ENUM('app','legacy'), response TEXT NULL, responded_by, created_at, updated_at,
+                      UNIQUE(module, record_id, given_by))
+
+leave_master         + l_status, l_decided_by, l_decided_at
+</pre>
+</section>
+
+<!-- 11 -->
+<section id="start">
+  <h2>11. How we start (the first steps)</h2>
+  <ol>
+    <li><b>Agree on this plan</b>: confirm the pilot modules, the role list and the default matrix (§4.5), the event list (§5.3) and the open questions (§16).</li>
+    <li><b>Prepare the environment</b>:
+      <ul>
+        <li>Get a <i>structure-only</i> database export, plus an anonymised data sample.</li>
+        <li>Set up a local copy on Laravel Herd (<code>qcircle.test</code>).</li>
+        <li>Create a git branch <code>feature/acl-notifications-logs</code>.</li>
+      </ul></li>
+    <li><b>Security baseline (Phase 0)</b>:
+      <ul>
+        <li>Fix the login and sign-up SQL injection.</li>
+        <li>Move passwords to <code>password_hash</code>, with an upgrade on the user's next login.</li>
+        <li>Remove the plaintext passwords and the sign-up role choice.</li>
+        <li>Enable CSRF, and set <code>CI_ENV=production</code> on the server.</li>
+      </ul>
+      Also clean up the compromised files listed in the audit.</li>
+    <li><b>Enable migrations</b> and commit the baseline schema, so every later change is a migration.</li>
+    <li>Build the <b>access-control core</b> first. Notifications, logs and feedback all depend on knowing who the user is and what they may do.</li>
+  </ol>
+</section>
+
+<!-- 12 -->
+<section id="workflow">
+  <h2>12. Complete implementation workflow (step by step)</h2>
+  <p class="small">Size: S = up to 1 day, M = 2–3 days, L = 4–6 days. These are rough estimates for one developer and will be refined after the open questions are answered.</p>
+
+  <div class="phase"><div class="ph">Phase 0: Prerequisites and security baseline <span class="size">M</span></div><div class="pb"><ol>
+    <li>Schema export, local setup, branch, enable CI migrations, baseline migration.</li>
+    <li>Fix the Login/Register SQL injection; <code>password_hash</code> with a rehash-on-login upgrade; remove <code>s_p_v</code> usage; sign-up gets a default role and pending status.</li>
+    <li>Enable CSRF and add the token to the global AJAX setup; httponly cookies; a new encryption key; production environment.</li>
+    <li><b>Exit criteria:</b> login can't be bypassed; a new user can't choose Admin; all existing pages still work with CSRF on.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 1: Database migrations <span class="size">S</span></div><div class="pb"><ol>
+    <li>Create the tables in §10.</li>
+    <li>Seed the roles, the permission keys for the pilot modules plus the system keys, the default matrix and the notification rules.</li>
+    <li>Backfill <code>stakeholder.role_id</code> from <code>s_type</code>; review unusual values manually.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 2: Access-control core <span class="size">L</span></div><div class="pb"><ol>
+    <li><code>MY_Controller</code>, the <code>Acl</code> library and model, the <code>can()</code> helper, 403 handling (JSON and HTML).</li>
+    <li>Roles &amp; Permissions matrix screen; per-user overrides in Stakeholder edit.</li>
+    <li>Permission-driven header menu.</li>
+    <li>Unit-check the effective-permission calculation (role, grant, deny).</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 3: Logs core <span class="size">M</span></div><div class="pb"><ol>
+    <li>The <code>Activity_log</code> library (diffing changed fields), the completed marker, the Events wrapper.</li>
+    <li>Login, logout, failed login and 403 events.</li>
+    <li>The Activity Logs page and the record timeline partial, with the completion gate.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 4: Notifications core <span class="size">M</span></div><div class="pb"><ol>
+    <li>The <code>Notifier</code> library, rules resolution and permission filtering.</li>
+    <li>Notifications controller: unread, list, mark-read, mark-all.</li>
+    <li>The header bell and polling JS; the Notifications page.</li>
+    <li>(Optional) an email queue with PHPMailer.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 5: Feedback rebuild <span class="size">M</span></div><div class="pb"><ol>
+    <li>The <code>feedback</code> table model, the <code>submit</code> endpoint with all checks, and the star-form partial.</li>
+    <li>Migrate legacy ratings.</li>
+    <li>Rebuild the dashboard and details popup; low-rating alert.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 6: Pilot ① Patient Appointment <span class="size">M</span></div><div class="pb"><ol>
+    <li>Fix the blocking bugs (the <code>pa_publish</code> hiding, the income link, the SQL injection, escaping).</li>
+    <li>Action map plus ownership scoping; permission-aware buttons.</li>
+    <li>Fire the events; implement <code>is_process_completed</code>; History button.</li>
+    <li>Swap the staff feedback popup for patient feedback.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 7: Pilot ② Order + Delivery <span class="size">M</span></div><div class="pb"><ol>
+    <li>Fix the step ordering, the deleted-order visibility, the server-side pricing and the income link.</li>
+    <li>Add a reject action; split the customer, staff and driver permissions.</li>
+    <li>Events, completion, History, and customer feedback after delivery.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 8: Pilot ③ Leave <span class="size">S–M</span></div><div class="pb"><ol>
+    <li>Add the <code>l_status</code> approval step; protect warnings.</li>
+    <li>Events, completion, History.</li>
+  </ol></div></div>
+
+  <div class="phase"><div class="ph">Phase 9: Testing, UAT, deployment, then the roll-out template <span class="size">M</span></div><div class="pb"><ol>
+    <li>The test matrix in §13; user acceptance with one user per role.</li>
+    <li>Deploy using §14.</li>
+    <li>Write a short "how to enable a module" checklist for the remaining modules:
+      <ol>
+        <li>extend MY_Controller and add the action map;</li>
+        <li>add permission keys and seeds;</li>
+        <li>fire events;</li>
+        <li>implement <code>is_process_completed</code>;</li>
+        <li>use the feedback partial where it applies.</li>
+      </ol></li>
+  </ol></div></div>
+</section>
+
+<!-- 13 -->
+<section id="testing">
+  <h2>13. Testing and acceptance</h2>
+  <table>
+    <tr><th>Area</th><th>Test</th><th>Expected</th></tr>
+    <tr><td>Access</td><td>For each role, call every pilot endpoint directly (not via the UI)</td><td>Only the permitted ones succeed; the others return 403 and are logged</td></tr>
+    <tr><td>Access</td><td>A customer edits or deletes another customer's order id</td><td>403</td></tr>
+    <tr><td>Access</td><td>Grant and deny overrides</td><td>The override beats the role; the change applies on the user's next request</td></tr>
+    <tr><td>Notifications</td><td>Run each event in §5.3</td><td>The right recipients get exactly one item each; the actor gets none</td></tr>
+    <tr><td>Notifications</td><td>An action fails half-way</td><td>No notification and no log (transaction rolled back)</td></tr>
+    <tr><td>Logs</td><td>Open the History of an open process</td><td>Locked; the endpoint refuses</td></tr>
+    <tr><td>Logs</td><td>Complete the process, then open History</td><td>The full timeline with before and after values</td></tr>
+    <tr><td>Feedback</td><td>Rate before completion, rate someone else's record, rate twice, rate 7</td><td>All rejected</td></tr>
+    <tr><td>Feedback</td><td>Valid rating ≤ 2</td><td>Saved, logged, Admin alerted, dashboard average updated</td></tr>
+    <tr><td>Regression</td><td>Non-pilot modules with CSRF on</td><td>Still working</td></tr>
+  </table>
+</section>
+
+<!-- 14 -->
+<section id="deploy">
+  <h2>14. Deployment and rollback</h2>
+  <ol>
+    <li>Take a full DB backup and a file backup.</li>
+    <li>Turn on maintenance mode.</li>
+    <li>Deploy the code.</li>
+    <li>Run the migrations and the seeds.</li>
+    <li>Run the legacy feedback migration.</li>
+    <li>Run a smoke test as one user per role.</li>
+    <li>Turn off maintenance mode.</li>
+  </ol>
+  <p><b>Rollback:</b> CI migrations have <code>down()</code> methods. Restore the previous code and, if needed, restore the backup. The old feedback columns are not dropped in this phase, so a rollback loses no data.</p>
+</section>
+
+<!-- 15 -->
+<section id="risks">
+  <h2>15. Risks and prerequisites</h2>
+  <ul>
+    <li><b>The server is compromised</b> (phishing kit, DB admin tool, leaked DB credentials in git history). Clean it up and rotate credentials before deploying anything new.</li>
+    <li><b>There is no schema in the repo.</b> We need a DB structure export before Phase 1.</li>
+    <li><b>Turning on CSRF</b> affects every AJAX call in every module. Phase 0 adds the token globally and includes a regression pass.</li>
+    <li><b>Existing users with unusual <code>s_type</code> values</b> need manual role mapping.</li>
+    <li><b>Polling load</b>: one small query per user per 60 seconds, which is fine at this scale. Revisit if usage grows.</li>
+    <li>Pilot modules contain bugs that block the new flows (§9). Fixing them is included in the estimates.</li>
+  </ul>
+</section>
+
+<!-- 16 -->
+<section id="questions">
+  <h2>16. Open questions for the client</h2>
+  <ol>
+    <li><span class="tag t-q">Logs</span> Is our interpretation right? It is: logs are recorded from the start but viewable only after completion. Should Admin be able to see logs of <i>open</i> processes for audits?</li>
+    <li><span class="tag t-q">Pilots</span> Are Patient Appointment, Order/Delivery and Leave the right 2–3 modules, or do you prefer others (for example Counselling or Expense)?</li>
+    <li><span class="tag t-q">Roles</span> What is the final list of roles? Do we need Receptionist, Optometrist, Pharmacist and Driver as separate roles?</li>
+    <li><span class="tag t-q">Permissions</span> Who is allowed to manage permissions: only the main Admin, or several admins?</li>
+    <li><span class="tag t-q">Notifications</span> In-app only, or also email or SMS? Which events matter most?</li>
+    <li><span class="tag t-q">Feedback</span> Should patients and customers give feedback themselves through their login, or does reception enter it for them? Is a comment field wanted? Should feedback be editable, and for how long?</li>
+    <li><span class="tag t-q">Feedback</span> Should feedback be about the service only, or also about a specific doctor or driver (per-staff ratings)?</li>
+    <li><span class="tag t-q">Leave</span> Is adding a formal Approve/Reject step to Leave acceptable? Today there is none.</li>
+    <li><span class="tag t-q">Retention</span> How long must logs and notifications be kept?</li>
+    <li><span class="tag t-q">Appointments</span> Should reception be able to book an appointment <i>for</i> a patient? Today the patient is always the logged-in user.</li>
+    <li><span class="tag t-q">Delivery</span> Are "Accept (pickup)" and "Delivered" really two separate steps? The live data shows both clicked at the same moment.</li>
+    <li><span class="tag t-q">Data</span> Orders with a missing customer ("null" name): should they be deleted, or assigned to a customer?</li>
+  </ol>
+  <div class="callout ok">Once these are answered, the estimates and the default role matrix will be finalised, and Phase 0 can begin.</div>
+</section>
+
+<p class="small" style="text-align:center">Prepared from a read-only review of the Q Circle codebase and of the running application at qcircle.test (viewed as the admin; no data was changed).</p>
+</main>
+</div>
+</body>
+</html>

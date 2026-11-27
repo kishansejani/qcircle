@@ -46,9 +46,10 @@ class Personnel_Earning_I_Model extends CI_Model {
  		}			
 		 
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		$column = $this->sort_columns();
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{
@@ -58,6 +59,21 @@ class Personnel_Earning_I_Model extends CI_Model {
 	
 	}
 	
+	// Sort column of every visible list column, same order as Personnel_Earning_I::ajax_list (Q7 - Personnel Earning I).
+	private function sort_columns()
+	{
+		$column = array();
+		if(rule_can_view('Personnel')) $column[] = 't.add_date';
+		if(rule_can_view('Personnel')) $column[] = 'sh.s_name';
+		if(rule_can_view('Personnel')) $column[] = 'sh.s_code';
+		if(rule_can_view('Administrator')) $column[] = 'p.s_name';
+		if(rule_can_view('Personnel')) $column[] = 'v.v_name';
+		if(rule_can_view('Personnel')) $column[] = 'sp.p_name';
+		if(rule_can_view('Personnel')) $column[] = 't.im_pa_qty';
+		if(rule_can_view('Personnel')) $column[] = 'sp.p_price2';
+		return $column;
+	}
+
 	function get_datatables()
 	{  
 		$term = $_REQUEST['search']['value'];   
@@ -90,7 +106,7 @@ class Personnel_Earning_I_Model extends CI_Model {
 		if($u_type == "Admin") { }			
 		else
 		{
-			$this->db->where('add_uid', $user_id);
+			$this->db->where('t.add_uid', $user_id);
 		}
 		return $this->db->count_all_results(); 
 	} 

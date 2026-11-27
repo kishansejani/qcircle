@@ -56,7 +56,50 @@ function add_data()
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
     $("#t_l_id").val('').trigger('change');
+    $('#t_id_edit').val('');
+    $('#p_img').attr('disabled', false);
+    travel_has_present = false;
+    travel_lock();
 } 
+
+// QD1 - Preference, Edit: own record (Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel); the Administrator also Amount, Presentation.
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $('#p_img').attr('disabled', false);
+    travel_has_present = false;
+    $.ajax({
+        url: BASEURL + 'preference/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('#t_id_edit').val(data.t_id);
+            $('#t_l_id').val(data.t_l_id).trigger('change');
+            $('[name="t_date_1"]').val(data.t_date_1);
+            $('[name="t_date_2"]').val(data.t_date_2);
+            $('#t_f_id').val(data.t_f_id).trigger('change');
+            $('#t_d_id').val(data.t_d_id).trigger('change');
+            $('#t_c_id').val(data.t_c_id).trigger('change');
+            $('#t_s_id').val(data.t_s_id).trigger('change');
+            $('#t_personnel').val(data.t_personnel).trigger('change');
+            if (typeof data.t_amount !== 'undefined') {
+                $('[name="t_amount"]').val(data.t_amount);
+                $('#t_accept').val(data.t_accept).trigger('change');
+            }
+            travel_has_present = !!data.t_has_present;
+            travel_lock();
+            $(".modal-title").html('Edit Preference');
+            $('#submit').attr('disabled', false);
+            $("#submit").html('Update');
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
+}
 
 $('#form').submit(function (e) 
 {
@@ -82,6 +125,10 @@ $('#form').submit(function (e)
             cache: false,
             // async: false,
             dataType: "JSON",
+            error: function (jqXHR) {
+                $('#submit').text('Save');
+                alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Could not save.');
+            },
             success: function (result) {
                 if (result.status == 'ok') 
                 {
@@ -285,4 +332,26 @@ $('#form1').submit(function (e)
         });
         return false;
     }
-}); 
+});
+
+// Lock (Application - Lock): Amount / Presentation open only when Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel
+// are filled; Accept opens only after the Amount is given. (Amount / Presentation / Accept exist only on the Administrator's form.)
+var travel_has_present = false;
+function travel_lock()
+{
+    if (!$('#t_amount').length) return;
+    var filled = true;
+    $.each(['t_l_id', 't_date_1', 't_date_2', 't_f_id', 't_d_id', 't_c_id', 't_s_id', 't_personnel'], function (i, name) {
+        if ($.trim($('#form [name="' + name + '"]').val() || '') === '') filled = false;
+    });
+    $('#t_amount, .p_img_doc').prop('disabled', !filled);
+    var old_doc = $("input[name='p_img_doc']:checked").val() == "Old";
+    $('#p_img').prop('disabled', !filled || old_doc);
+    // Presentation is required unless one is already stored or the old document is chosen.
+    $('#p_img').prop('required', filled && !old_doc && !travel_has_present);
+    var amount_given = filled && $.trim($('#t_amount').val()) !== '';
+    $('#t_accept').prop('disabled', !amount_given);
+}
+$(document).on('change keyup changeDate', '#form select, #form input', function () {
+    travel_lock();
+});

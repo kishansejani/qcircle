@@ -11,7 +11,13 @@ class Schedule_Master extends CI_Controller
         }        
 		$this->load->helper('url'); 
 		$this->load->model('Schedule_Master_Model');
-        $this->load->model('Schedule_Master_Model','category'); 
+        $this->load->model('Schedule_Master_Model','category');
+        // Q6 - Schedule: this is where the Administrator adds the schedules (Add - Task, Time I, Time II: Administrator);
+        // Personnel see their schedule on the Schedule page (employee-schedule).
+        if(!rule_can_change('Administrator'))
+        {
+            show_error('You are not allowed to open Schedule.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -36,11 +42,11 @@ class Schedule_Master extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;  
-            $row[] = $category->t_name;  
-            $row[] = $category->s_name;    
+            $row[] = html_escape($category->t_name);
+            $row[] = html_escape($category->s_name);
             $row[] = date("g:i A", strtotime($category->t_time_start));  
             $row[] = date("g:i A", strtotime($category->t_time_end));    
-            $row[] = $category->t_type;   
+            $row[] = html_escape($category->t_type);
 
             $url = base_url();  
             if($category->status == 'Active')
@@ -61,7 +67,12 @@ class Schedule_Master extends CI_Controller
     } 
 
     public function ajax_add()
-    {        
+    {
+        // Q6 - Schedule: Add - Task, Time I, Time II: Administrator.
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can add a schedule.');
+        }
         date_default_timezone_set('Asia/Calcutta');
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
@@ -88,6 +99,8 @@ class Schedule_Master extends CI_Controller
 
     public function ajax_edit($id)
     {
+        // Q6 - Schedule: Edit - Task, Time I, Time II, Personnel: Application (nobody edits).
+        deny_json('A schedule cannot be edited.');
         $data['t_data'] = $this->category->get_by_id($id);
         if(!empty($data['t_data']->t_start_dt))  { $t_start_dt = date("d M, Y", strtotime($data['t_data']->t_start_dt));  }
         if(!empty($data['t_data']->t_end_dt))  { $t_end_dt = date("d M, Y", strtotime($data['t_data']->t_end_dt));  }
@@ -102,6 +115,8 @@ class Schedule_Master extends CI_Controller
 
     public function ajax_update()
     {
+        // Q6 - Schedule: Edit - Task, Time I, Time II, Personnel: Application (nobody edits).
+        deny_json('A schedule cannot be edited.');
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
         $t_start_dt = DateTime::createFromFormat($formatInput, $this->input->post('t_start_dt'))->format($formatOutput);
@@ -125,7 +140,7 @@ class Schedule_Master extends CI_Controller
     public function status_pending($id)
     {
         $data = array();
-        $sql = "update ". TBL_SCHEDULE ." set status='Active' where t_id ='".$id."'";       
+        $sql = "update ". TBL_SCHEDULE ." set status='Active' where t_id ='".(int) $id."'";       
         $res = $this->db->query($sql);
         $data[] = "sucess";
         die(json_encode($data));
@@ -134,17 +149,22 @@ class Schedule_Master extends CI_Controller
     public function status_complete($id)
     {
         $data = array();
-        $sql = "update ". TBL_SCHEDULE ." set status='Deactive' where t_id ='".$id."'";       
+        $sql = "update ". TBL_SCHEDULE ." set status='Deactive' where t_id ='".(int) $id."'";       
         $res = $this->db->query($sql);
         $data[] = "sucess";
         die(json_encode($data));
     }
 
     public function ajax_delete($id)
-    {     
+    {
+        // Q6 - Schedule: Delete - Administrator.
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can delete a schedule.');
+        }
         $get_id = $id; 
         $response = array("status" => "ok", "heading" => "Delete successfully.", "message" => "Record Delete Successfully.");
-        $this->category->delete_by_id($id); 
+        $this->category->delete_by_id((int) $id); 
         echo json_encode($response);  
         die;
     }

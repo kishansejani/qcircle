@@ -23,14 +23,17 @@ $(document).ready(function ()
             "type": "POST"
         },
         //Set column definition initialisation properties.
-        "columnDefs": [{
+        "columnDefs": (typeof INV2_HAS_ACTION === 'undefined' || INV2_HAS_ACTION) ? [{
             "targets": [-1],
             "orderable": false, //set not orderable            
-        }, ],
+        }, ] : [],
 
         "fnInitComplete": function () 
         { 
-            $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
+            // Add: Administrator only (Q15 - Inventory II).
+            if (typeof INV2_CAN_ADD === 'undefined' || INV2_CAN_ADD) {
+                $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
+            }
         },
 
     });
@@ -52,9 +55,36 @@ function add_data()
     save_method = 'add';
     $('#form').parsley().reset();
     $('#form')[0].reset();
+    $('[name="i2_id"]').val('');
     $(".modal-title").html('Add Data');
     $('#submit').attr('disabled', false);
     $("#submit").html('Save');
+}
+
+// Edit Product / Location / Personnel: Administrator only (Q15 - Inventory II).
+function edit_data(id)
+{
+    save_method = 'update';
+    $('#form').parsley().reset();
+    $('#form')[0].reset();
+    $(".modal-title").html('Edit Data');
+    $('#submit').attr('disabled', false);
+    $("#submit").html('Update');
+    $.ajax({
+        url: BASEURL + 'Inventory_II/ajax_edit/' + id,
+        type: "GET",
+        dataType: "JSON",
+        success: function (data) {
+            $('[name="i2_id"]').val(data.i2_id);
+            $('[name="i2_product"]').val(data.i2_product);
+            $('[name="i2_location"]').val(data.i2_location);
+            $('#i2_personnel').val(data.i2_personnel).trigger('change');
+            $('.bs-example-modal-lg').modal('show');
+        },
+        error: function (jqXHR) {
+            alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Get data from database.');
+        }
+    });
 }
 
 $('#form').submit(function (e) 
@@ -67,7 +97,7 @@ $('#form').submit(function (e)
             url = BASEURL + 'inventory-ii/ajax_add';
             $('#submit').text('Saving...');
         } else {
-            url = BASEURL + 'inventory-ii/ajax_update';
+            url = BASEURL + 'Inventory_II/ajax_update';
             $('#submit').text('Updating...');
         }
 
@@ -160,7 +190,7 @@ $(document).on("click", ".delete_btn", function (event)
                             var tbl_name = returnData.tbl_name;
                             Swal.fire({
                                 title: "Cancelled",
-                                text: "Record can't delete, Because they are used in " + tbl_name + ".",
+                                text: returnData.message ? returnData.message : "Record can't delete, Because they are used in " + tbl_name + ".",
                                 icon: "error"
                             })
                             reload_table();

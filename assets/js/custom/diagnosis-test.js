@@ -30,6 +30,7 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
+            if ($('#data_info').data('can-add') == 1) // QA10 - Diagnostic Test: Add
             $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-md" onclick="add_data()">+ Add New</button>');
         },
 
@@ -43,9 +44,33 @@ function reload_table()
 } 
 
 var save_method;  
-function add_data() 
+// QA10 - Diagnostic Test: disabled fields are not sent and not validated (the server enforces the rules too).
+function apply_editable(editable)
+{
+    $.each(editable, function (name, ok) {
+        var el = $('#form [name="' + name + '"]');
+        el.prop('disabled', !ok);
+        if (!ok) { el.prop('required', false); }
+    });
+}
+
+// Lock - Diagnostic Test: the Report can be uploaded only after the customer accepts (Accept = Yes).
+// While it can be uploaded it is required, unless a report is already saved.
+var dt_report_allowed = true, dt_report_saved = false;
+function sync_dt_report()
+{
+    var ok = dt_report_allowed && $('#dt_accept').val() == 'Yes';
+    if (!ok) { $('#dt_report').val(''); }
+    $('#dt_report').prop('disabled', !ok).prop('required', ok && !dt_report_saved);
+    $('.dt_report_hint').toggle(!ok && dt_report_allowed);
+}
+$(document).on('change', '#dt_accept', sync_dt_report);
+
+function add_data()
 {
     save_method = 'add';
+    apply_editable({'pa_id': true, 'dt_test': true, 'dt_accept': true, 'dt_report[]': true});
+    $('#pa_id, #dt_test, #dt_accept, #dt_report').prop('required', true);
     $('#form').parsley().reset();
     $('#form')[0].reset();
     $(".modal-title").html('Diagnostic Test');
@@ -54,6 +79,7 @@ function add_data()
     $('[name="pa_id"]').focus();
     $("#pa_id").val('').trigger('change');
     $("#dt_test").val('').trigger('change');
+    dt_report_allowed = true; dt_report_saved = false; sync_dt_report();
 }
 
 function edit_data(id) 
@@ -78,6 +104,7 @@ function edit_data(id)
             $('[name="dt_price"]').val(data.dt_price); 
             $('[name="dt_accept"]').val(data.dt_accept); 
 
+            $('#pa_id, #dt_test, #dt_accept').prop('required', true);
             $('[name="get_dt_report"]').val(data.dt_report); 
  
             if(data.dt_report == "")
@@ -90,6 +117,8 @@ function edit_data(id)
                 $('#dt_report').removeAttr("required");
             }
 
+            apply_editable({'pa_id': false, 'dt_test': data.editable.dt_test, 'dt_accept': data.editable.dt_accept, 'dt_report[]': data.editable.dt_report});
+            dt_report_allowed = !!data.editable.dt_report; dt_report_saved = (data.dt_report || '') !== ''; sync_dt_report();
             $("#btnSave").html('Update');
             $('#modal').modal('show');
         },

@@ -16,7 +16,8 @@ class Delivery_Master_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			$column = array('sh.s_name','t.add_date','s.p_name','t.o_p_price','t.o_p_qty','t.o_p_amount','t.o_p_subscribe','t.o_p_accept','t.o_p_feedback','t.t_id');	
+			// Sortable column for each list column, in the order Delivery_Master::ajax_list shows them (QB4 - Delivery).
+			$column = array('t.add_date','sh.s_name','sh.s_code','s.p_name','t.o_p_qty','t.o_p_delivered_accept','t.o_p_delivered');	
 			$this->db->select('t.*, sh.s_name, sh.s_code, s.p_name, s.p_unit') 
 			->from(TBL_AGRI_ORDER . ' t')     
 			->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = t.add_uid', 'LEFT') 
@@ -50,9 +51,9 @@ class Delivery_Master_Model extends CI_Model {
 			->like('t.o_p_subscribe', $term);	
 		 
 		
-		if(isset($_REQUEST['order'])) // here order processing
+		if(isset($_REQUEST['order']) && isset($column[$_REQUEST['order']['0']['column']])) // here order processing
 		{
-		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], $_REQUEST['order']['0']['dir']);
+		   $this->db->order_by($column[$_REQUEST['order']['0']['column']], ($_REQUEST['order']['0']['dir'] === 'asc') ? 'asc' : 'desc');
 		} 
 		else if(isset($this->order))
 		{

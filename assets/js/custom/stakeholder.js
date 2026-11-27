@@ -25,8 +25,12 @@ $(document).ready(function ()
         //Set column definition initialisation properties.
         "columnDefs": [{
             "targets": [-1],
-            "orderable": false, //set not orderable            
-        }, 
+            "orderable": false, //set not orderable
+        },
+        {
+            "targets": "no-sort",
+            "orderable": false,
+        },
             // { "className": "column_1", "targets": [ 0 ] },
             // { "className": "column_2", "targets": [ 1 ] },
             // { "className": "column_3", "targets": [ 2 ] },
@@ -203,36 +207,21 @@ function category_active(id)
     });
 }
 
-function business_I_yes(id) 
+// Business II: Administrator only (Q1 - Stakeholder). Business I has no switch; the system sets it.
+function business_II_set(id, value)
 {
     $.ajax({
         type: "POST",
-        url: BASEURL + 'stakeholder/business_I_yes/' + id,
-        data: "id=" + id,
+        url: BASEURL + 'stakeholder/business_II_set',
+        data: { id: id, value: value },
         dataType: "json",
         success: function (data) {
-            if (data == 'sucess') {
-                reload_table();
-            } else {
-                alert('Status Update Fail');
-            }
-        }
-    });
-} 
-
-function business_I_no(id) 
-{
-    $.ajax({
-        type: "POST",
-        url: BASEURL + 'stakeholder/business_I_no/' + id,
-        data: "id=" + id,
-        dataType: "json",
-        success: function (data) {
-            if (data == 'sucess') {
-                reload_table();
-            } else {
-                alert('Status Update Fail');
-            }
+            reload_table();
+        },
+        error: function (jqXHR) {
+            reload_table();
+            var msg = (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Business II update failed.';
+            alert(msg);
         }
     });
 } 
@@ -360,3 +349,19 @@ $(document).on("click", ".view_details", function (event)
 //     }
 // });
 
+
+// Designation of a stakeholder (Administrator only).
+function designation_set(id, value)
+{
+    $.ajax({
+        type: "POST",
+        url: BASEURL + 'stakeholder/designation_set',
+        data: { id: id, value: value },
+        dataType: "json",
+        success: function () { reload_table(); },
+        error: function (xhr) {
+            alert((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Designation not changed.');
+            reload_table();
+        }
+    });
+}

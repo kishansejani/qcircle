@@ -11,7 +11,12 @@ class OPD_Schedule extends CI_Controller
         }        
 		$this->load->helper('url'); 
 		$this->load->model('OPD_Schedule_Model');
-        $this->load->model('OPD_Schedule_Model','category'); 
+        $this->load->model('OPD_Schedule_Model','category');
+        // Q6 - Schedule: View - Task, Time I, Time II, Status: Personnel; Personnel: Administrator.
+        if(!rule_can_view('Personnel') && !rule_can_view('Administrator'))
+        {
+            show_error('You are not allowed to open Schedule.', 403, 'Access denied');
+        }
 	}
 	
 	public function index()
@@ -37,11 +42,11 @@ class OPD_Schedule extends CI_Controller
             $row = array();
             // $row[] = $no++;  
             $row[] = date("d-m-Y", strtotime($category->sm_date));
-            $row[] = $category->sm_name;
-            if($u_type == "Admin")
-            {  
-                $row[] = $category->s_name;  
-            }  
+            $row[] = html_escape($category->sm_name);
+            if(rule_can_view('Administrator')) // Q6 - Schedule: Personnel - View Administrator
+            {
+                $row[] = html_escape($category->s_name);
+            }
             $row[] = date("g:i A", strtotime($category->sm_time_start));  
             $row[] = date("g:i A", strtotime($category->sm_time_end));    
             // $row[] = $category->sm_type;   
@@ -49,7 +54,10 @@ class OPD_Schedule extends CI_Controller
             $url = base_url();
  
 
-            if($category->sm_work_status == '')   
+            // Q6 - Schedule: Status - Edit Personnel (their own schedule).
+            if($category->sm_work_status == '' && !$this->can_set_work_status($category))
+                $row[] = '<span class="badge badge-danger">Pending</span>';
+            elseif($category->sm_work_status == '')
                 $row[] = '<div class=" "> 
                             <div class="square-switch">
                                 <input type="checkbox" id="square-switch'.$category->sm_id.'" switch="bool" onclick="sm_work_status('."'".$category->sm_id."'".')"/>
@@ -72,14 +80,22 @@ class OPD_Schedule extends CI_Controller
     }  
 
 
+    // Q6 - Schedule: Status - Edit Personnel; a Personnel user marks their own schedule as done.
+    private function can_set_work_status($schedule)
+    {
+        return $schedule && rule_can_change('Personnel') && (int) $schedule->sm_s_id === (int) $this->session->userdata('user_id');
+    }
+
     public function sm_work_status($id)
     {
-        $data = array();
+        $schedule = $this->category->get_by_id((int) $id);
+        if(!$this->can_set_work_status($schedule))
+        {
+            deny_json('You are not allowed to change the status of this schedule.');
+        }
         $date_time = date("Y-m-d H:i:s");
-        $sql = "update ". TBL_QCIRCLE_SCHEDULE ." set sm_work_status='".$date_time."' where sm_id  ='".$id."'";        
-        $res = $this->db->query($sql);
-        $data[] = "sucess";
-        die(json_encode($data));
+        $this->db->where('sm_id', (int) $id)->update(TBL_QCIRCLE_SCHEDULE, array('sm_work_status' => $date_time));
+        die(json_encode(array("sucess")));
     }
 
     // public function ajax_edit($id)
@@ -118,30 +134,37 @@ class OPD_Schedule extends CI_Controller
     //     die;        
     // }
 
+    // Active / Deactive of a day's schedule: not in the sheet, the Administrator only (Q6 - Schedule).
     public function status_pending($id)
     {
-        $data = array();
-        $sql = "update ". TBL_QCIRCLE_SCHEDULE ." set status='Active' where sm_id ='".$id."'";       
-        $res = $this->db->query($sql);
-        $data[] = "sucess";
-        die(json_encode($data));
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can change this.');
+        }
+        $this->db->where('sm_id', (int) $id)->update(TBL_QCIRCLE_SCHEDULE, array('status' => 'Active'));
+        die(json_encode(array("sucess")));
     }
 
     public function status_complete($id)
     {
-        $data = array();
-        $sql = "update ". TBL_QCIRCLE_SCHEDULE ." set status='Deactive' where sm_id ='".$id."'";       
-        $res = $this->db->query($sql);
-        $data[] = "sucess";
-        die(json_encode($data));
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can change this.');
+        }
+        $this->db->where('sm_id', (int) $id)->update(TBL_QCIRCLE_SCHEDULE, array('status' => 'Deactive'));
+        die(json_encode(array("sucess")));
     }
 
+    // Delete: Administrator (Q6 - Schedule).
     public function ajax_delete($id)
-    {     
-        $gesm_id = $id; 
+    {
+        if(!rule_can_change('Administrator'))
+        {
+            deny_json('Only the Administrator can delete a schedule.');
+        }
         $response = array("status" => "ok", "heading" => "Delete successfully.", "message" => "Record Delete Successfully.");
-        $this->category->delete_by_id($id); 
-        echo json_encode($response);  
+        $this->category->delete_by_id((int) $id);
+        echo json_encode($response);
         die;
     }
  

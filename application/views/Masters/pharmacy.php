@@ -56,7 +56,7 @@
             <?php echo form_label('Day', 'p_ph_day'); ?>
             <?php echo form_dropdown('p_ph_day', array('' => 'Select', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9', '10' => '10', '11' => '11', '12' => '12', '13' => '13', '14' => '14', '15' => '15', '16' => '16', '17' => '17', '18' => '18', '19' => '19', '20' => '20', '21' => '21', '22' => '22', '23' => '23', '24' => '24', '25' => '25', '26' => '26', '27' => '27', '28' => '28', '29' => '29', '30' => '30', '31' => '31', '32' => '32', '33' => '33', '34' => '34', '35' => '35', '36' => '36', '37' => '37', '38' => '38', '39' => '39', '40' => '40', '41' => '41', '42' => '42', '43' => '43', '44' => '44', '45' => '45', '46' => '46', '47' => '47', '48' => '48', '49' => '49', '50' => '50', '51' => '51', '52' => '52', '53' => '53', '54' => '54', '55' => '55', '56' => '56', '57' => '57', '58' => '58', '59' => '59', '60' => '60', '61' => '61', '62' => '62', '63' => '63', '64' => '64', '65' => '65', '66' => '66', '67' => '67', '68' => '68', '69' => '69', '70' => '70', '71' => '71', '72' => '72', '73' => '73', '74' => '74', '75' => '75', '76' => '76', '77' => '77', '78' => '78', '79' => '79', '80' => '80', '81' => '81', '82' => '82', '83' => '83', '84' => '84', '85' => '85', '86' => '86', '87' => '87', '88' => '88', '89' => '89', '90' => '90'), '', 'class="form-control" required id="p_ph_day" tabindex="6"'); ?>
         </div> 
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1" id="p_ph_pei_div">
             <?php echo form_label('Product - Eye - Instil', 'p_ph_pei'); ?>
             <?php echo form_dropdown('p_ph_pei', array('' => 'Select', 'Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="p_ph_pei" tabindex="7"'); ?>   
         </div>  
@@ -68,11 +68,11 @@
             <?php echo form_label('Subscribe', 'p_ph_subscribe'); ?>
             <?php echo form_dropdown('p_ph_subscribe', array('No' => 'No', 'Daily' => 'Daily', 'Weekly' => 'Weekly', 'Monthly' => 'Monthly', 'Quarterly' => 'Quarterly', 'Semiannually' => 'Semiannually', 'Annually' => 'Annually'), '', 'class="form-control" required id="p_ph_subscribe" tabindex="8"'); ?>  
         </div>  
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1" id="p_ph_reminder_div">
             <?php echo form_label('Reminder', 'p_ph_reminder'); ?>
             <?php echo form_input(array("name"=>"p_ph_reminder", "id"=>"p_ph_reminder", "class"=>"form-control", "data-date-format"=>"dd M, yyyy", "data-provide"=>"datepicker", "data-date-autoclose"=>"true", "tabindex"=>"9"));?>  
         </div> 
-        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
+        <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1" id="p_ph_check_div">
             <?php echo form_label('Check', 'p_ph_check'); ?>
             <?php echo form_dropdown('p_ph_check', array('' => 'Select', 'Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" required id="p_ph_check" tabindex="10"'); ?>   
         </div>     
@@ -155,8 +155,8 @@
                                                     <th>Amount</th>  
                                                     <th>Accept</th>  
                                                     <th>Delivery II</th>  
-                                                    <th>Feedback</th>  
-                                                    <th>Conversion</th>  
+                                                    <?php if(rule_can_view('Administrator')) { // Feedback: View "Administrator" (QA18 - Pharmacy) ?><th>Feedback</th><?php } ?>
+                                                    <?php if(rule_can_view('5')) { // Conversion: View "5" (QA18 - Pharmacy) ?><th>Conversion</th><?php } ?>
                                                     <th>Edit</th>  
                                                 </tr>
                                             </thead>
