@@ -1,30 +1,42 @@
-Qcircle - live par upload: Notification nu naam/URL badlav (27-11-2026)
-Pehla na 163 file live par mukai gaya hoy to, have KHALI AA badlav karo.
+Qcircle - live par upload: Lock + Access Control, client na javab pramane (29-11-2026)
+Folder sathe j upload karo. config.php ane database.php upload NATHI karvana (live na j rakhvana).
 
-1) Aa 5 file upload karo (folder sathe):
+1) Badleli file (30):
+application/config/autoload.php
 application/config/routes.php
-application/views/include/header.php
+application/helpers/access_helper.php
+application/controllers/Amount.php
+application/controllers/Blood_Test.php
+application/controllers/Counselling.php
+application/controllers/Diagnosis_Referral.php
+application/controllers/Diagnosis_Type.php
+application/controllers/Dignosis_Test.php
+application/controllers/History_Diastolic.php
+application/controllers/History_Present.php
+application/controllers/History_Systolic.php
+application/controllers/Optical_Delivery.php
+application/controllers/Order_Master.php
+application/controllers/Personnel.php
+application/controllers/Pharmacy.php
+application/controllers/Products.php
+application/controllers/Schedule_Master.php
+application/controllers/Surgery.php
+application/controllers/Vision1.php
+application/controllers/Vision2.php
+application/views/Masters/diagnosis-referral.php
+application/views/Masters/order-master.php
+application/views/Masters/pharmacy.php
+assets/js/custom/order-master.js
+assets/js/custom/patient-appointment.js
+assets/js/custom/pharmacy.js
 application/controllers/Notification.php
-application/models/Notification_Model.php
+application/models/Notification_Reports_Model.php
 application/views/Masters/notification.php
 
-2) Live par thi aa 3 juni file kadhi nakho (have vaparati nathi):
-application/controllers/New_Customers.php
-application/models/New_Customers_Model.php
-application/views/Masters/new-customers.php
+2) Navi file (3):
+application/libraries/Feedback_lock.php
+application/controllers/Pending_Feedback.php
+application/views/Masters/pending-feedback.php
 
 3) Browser ma Ctrl + F5.
-
-Navo URL: qcircle.co.in/notification  ane  qcircle.co.in/notification/<report>  (jem ke /notification/schedule)
-Juno URL qcircle.co.in/new-customers?... aapoaap navo URL par jay che.
 Database ma kai badlav nathi.
-
---- 29-11-2026: Stakeholder report ma thi "Current Month" button ane upar na 4 box kadhya ---
-Khali aa 1 file fari upload karo:
-application/views/Masters/notification.php
-Database ma kai badlav nathi.
-
---- 29-11-2026: nana page ma footer upar dekhato ghaato patto kadhyo ---
-Aa 1 file pan upload karo:
-assets/css/app.min.css
-Pachhi Ctrl + F5 (CSS juni cache ma hoy etle).

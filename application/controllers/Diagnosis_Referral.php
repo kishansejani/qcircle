@@ -52,7 +52,7 @@ class Diagnosis_Referral extends CI_Controller
             // else
             //     $row[] = '<a class="deactive-btn" href="javascript:void(0)" onclick="status_active('."'".$category->dr_id."'".')"><span class="badge badge-danger">Deactive</span></a>';
           
-            // QA12 - Diagnosis - Referral: Edit column - 21 (and the Doctor, who adds the Personnel).
+            // QA12 - Diagnosis - Referral: Edit column - 21 only (client answer).
             if($this->_show_edit_column())
                 $row[] = $this->_can_change($category->dr_personnel) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
             // $row[] = '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>';  
@@ -70,12 +70,13 @@ class Diagnosis_Referral extends CI_Controller
     // QA12 - Diagnosis - Referral: Personnel - Add by Doctor (not chosen yet), Edit by 21. Diagnosis - Application on edit.
     private function _can_change($personnel)
     {
-        return empty($personnel) ? rule_can_change('Doctor') : rule_can_change('21');
+        // Client answer: 21 is the Doctor's id and only 21 edits (also the first Personnel).
+        return rule_can_change('21');
     }
 
     private function _show_edit_column()
     {
-        return rule_can_view('21') || rule_can_change('Doctor');
+        return rule_can_view('21');
     }
 
     // Personnel currently saved for an appointment (diagnosis_referral row), FALSE when there is no referral row.

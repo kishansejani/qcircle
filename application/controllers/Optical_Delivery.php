@@ -47,7 +47,8 @@ class Optical_Delivery extends CI_Controller
             $row[] = html_escape($category->p_od_accept);
 
             // Delivery II: Add "User", Edit "All", View "5 - All" (QA15 - Optical Delivery).
-            if($category->p_od_accept == "Yes" && $this->field_allowed($category, 'p_od_delivery2'))
+            // Lock (client answer): Delivery II only when Logistic AND Quality are both "Yes".
+            if($category->p_od_accept == "Yes" && $category->p_od_logistic == "Yes" && $category->p_od_quality == "Yes" && $this->field_allowed($category, 'p_od_delivery2'))
             {
                 $div_status_sub = "enable_div";                
             }
@@ -321,6 +322,10 @@ class Optical_Delivery extends CI_Controller
         if(!$pa || $pa->p_od_accept != "Yes" || !$this->field_allowed($pa, 'p_od_delivery2'))
         {
             deny_json('You are not allowed to set Delivery II.');
+        }
+        if($pa->p_od_logistic != "Yes" || $pa->p_od_quality != "Yes")
+        {
+            deny_json('Delivery II can be set only when Logistic and Quality are both Yes.');
         }
         $id = (int) $pa->pa_id;
         $this->db->where('pa_id', $id)->update(TBL_PA, array('p_od_delivery2' => 'Yes'));

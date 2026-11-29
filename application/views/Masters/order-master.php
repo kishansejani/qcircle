@@ -46,7 +46,7 @@
         </div> 
 
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
-            <?php echo form_label('Quantity ', 'o_p_qty'); ?> 
+            <?php echo form_label('Quantity ', 'o_p_qty'); ?> <small id="o_p_available" class="text-muted ml-2"></small> 
             <?php echo form_input(array("name"=>"o_p_qty", "id"=>"o_p_qty", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "data-parsley-min"=>"1", "tabindex"=>"2"));?>
         </div>  
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">

@@ -116,10 +116,10 @@
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-<?php foreach($t['rows'] as $r) { ?>
-                                                    <tr>
+<?php foreach($t['rows'] as $r) { $kids = isset($t['children'][$r[0]]) ? $t['children'][$r[0]] : NULL; /* Expense I / II: Head II rows under a Head I */ ?>
+                                                    <tr<?php if($kids) { ?> class="has-children" style="cursor:pointer" data-head="<?php echo html_escape(json_encode($t['child_head'])); ?>" data-children="<?php echo html_escape(json_encode($kids)); ?>"<?php } ?>>
 <?php foreach($r as $ci => $v) { ?>
-                                                        <td class="<?php echo ($ci < $t['left']) ? '' : 'text-right'; ?>"><?php echo html_escape($v); ?></td>
+                                                        <td class="<?php echo ($ci < $t['left']) ? '' : 'text-right'; ?>"><?php if($ci == 0 && $kids) { ?><i class="bx bx-chevron-right mr-1 child-caret"></i><?php } ?><?php echo html_escape($v); ?></td>
 <?php } ?>
                                                     </tr>
 <?php } ?>
@@ -152,8 +152,6 @@
                                                 <thead>
                                                     <tr>
                                                         <th>Month</th>
-                                                        <th class="text-right">Before</th>
-                                                        <th class="text-right">New</th>
                                                         <th class="text-right">Total</th>
                                                         <th class="text-right">Increase</th>
                                                     </tr>
@@ -162,8 +160,6 @@
                                                 <?php foreach($trend as $t) { ?>
                                                     <tr>
                                                         <td><?php echo html_escape($t['label']); ?></td>
-                                                        <td class="text-right"><?php echo (int) $t['before']; ?></td>
-                                                        <td class="text-right"><?php echo (int) $t['new']; ?></td>
                                                         <td class="text-right"><?php echo (int) $t['total']; ?></td>
                                                         <td class="text-right"><?php echo ($t['growth'] === NULL) ? '&mdash;' : number_format($t['growth'], 2) . ' %'; ?></td>
                                                     </tr>
@@ -183,6 +179,16 @@
     // Same table look as the other modules (DataTables header with sort arrows).
     $('#data_info').DataTable({ paging: false, searching: false, info: false, order: [] });
     $('.report-table').DataTable({ paging: false, searching: false, info: false, order: [] });
+    // Expense I / II: click a Head I to show / hide its Head II rows.
+    $('.report-table').on('click', 'tr.has-children', function () {
+        var tr = $(this), row = $(this).closest('table').DataTable().row(this);
+        if (row.child.isShown()) { row.child.hide(); tr.find('.child-caret').removeClass('bx-chevron-down').addClass('bx-chevron-right'); return; }
+        var head = tr.data('head'), kids = tr.data('children'), esc = function (v) { return $('<div>').text(v).html(); };
+        var html = '<table class="table table-sm table-bordered mb-0"><thead><tr><th>' + esc(head[0]) + '</th><th class="text-right">' + esc(head[1]) + '</th></tr></thead><tbody>';
+        $.each(kids, function (i, k) { html += '<tr><td>' + esc(k[0]) + '</td><td class="text-right">' + esc(k[1]) + '</td></tr>'; });
+        row.child(html + '</tbody></table>').show();
+        tr.find('.child-caret').removeClass('bx-chevron-right').addClass('bx-chevron-down');
+    });
     // Picking another report shows it for its default months.
     // Picking another report opens it at its own address with its default months: notification/<report>.
     $('#report').on('change', function () { window.location.href = BASEURL + 'notification/' + encodeURIComponent($(this).val()); });

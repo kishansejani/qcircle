@@ -19,21 +19,21 @@ class Notification_Reports_Model extends CI_Model
 		return $this->db->query($sql, $binds)->result_array();
 	}
 
-	// Q5 - Task: tasks per Personnel per month (by Date I), and how many are Complete.
+	// Q5 - Task: tasks per Personnel per month (by Date I), and how many are Complete. Only tasks assigned to a Personnel.
 	public function task($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(sh.s_name, '-') AS label, DATE_FORMAT(t.t_start_dt, '%Y-%m') AS ym,
 				COUNT(*) AS total, SUM(t.status = 'Complete') AS done
-			FROM " . TBL_TASK . " t LEFT JOIN " . TBL_STAKEHOLDER . " sh ON sh.s_id = t.t_s_id
+			FROM " . TBL_TASK . " t JOIN " . TBL_STAKEHOLDER . " sh ON sh.s_id = t.t_s_id
 			WHERE t.t_start_dt >= ? AND t.t_start_dt < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// Q6 - Schedule: schedule work per Personnel per month, and how many have a Status (work done).
+	// Q6 - Schedule: schedule work per Personnel per month, and how many have a Status (work done). Only work assigned to a Personnel.
 	public function schedule($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(sh.s_name, '-') AS label, DATE_FORMAT(sm.sm_date, '%Y-%m') AS ym,
 				COUNT(*) AS total, SUM(sm.sm_work_status IS NOT NULL) AS done
-			FROM " . TBL_QCIRCLE_SCHEDULE . " sm LEFT JOIN " . TBL_STAKEHOLDER . " sh ON sh.s_id = sm.sm_s_id
+			FROM " . TBL_QCIRCLE_SCHEDULE . " sm JOIN " . TBL_STAKEHOLDER . " sh ON sh.s_id = sm.sm_s_id
 			WHERE sm.sm_date >= ? AND sm.sm_date < ? GROUP BY label, ym", array($s, $e));
 	}
 
@@ -74,6 +74,14 @@ class Notification_Reports_Model extends CI_Model
 		return $this->rows("SELECT COALESCE(sh.s_code, '-') AS code, COALESCE(sh.s_name, '-') AS label, COUNT(*) AS bills, SUM(i.im_pa_amount) AS amount
 			FROM " . TBL_INCOME . " i LEFT JOIN " . TBL_STAKEHOLDER . " sh ON sh.s_id = i.add_uid
 			WHERE i.date >= ? AND i.date < ? GROUP BY sh.s_id, code, label ORDER BY amount DESC", array($s, $e));
+	}
+
+	// Q11 - Income per customer per month (for the month wise Increase).
+	public function income_customers_monthly($s, $e)
+	{
+		return $this->rows("SELECT COALESCE(sh.s_code, '-') AS code, COALESCE(sh.s_name, '-') AS label, DATE_FORMAT(i.date, '%Y-%m') AS ym, SUM(i.im_pa_amount) AS amount
+			FROM " . TBL_INCOME . " i LEFT JOIN " . TBL_STAKEHOLDER . " sh ON sh.s_id = i.add_uid
+			WHERE i.date >= ? AND i.date < ? GROUP BY sh.s_id, code, label, ym", array($s, $e));
 	}
 
 	// Q12 - Profit per Vertical per month: Income - Expense I - Expense II.
@@ -146,6 +154,30 @@ class Notification_Reports_Model extends CI_Model
 			FROM " . TBL_PA . " pa LEFT JOIN " . TBL_STAKEHOLDER . " d ON d.s_id = pa.pa_doctor
 			WHERE pa.pa_date >= ? AND pa.pa_date < ? AND pa.pa_in_time IS NOT NULL AND pa.pa_out_time IS NOT NULL AND pa.pa_out_time > pa.pa_in_time
 			GROUP BY label, ym", array($s, $e));
+	}
+
+	// QA1 - appointments per day (all patients of the day).
+	public function appointments_per_day($s, $e)
+	{
+		return $this->rows("SELECT DATE(pa.pa_date) AS day, COUNT(*) AS number FROM " . TBL_PA . " pa
+			WHERE pa.pa_date >= ? AND pa.pa_date < ? GROUP BY day", array($s, $e));
+	}
+
+	// QA1 - Doctors on leave per day (Leave, published; only stakeholders of type Doctor).
+	public function doctor_leaves($s, $e)
+	{
+		return $this->rows("SELECT DISTINCT l.l_s_id AS s_id, l.l_dt AS day FROM " . TBL_LEAVE . " l
+			JOIN " . TBL_STAKEHOLDER . " s ON s.s_id = l.l_s_id
+			WHERE s.s_type = 'Doctor' AND l.publish = '1' AND l.l_dt >= ? AND l.l_dt < ?", array($s, $e));
+	}
+
+	// QA1 - every Doctor (type Doctor, or anyone who saw a patient in the range) and the patients they saw.
+	public function appointment_doctors($s, $e)
+	{
+		return $this->rows("SELECT s.s_id, s.s_name AS label, COUNT(pa.pa_id) AS number FROM " . TBL_STAKEHOLDER . " s
+			LEFT JOIN " . TBL_PA . " pa ON pa.pa_doctor = s.s_id AND pa.pa_date >= ? AND pa.pa_date < ?
+			WHERE s.s_type = 'Doctor' OR s.s_id IN (SELECT x.pa_doctor FROM " . TBL_PA . " x WHERE x.pa_date >= ? AND x.pa_date < ?)
+			GROUP BY s.s_id, s.s_name", array($s, $e, $s, $e));
 	}
 
 	// QA6 - Dilation: minutes from start of Dilation to its last step, per patient.

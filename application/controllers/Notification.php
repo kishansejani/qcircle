@@ -332,6 +332,16 @@ class Notification extends CI_Controller
 				foreach($t['rows'] as $i => $row) array_splice($t['rows'][$i], 1, $cut);
 				if(!empty($t['foot'])) array_splice($t['foot'], 1, $cut);
 			}
+			// Columns asked to be hidden by name (e.g. 'drop' => array('Total')).
+			if(!empty($t['drop']))
+			{
+				foreach(array_reverse(array_keys(array_intersect($t['head'], $t['drop']))) as $ci)
+				{
+					array_splice($t['head'], $ci, 1);
+					foreach($t['rows'] as $i => $row) array_splice($t['rows'][$i], $ci, 1);
+					if(!empty($t['foot'])) array_splice($t['foot'], $ci, 1);
+				}
+			}
 			$r['tables'][$ti] = $t;
 		}
 		return $r;
@@ -339,15 +349,16 @@ class Notification extends CI_Controller
 
 	private function completed_report($what, $who, $rows, $months)
 	{
-		$totals = array();
+		$dones = array();
 		$all = 0; $done = 0;
 		foreach($rows as $r)
 		{
-			$totals[$r['label']] = (isset($totals[$r['label']]) ? $totals[$r['label']] : 0) + $r['total'];
+			$dones[$r['label']] = (isset($dones[$r['label']]) ? $dones[$r['label']] : 0) + $r['done'];
 			$all += $r['total']; $done += $r['done'];
 		}
-		$completed = $this->pivot("Completed – per $who", $who, $rows, $months, 'done', 0, array('head' => 'Completed %', 'value' => function ($label, $total) use ($totals, $all) {
-			return $this->pct($total, ($label === NULL) ? $all : $totals[$label]);
+		// Total = tasks assigned to the personnel; Completed % = completed ÷ assigned × 100.
+		$completed = $this->pivot("Completed – per $who", $who, $rows, $months, 'total', 0, array('head' => 'Completed %', 'value' => function ($label, $total) use ($dones, $done) {
+			return $this->pct(($label === NULL) ? $done : $dones[$label], $total);
 		}));
 		$given = $this->pivot("$what given – per $who", $who, $rows, $months, 'total');
 		return array(
@@ -386,6 +397,22 @@ class Notification extends CI_Controller
 		arsort($head_totals);
 		$top = $head_totals ? key($head_totals) : '—';
 		$share = array('head' => 'Share', 'value' => function ($label, $total) use ($grand) { return $this->pct($total, $grand); });
+		// Head I table (no Total column). Clicking a Head I opens its Head II rows (Head II | Share).
+		$heads = $this->pivot('Head I', 'Head I', $this->all_heads($rows, FALSE, $months), $months, 'amount', 2, $share);
+		$heads['drop'] = array('Total');
+		$subs = array();
+		foreach($this->all_heads($this->nr->expense_heads($which, $s, $e, TRUE), TRUE, $months) as $r)
+		{
+			list($h1, $h2) = array_pad(explode(' / ', $r['label'], 2), 2, '-');
+			$subs[$h1][$h2] = (isset($subs[$h1][$h2]) ? $subs[$h1][$h2] : 0) + (float) $r['amount'];
+		}
+		$heads['children'] = array();
+		foreach($subs as $h1 => $list)
+		{
+			ksort($list);
+			foreach($list as $h2 => $amount) $heads['children'][$h1][] = array($h2, $this->pct($amount, $grand));
+		}
+		$heads['child_head'] = array('Head II', 'Share');
 		return array(
 			'cards' => array(
 				$this->card('Expense', $this->n($grand, 2), 'in the selected months'),
@@ -393,10 +420,7 @@ class Notification extends CI_Controller
 				$this->card('Biggest Head', html_escape($top), $head_totals ? $this->pct(reset($head_totals), $grand) . ' of expense' : ''),
 				$this->card('Average per month', $this->n($grand / max(1, count($months)), 2), 'expense ÷ months'),
 			),
-			'tables' => array(
-				$this->pivot('Head I', 'Head I', $this->all_heads($rows, FALSE, $months), $months, 'amount', 2, $share),
-				$this->pivot('Head I / Head II', 'Head I / Head II', $this->all_heads($this->nr->expense_heads($which, $s, $e, TRUE), TRUE, $months), $months, 'amount', 2, $share),
-			),
+			'tables' => array($heads),
 			'note' => 'Amount of Expense ' . ($which == 1 ? 'I' : 'II') . ' split by Head, month by month (by entry date).',
 		);
 	}
@@ -409,24 +433,27 @@ class Notification extends CI_Controller
 		$last = 0; $prev = 0; $grand = 0;
 		foreach($this->nr->income($ls, $le, 'vertical') as $r) $last += $r['amount'];
 		foreach($this->nr->income($ps, $pe, 'vertical') as $r) $prev += $r['amount'];
-		// Increase - One Month (column after Total): last selected month vs the month before, per product / vertical.
-		$increase = function ($by) use ($ls, $le, $ps, $pe) {
-			$l = array(); $p = array(); $lt = 0; $pt = 0;
-			foreach($this->nr->income($ls, $le, $by) as $r) { $l[$r['label']] = (isset($l[$r['label']]) ? $l[$r['label']] : 0) + $r['amount']; $lt += $r['amount']; }
-			foreach($this->nr->income($ps, $pe, $by) as $r) { $p[$r['label']] = (isset($p[$r['label']]) ? $p[$r['label']] : 0) + $r['amount']; $pt += $r['amount']; }
-			return array('head' => 'Increase', 'value' => function ($label, $total) use ($l, $p, $lt, $pt) {
-				$a = ($label === NULL) ? $lt : (isset($l[$label]) ? $l[$label] : 0);
-				$b = ($label === NULL) ? $pt : (isset($p[$label]) ? $p[$label] : 0);
-				return ($b > 0) ? number_format(($a - $b) / $b * 100, 2) . ' %' : '—';
-			});
-		};
-		$product = $this->pivot('Product Wise', 'Product', $this->nr->income($s, $e, 'product'), $months, 'amount', 2, $increase('product'));
-		$vertical = $this->pivot('Vertical Wise', 'Vertical', $this->nr->income($s, $e, 'vertical'), $months, 'amount', 2, $increase('vertical'));
-		$customers = array();
-		foreach($this->nr->income_customers($s, $e) as $c)
+		// Increase over the selected months (see growth_table). Data is read from the month before the first selected month,
+		// so a single selected month can be compared with the month before.
+		$first = reset($months);
+		$ps0 = date('Y-m-01', strtotime($first['start'] . ' -1 month'));
+		$product = $this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months);
+		$vertical = $this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($this->nr->income($ps0, $e, 'vertical')), $months);
+		$vertical['grand'] = 0;
+		foreach($this->nr->income($s, $e, 'vertical') as $r) $vertical['grand'] += $r['amount'];
+		// Customer Amount Wise: Amount of the selected months + the same Increase.
+		$cust = array();
+		foreach($this->nr->income_customers_monthly($ps0, $e) as $r)
 		{
-			$customers[] = array($c['code'], $c['label'], $this->n($c['bills']), $this->n($c['amount'], 2));
+			$k = $r['code'] . '|' . $r['label'];
+			if(!isset($cust[$k])) $cust[$k] = array('left' => array($r['code'], $r['label']), 'ym' => array(), 'amount' => 0);
+			$cust[$k]['ym'][$r['ym']] = (float) $r['amount'];
+			if($r['ym'] >= $first['ym']) $cust[$k]['amount'] += $r['amount'];
 		}
+		$cust = array_filter($cust, function ($c) { return $c['amount'] > 0; });
+		uasort($cust, function ($x, $y) { return $y['amount'] <=> $x['amount']; });
+		$customer_table = $this->growth_table('Customer Amount Wise', array('Identification', 'Name'), $cust, $months, TRUE);
+		$customers = $customer_table['rows'];
 		return array(
 			'cards' => array(
 				$this->card('Income', $this->n($vertical['grand'], 2), 'in the selected months'),
@@ -434,9 +461,58 @@ class Notification extends CI_Controller
 				$this->card('Increase – One Month', ($prev > 0) ? number_format(($last - $prev) / $prev * 100, 2) . ' %' : '—', "$llabel vs $plabel (" . $this->n($prev, 2) . ')'),
 				$this->card('Customers', count($customers), 'who paid in the selected months'),
 			),
-			'tables' => array($product, $vertical, array('title' => 'Customer Amount Wise', 'head' => array('Identification', 'Name', 'Bills', 'Amount'), 'rows' => $customers, 'foot' => NULL, 'left' => 2)),
-			'note' => 'Increase = (last month − month before) ÷ month before × 100.',
+			'tables' => array($product, $vertical, $customer_table),
+			'note' => 'Increase = (last selected month − first selected month) ÷ first selected month × 100 (one month selected: vs the month before). New = nothing in the first month.',
 		);
+	}
+
+	// Rows (label, ym, amount) -> array(label => array('left' => array(label), 'ym' => array(ym => amount))).
+	private function keyed($rows)
+	{
+		$out = array();
+		foreach($rows as $r)
+		{
+			if(!isset($out[$r['label']])) $out[$r['label']] = array('left' => array($r['label']), 'ym' => array());
+			$out[$r['label']]['ym'][$r['ym']] = (isset($out[$r['label']]['ym'][$r['ym']]) ? $out[$r['label']]['ym'][$r['ym']] : 0) + (float) $r['amount'];
+		}
+		ksort($out);
+		return $out;
+	}
+
+	// Increase table: left columns | (Amount) | Increase %, over the selected months:
+	// first selected month -> last selected month (one month selected: that month vs the month before).
+	// $amount: column name of the range amount (TRUE = 'Amount'). $signed: amounts can be negative (Profit), base taken as abs().
+	private function growth_table($title, $left_heads, $items, $months, $amount = FALSE, $signed = FALSE)
+	{
+		$cell = function ($cur, $prev) use ($signed) {
+			if($signed ? ($prev != 0) : ($prev > 0)) return number_format(($cur - $prev) / abs($prev) * 100, 2) . ' %';
+			return ($cur != 0) ? 'New' : '—';
+		};
+		$first = reset($months); $last = end($months);
+		$to = $last['ym'];
+		$from = (count($months) > 1) ? $first['ym'] : date('Y-m', strtotime($first['ym'] . '-01 -1 month'));
+		$head = $left_heads;
+		if($amount) $head[] = ($amount === TRUE) ? 'Amount' : $amount;
+		$head[] = 'Increase';
+		$grand = 0; $tf = 0; $tt = 0;
+		$rows = array();
+		foreach($items as $it)
+		{
+			$in_range = 0; $seen = FALSE;
+			foreach($months as $m) if(isset($it['ym'][$m['ym']])) { $in_range += $it['ym'][$m['ym']]; $seen = TRUE; }
+			if($signed ? !$seen : ($in_range <= 0)) continue; // only what has entries in the selected months
+			$row = $it['left'];
+			if($amount) { $row[] = $this->n($in_range, 2); $grand += $in_range; }
+			$f = isset($it['ym'][$from]) ? $it['ym'][$from] : 0;
+			$t = isset($it['ym'][$to]) ? $it['ym'][$to] : 0;
+			$row[] = $cell($t, $f);
+			$tf += $f; $tt += $t;
+			$rows[] = $row;
+		}
+		$foot = array_merge(array('Total'), array_fill(0, count($left_heads) - 1, ''));
+		if($amount) $foot[] = $this->n($grand, 2);
+		$foot[] = $cell($tt, $tf);
+		return array('title' => $title, 'head' => $head, 'rows' => $rows, 'foot' => $foot, 'left' => count($left_heads));
 	}
 
 	// Q12 - Profit: "Product Wise - Vertical Wise - Increase - One Month".
@@ -454,19 +530,17 @@ class Notification extends CI_Controller
 		};
 		list($ls, $le, $llabel) = $this->last_month($months);
 		list($ps, $pe, $plabel) = $this->previous_month($months);
-		$range = $sum($this->nr->profit_verticals($s, $e));
-		$last = $sum($this->nr->profit_verticals($ls, $le));
-		$prev = $sum($this->nr->profit_verticals($ps, $pe));
-		$rows = array(); $t = array(0, 0, 0); $tl = 0; $tp = 0;
-		foreach(array_unique(array_merge(array_keys($range), array_keys($prev))) as $v)
-		{
-			$r = isset($range[$v]) ? $range[$v] : array(0, 0, 0);
-			$pl = isset($last[$v]) ? $last[$v][0] - $last[$v][1] - $last[$v][2] : 0;
-			$pp = isset($prev[$v]) ? $prev[$v][0] - $prev[$v][1] - $prev[$v][2] : 0;
-			$rows[] = array($v, $this->n($r[0], 2), $this->n($r[1], 2), $this->n($r[2], 2), $this->n($r[0] - $r[1] - $r[2], 2), $this->n($pp, 2), ($pp != 0) ? number_format(($pl - $pp) / abs($pp) * 100, 2) . ' %' : '—');
-			$t[0] += $r[0]; $t[1] += $r[1]; $t[2] += $r[2]; $tl += $pl; $tp += $pp;
-		}
+		$t = array(0, 0, 0);
+		foreach($sum($this->nr->profit_verticals($s, $e)) as $r) { $t[0] += $r[0]; $t[1] += $r[1]; $t[2] += $r[2]; }
+		$tl = 0; $tp = 0;
+		foreach($sum($this->nr->profit_verticals($ls, $le)) as $r) $tl += $r[0] - $r[1] - $r[2];
+		foreach($sum($this->nr->profit_verticals($ps, $pe)) as $r) $tp += $r[0] - $r[1] - $r[2];
 		$profit = $t[0] - $t[1] - $t[2];
+		// Vertical / Product Wise: Profit of the selected months + Increase (same rule as Income: first -> last selected month).
+		$first = reset($months);
+		$ps0 = date('Y-m-01', strtotime($first['start'] . ' -1 month'));
+		$vert = array();
+		foreach($this->nr->profit_verticals($ps0, $e) as $r) $vert[] = array('label' => $r['label'], 'ym' => $r['ym'], 'amount' => $r['income'] - $r['exp1'] - $r['exp2']);
 		return array(
 			'cards' => array(
 				$this->card('Income', $this->n($t[0], 2), ''),
@@ -475,11 +549,10 @@ class Notification extends CI_Controller
 				$this->card('Increase – One Month', ($tp != 0) ? number_format(($tl - $tp) / abs($tp) * 100, 2) . ' %' : '—', "profit $llabel vs $plabel"),
 			),
 			'tables' => array(
-				array('title' => 'Vertical Wise', 'head' => array('Vertical', 'Income', 'Expense I', 'Expense II', 'Profit', "Profit $plabel", 'Increase'), 'rows' => $rows,
-					'foot' => array('Total', $this->n($t[0], 2), $this->n($t[1], 2), $this->n($t[2], 2), $this->n($profit, 2), $this->n($tp, 2), ($tp != 0) ? number_format(($tl - $tp) / abs($tp) * 100, 2) . ' %' : '—'), 'left' => 1),
-				$this->pivot('Product Wise (income)', 'Product', $this->nr->income($s, $e, 'product'), $months, 'amount', 2),
+				$this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE),
+				$this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE),
 			),
-			'note' => 'Expense I / II have no product, so Product Wise shows income only. Increase = profit of the last month vs the month before.',
+			'note' => 'Profit = Income − Expense I − Expense II. Expense I / II have no product, so Product Wise profit is its income. Increase = last selected month vs first selected month (one month: vs the month before).',
 		);
 	}
 
@@ -498,9 +571,8 @@ class Notification extends CI_Controller
 		}
 		ksort($by);
 		$out = array();
-		foreach($by as $label => $v) $out[] = array($label, (string) $v[0], $this->n($v[1]), $this->n($v[2]), $this->n(isset($stock[$label]) ? $stock[$label] : 0));
-		$net = array();
-		foreach($rows as $r) $net[] = array('label' => $r['label'], 'ym' => $r['ym'], 'net' => $r['credit'] - $r['debit']);
+		$bal = 0;
+		foreach($by as $label => $v) { $b = isset($stock[$label]) ? $stock[$label] : 0; $bal += $b; $out[] = array($label, (string) $v[0], $this->n($b)); }
 		return array(
 			'cards' => array(
 				$this->card('Products moved', count($by), 'in the selected months'),
@@ -509,8 +581,7 @@ class Notification extends CI_Controller
 				$this->card('Net', $this->n($c - $d), 'credit − debit'),
 			),
 			'tables' => array(
-				array('title' => 'Product Wise', 'head' => array('Product', 'Vertical', 'Credit', 'Debit', 'Balance (stock now)'), 'rows' => $out, 'foot' => array('Total', '', $this->n($c), $this->n($d), ''), 'left' => 2),
-				$this->pivot('Credit − Debit per month', 'Product', $net, $months, 'net'),
+				array('title' => 'Product Wise', 'head' => array('Product', 'Vertical', 'Balance (stock now)'), 'rows' => $out, 'foot' => array('Total', '', $this->n($bal)), 'left' => 2),
 			),
 			'note' => 'Balance = all Credit − all Debit up to the end of the last selected month.',
 		);
@@ -551,44 +622,50 @@ class Notification extends CI_Controller
 				$this->card('Verticals', count($by), 'with feedback'),
 				$this->card('Months', count($months), ''),
 			),
-			'tables' => array(array('title' => 'Vertical Wise – Average', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE)),
+			'tables' => array(array('title' => 'Vertical Wise – Average', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE, 'drop' => array('Feedbacks'))), // Vertical | Average only
 			'note' => 'Same feedback the Feedback module averages, month by feedback date.',
 		);
 	}
 
-	// QA1 - Patient Appointment: "Average Duration - Doctor Wise - Three Month".
+	// QA1 - Patient Appointment: share of the patients each Doctor saw, against the Doctors present that day.
+	// Every day: present = 7 Doctors − Doctors on leave (Leave, published). One Doctor should see
+	// that day's patients ÷ present. Expected = sum of that over the days the Doctor was not on leave.
+	// % = patients seen ÷ expected × 100 (e.g. 100 patients, 2 on leave -> 5 present -> 20 each; saw 10 -> 50 %).
+	const DOCTOR_STAFF = 7;
+
 	private function r_patient_appointment($months, $s, $e)
 	{
-		$rows = $this->nr->appointment_duration($s, $e);
-		$by = array(); $n = 0; $mins = 0;
-		foreach($rows as $r) { $by[$r['label']][$r['ym']] = $r; $n += $r['number']; $mins += $r['minutes'] * $r['number']; }
-		ksort($by);
-		$head = array('Doctor');
-		foreach($months as $m) $head[] = $m['label'];
-		$head[] = 'Average'; $head[] = 'Appointments';
-		$out = array();
-		foreach($by as $label => $vals)
+		$daily = array();
+		foreach($this->nr->appointments_per_day($s, $e) as $r) $daily[$r['day']] = (int) $r['number'];
+		$on_leave = array(); $leaves_day = array();
+		foreach($this->nr->doctor_leaves($s, $e) as $r) { $on_leave[$r['s_id']][$r['day']] = TRUE; $leaves_day[$r['day']] = (isset($leaves_day[$r['day']]) ? $leaves_day[$r['day']] : 0) + 1; }
+		$doctors = array();
+		foreach($this->nr->appointment_doctors($s, $e) as $r) $doctors[$r['s_id']] = array('name' => $r['label'], 'seen' => (int) $r['number']);
+		$out = array(); $seen_all = 0; $exp_all = 0;
+		foreach($doctors as $id => $d)
 		{
-			$row = array($label); $c = 0; $t = 0;
-			foreach($months as $m)
+			$expected = 0;
+			foreach($daily as $day => $total)
 			{
-				$v = isset($vals[$m['ym']]) ? $vals[$m['ym']] : NULL;
-				$row[] = $v ? $this->n($v['minutes'], 1) . ' min' : '—';
-				if($v) { $c += $v['number']; $t += $v['minutes'] * $v['number']; }
+				if(isset($on_leave[$id][$day])) continue;
+				$present = max(1, self::DOCTOR_STAFF - (isset($leaves_day[$day]) ? $leaves_day[$day] : 0));
+				$expected += $total / $present;
 			}
-			$row[] = $c ? $this->n($t / $c, 1) . ' min' : '—';
-			$row[] = $this->n($c);
-			$out[] = $row;
+			$seen_all += $d['seen']; $exp_all += $expected;
+			$out[$d['name'] . '|' . $id] = array($d['name'], $this->n($d['seen']), $this->n($expected, 1), $this->pct($d['seen'], $expected));
 		}
+		ksort($out);
+		$patients = array_sum($daily);
 		return array(
 			'cards' => array(
-				$this->card('Appointments', $this->n($n), 'with In and Out time'),
-				$this->card('Average Duration', $n ? $this->n($mins / $n, 1) . ' min' : '—', 'Out − In'),
-				$this->card('Doctors', count($by), ''),
+				$this->card('Patients', $this->n($patients), 'appointments in the selected months'),
+				$this->card('Doctors', count($doctors), 'default ' . self::DOCTOR_STAFF . ' minus leave per day'),
+				$this->card('Doctor leaves', $this->n(array_sum($leaves_day)), 'days'),
 				$this->card('Months', count($months), ''),
 			),
-			'tables' => array(array('title' => 'Doctor Wise – Average Duration', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE)),
-			'note' => 'Duration = Out time − In time of the appointment.',
+			'tables' => array(array('title' => 'Doctor Wise', 'head' => array('Doctor', 'Patients', 'Expected', '%'), 'rows' => array_values($out),
+				'foot' => array('Total', $this->n($seen_all), $this->n($exp_all, 1), $this->pct($seen_all, $exp_all)), 'left' => 1)),
+			'note' => 'Present Doctors per day = ' . self::DOCTOR_STAFF . ' − Doctors on leave. Expected = patients of the day ÷ present Doctors (days not on leave). % = Patients ÷ Expected × 100.',
 		);
 	}
 

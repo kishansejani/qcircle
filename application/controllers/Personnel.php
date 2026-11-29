@@ -77,6 +77,7 @@ class Personnel  extends CI_Controller
 
     public function ajax_update()
     {
+        require_fields(array('s_personnel_ratio' => 'Personnel Ratio')); // Lock (client answer): every Master field is mandatory
         $user_id = $this->session->userdata('user_id');
         $id = $this->input->post('s_id');
          

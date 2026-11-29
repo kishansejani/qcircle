@@ -157,6 +157,7 @@ class Amount extends CI_Controller
             'date' => date("Y-m-d"),
             'time' => date("H:i:s"), 
         );
+        $this->space_amount_check($data['s_amount_1_cust'], $data['s_amount_1_comp'], TRUE);
         $insert = $this->category->save($data); 
 
 
@@ -230,6 +231,23 @@ class Amount extends CI_Controller
     }
 
     // QC1 - Profit, Edit "All": the user who added the record edits it; the Administrator edits any record.
+    /*
+    | Lock (client answers): Amount I [Customer] cannot be more than Amount I [Company] (checked whenever the Company
+    | amount is there), and Amount I [Customer] is at least 50,00,000 for new data (old records keep their amount
+    | until it is changed).
+    */
+    private function space_amount_check($cust, $comp, $cust_changed)
+    {
+        if($cust_changed && (float) $cust < 5000000)
+        {
+            deny_json('Amount I [Customer] must be at least 50,00,000.');
+        }
+        if((float) $comp > 0 && (float) $cust > (float) $comp)
+        {
+            deny_json('Amount I [Customer] cannot be greater than Amount I [Company].');
+        }
+    }
+
     private function can_edit_space($space)
     {
         if(!$space) return FALSE;
@@ -291,6 +309,9 @@ class Amount extends CI_Controller
             $data['s_company_name'] = $this->input->post('s_company_name');
             $data['s_presentation'] = $this->presentation_from_post($space->s_presentation);
         }
+        $cust = isset($data['s_amount_1_cust']) ? $data['s_amount_1_cust'] : $space->s_amount_1_cust;
+        $comp = isset($data['s_amount_1_comp']) ? $data['s_amount_1_comp'] : $space->s_amount_1_comp;
+        $this->space_amount_check($cust, $comp, isset($data['s_amount_1_cust']) && (float) $data['s_amount_1_cust'] != (float) $space->s_amount_1_cust);
         $this->category->update(array('s_id' => $s_id), $data);
 
         // Keep the income entry made on Add in step with the record (same values ajax_add writes).

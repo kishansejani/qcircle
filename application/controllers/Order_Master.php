@@ -175,6 +175,12 @@ public function ajax_list()
         }
         $this->_require_order_fields();
         $o_p_qty = $this->input->post('o_p_qty');
+        // Lock (client answers): no order when the credit balance is 0; quantity not more than the available quantity.
+        if(!is_admin_user() && credit_balance($this->session->userdata('user_id')) <= 0) // the Administrator is not a customer
+        {
+            deny_json('Order cannot be placed: your credit balance is 0.');
+        }
+        $this->_check_available($product->p_id, $o_p_qty, 0);
         $o_p_amount = round((float) $o_p_qty * (float) $product->p_price, 2);
 
         $data = array(
@@ -273,6 +279,8 @@ public function ajax_list()
         }
         $this->_require_order_fields();
         $o_p_qty = $this->input->post('o_p_qty');
+        // Lock (client answer): quantity not more than the available quantity (this order's own quantity is given back first).
+        $this->_check_available($product->p_id, $o_p_qty, ((int) $order->o_p_id === (int) $product->p_id) ? $order->o_p_qty : 0);
         $o_p_amount = round((float) $o_p_qty * (float) $product->p_price, 2);
         $this->category->update(array('o_id' => $o_id), array(
             'o_p_id' => $product->p_id,
@@ -304,7 +312,19 @@ public function ajax_list()
         $data['p_unit'] =  $data['t_data']->p_unit;
         $data['p_price'] =  $data['t_data']->p_price;
         $data['p_gst'] =  $data['t_data']->p_gst;
+        $data['available'] = max(0, inventory_available($id)); // Lock: available quantity shown in the form
+        unset($data['t_data']);
         echo json_encode($data);
+    }
+
+    // Lock (client answer): refuses a quantity above the Inventory I balance ($own = quantity this order already holds).
+    private function _check_available($p_id, $qty, $own)
+    {
+        $available = inventory_available($p_id) + (float) $own;
+        if((float) $qty > $available)
+        {
+            deny_json('Quantity cannot be more than the available quantity (' . max(0, $available) . ').');
+        }
     }
 
     // Delete: Administrator (QB1 - Order).

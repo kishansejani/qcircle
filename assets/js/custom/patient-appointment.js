@@ -97,7 +97,7 @@ function edit_data(id)
             if (data.can_main) {
                 $('#pa_time option').attr("disabled", false);
                 $('[name="pa_date"]').val(data.pa_date);
-                $('[name="pa_time"]').val(data.pa_time);
+                $('[name="pa_time"]').val(data.pa_time).data('saved', data.pa_time);
                 $('[name="pa_doctor"]').val(data.pa_doctor);
                 $('[name="pa_product"]').val(data.pa_product);
                 $('[name="pa_rate"]').val(data.pa_rate);
@@ -496,6 +496,37 @@ $('#pa_date').on('change',function()
         $('#pa_time').html('<option value="">Select Date First</option>'); 
   }  
 });
+
+// Lock (client answer): appointment slots update in real time. While the form is open, booked slots are
+// fetched again every 10 seconds and closed without reloading the page; the list refreshes every 30 seconds.
+function refresh_booked_slots()
+{
+    var pa_date = $("#pa_date").val();
+    if (!pa_date || !$('.bs-example-modal-lg').is(':visible') || $('#pa_time').is('input')) return;
+    $.ajax({
+        type: 'POST',
+        url: BASEURL + 'pa/getPAdata',
+        data: 'pa_date=' + pa_date,
+        success: function (data) {
+            var chosen = $('#pa_time').val();
+            var current = (typeof save_method !== 'undefined' && save_method === 'update') ? $('#pa_time').data('saved') : null;
+            $('#pa_time option').attr("disabled", false);
+            var dataObj = jQuery.parseJSON(data);
+            var taken = false;
+            $(dataObj || []).each(function () {
+                if (current && this.pa_time == current) return;
+                $('#pa_time option[value="' + this.pa_time + '"]').attr("disabled", true);
+                if (chosen && this.pa_time == chosen) taken = true;
+            });
+            if (taken) {
+                $('#pa_time').val('').trigger('change');
+                Swal.fire({ title: "Slot booked", text: "This slot was just booked by another patient, please choose another time.", icon: "warning" });
+            }
+        }
+    });
+}
+setInterval(refresh_booked_slots, 10000);
+setInterval(function () { if (!$('.bs-example-modal-lg').is(':visible') && typeof table !== 'undefined') { table.ajax.reload(null, false); } }, 30000);
 
 $(".p_img_doc").click(function () {
      var p_img_doc = $("input[name='p_img_doc']:checked").val();

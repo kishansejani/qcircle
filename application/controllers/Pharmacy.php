@@ -159,6 +159,7 @@ class Pharmacy extends CI_Controller
         $data['p_ph_p_rate'] =  $data['t_data']->p_price; 
         $data['p_ph_p_gst'] =  $data['t_data']->p_gst; 
         $data['v_id'] =  $data['t_data']->v_id; 
+        $data['available'] = max(0, inventory_available($id)); // Lock: available quantity shown in the form
         echo json_encode($data);
     } 
     public function ajax_edit($id)
@@ -243,6 +244,20 @@ class Pharmacy extends CI_Controller
         $p_ph_p_rate = $product ? $product->p_price : $pa->p_ph_p_rate;
         $p_ph_p_gst = $product ? $product->p_gst : $pa->p_ph_p_gst;
         $p_ph_p_amount = number_format((float) $p_ph_p_qty * (float) $p_ph_p_rate, 2, '.', '');
+        // Lock (client answers): no new pharmacy order when the customer's credit balance is 0;
+        // quantity not more than the available quantity (Inventory I balance; this entry's own quantity is given back first).
+        if($product && empty($pa->p_ph_p_id) && credit_balance($pa->pa_s_id) <= 0)
+        {
+            deny_json('Order cannot be placed: the customer credit balance is 0.');
+        }
+        if($product && ((string) $p_ph_p_id !== (string) $pa->p_ph_p_id || (string) $p_ph_p_qty !== (string) $pa->p_ph_p_qty))
+        {
+            $available = inventory_available($p_ph_p_id) + (((string) $p_ph_p_id === (string) $pa->p_ph_p_id) ? (float) $pa->p_ph_p_qty : 0);
+            if((float) $p_ph_p_qty > $available)
+            {
+                deny_json('Quantity cannot be more than the available quantity (' . max(0, $available) . ').');
+            }
+        }
         // Reminder: Add "Application [Pharmacy: Day]" (today + Day days), Edit "5".
         if($access['p_ph_reminder'] && $this->input->post('p_ph_reminder') != '')
             $p_ph_reminder = DateTime::createFromFormat($formatInput, $this->input->post('p_ph_reminder'))->format($formatOutput);

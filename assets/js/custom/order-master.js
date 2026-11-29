@@ -236,6 +236,7 @@ $('#o_p_id').on('change',function()
             $('[name="o_p_unit"]').val(data.p_unit);
             $('[name="o_p_price"]').val(data.p_price);  
             $('[name="o_p_gst"]').val(data.p_gst);  
+            $('#o_p_available').text(data.available !== undefined ? 'Available: ' + data.available : ''); // Lock: available quantity
             
             var o_p_qty = parseFloat($("#o_p_qty").val()); 
             var o_p_amount = parseFloat($("#o_p_amount").val());

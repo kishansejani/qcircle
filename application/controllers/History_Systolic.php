@@ -56,6 +56,7 @@ class History_Systolic extends CI_Controller
 
     public function ajax_add()
     {        
+        require_fields(array('name' => 'Name')); // Lock (client answer): every Master field is mandatory
         date_default_timezone_set('Asia/Calcutta');
         $pa_h_s_name = ucwords(strtolower($this->input->post('name')));
         $fetch_details = "";
@@ -98,6 +99,7 @@ class History_Systolic extends CI_Controller
 
     public function ajax_update()
     {
+        require_fields(array('name' => 'Name')); // Lock (client answer): every Master field is mandatory
         $id = (int) $this->input->post('id');
         $name = ucwords(strtolower($this->input->post('name')));
         if($id <= 0 || !$this->category->get_by_id($id))

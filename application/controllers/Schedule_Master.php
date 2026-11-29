@@ -73,6 +73,7 @@ class Schedule_Master extends CI_Controller
         {
             deny_json('Only the Administrator can add a schedule.');
         }
+        require_fields(array('t_s_id' => 'Personnel', 't_type' => 'Type', 't_name' => 'Task', 't_time_start' => 'Time I', 't_time_end' => 'Time II')); // Lock (client answer): every Master field is mandatory
         date_default_timezone_set('Asia/Calcutta');
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';

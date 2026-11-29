@@ -125,41 +125,19 @@ class Counselling extends CI_Controller
     */
     private function cg_access($cg)
     {
-        $filled = !empty($cg->update_date);
-        $own = is_admin_user() || (int) $cg->add_uid === (int) $this->session->userdata('user_id');
-        $rule = function($add, $edit) use ($filled, $own)
-        {
-            if(!$filled) return rule_can_change($add);
-            if($edit === 'All') return rule_can_change('All') && $own;
-            return rule_can_change($edit);
-        };
-        return array(
-            'cg_qp_id' => $rule('7', '7'),                         // Product
-            'cg_date_2' => $rule('7', '7'),                        // Date II
-            'cg_time' => $rule('7', '7'),                          // Time
-            'cg_rcl' => $rule('3', '3'),                           // Residual Cylinder - Left
-            'cg_rcr' => $rule('3', '3'),                           // Residual Cylinder - Right
-            'cg_diopter' => $rule('3', '3'),                       // Diopter
-            'cg_eye' => $rule('3', '3'),                           // Eye
-            'cg_d_r_id' => $rule('7', '7'),                        // Doctor
-            'presentation' => $rule('Administrator', 'Administrator'), // Presentation
-            'cg_aust_anti' => $rule('7', '7'),                     // Australia Antigen
-            'cg_hiv' => $rule('7', '7'),                           // Human Immunodeficiency Virus
-            'cg_fbs' => $rule('7', '7'),                           // Fasting Blood Sugar
-            'cg_ppbs' => $rule('7', '7'),                          // Post Prandial Blood Sugar
-            'cg_topography' => $rule('7', '7'),                    // Topography
-            'cg_oct' => $rule('7', '7'),                           // Optical Coherence Tomography
-            'cg_consent' => $rule('7', '6'),                       // Consent
-            'cg_arthritis' => $rule('7', '7'),                     // Arthritis
-            'cg_accept' => $rule('User', 'All'),                   // Accept
-        );
+        // Client answer (Access Control Q2): only employee 0007 edits a counselling, every field.
+        $fields = array('cg_qp_id', 'cg_date_2', 'cg_time', 'cg_rcl', 'cg_rcr', 'cg_diopter', 'cg_eye', 'cg_d_r_id', 'presentation',
+            'cg_aust_anti', 'cg_hiv', 'cg_fbs', 'cg_ppbs', 'cg_topography', 'cg_oct', 'cg_consent', 'cg_arthritis', 'cg_accept',
+            'cg_blood_thinner', 'cg_cardiac_history', 'cg_drug_reaction', 'cg_special_consent', 'cg_consent_ii', 'cg_b_scan', 'cg_b_scan_report');
+        return array_fill_keys($fields, rule_can_change('7'));
     }
 
     /*
     | Lock rules (client's "Application - Lock.pdf"):
     | 1. Order: Residual Cylinder -> Optical Coherence Tomography -> Topography -> Product, Date II, Time -> the rest.
     |    A later step cannot be saved while an earlier step is empty. Diopter and Eye go with Residual Cylinder (same employee 0003).
-    | 2. Once a field is saved with a value, Personnel cannot change it (the Administrator still can, for now).
+    | 2. Once a field is saved with a value, nobody can change it, the Administrator too (client answer).
+    | 2b. All data is filled at least 4 days before surgery (Date II); Date II is at least 4 days from today (client answer).
     | 3. Consent can be filled only on the day of surgery (Date II); on that day Consent is the only field that can be filled.
     | 4. Only accepted counselling (cg_accept = 'Yes') goes to Surgery (Surgery_Model).
     */
@@ -229,6 +207,8 @@ class Counselling extends CI_Controller
     {
         $locks = array();
         $surgery_day = !$this->cg_blank('cg_date_2', $cg->cg_date_2) && $cg->cg_date_2 === date('Y-m-d');
+        // Client answer (Lock Q6): all data is filled at least 4 days before surgery; after that only Consent (on the surgery day).
+        $closed = !$this->cg_blank('cg_date_2', $cg->cg_date_2) && date('Y-m-d') > date('Y-m-d', strtotime($cg->cg_date_2.' -4 days'));
         foreach($this->cg_steps() as $step)
         {
             foreach($step['fields'] as $f)
@@ -237,7 +217,9 @@ class Counselling extends CI_Controller
                     $locks[$f] = 'On the day of surgery only Consent can be filled.';
                 elseif(!$surgery_day && $f === 'cg_consent')
                     $locks[$f] = 'Consent can be filled only on the day of surgery.';
-                elseif(!is_admin_user() && $this->cg_has_saved($cg, $f))
+                elseif($closed && $f !== 'cg_consent')
+                    $locks[$f] = 'Counselling data must be filled at least 4 days before surgery.';
+                elseif($this->cg_has_saved($cg, $f)) // client answer: nobody, the Administrator too, changes saved data
                     $locks[$f] = $this->cg_label($f).' is already saved and cannot be changed.';
             }
         }
@@ -307,6 +289,11 @@ class Counselling extends CI_Controller
             }
         }
 
+        // Client answer (Lock Q6): surgery (Date II) at least 4 days from today, so the data can be filled 4 days before.
+        if(!empty($changed['cg_date_2']) && !$this->cg_blank('cg_date_2', $new['cg_date_2']) && $new['cg_date_2'] < date('Y-m-d', strtotime('+4 days')))
+        {
+            deny_json('Date II (surgery) must be at least 4 days from today.');
+        }
         $locks = $this->cg_locks($cg);
         $steps = $this->cg_steps();
         foreach($changed as $f => $is_changed)

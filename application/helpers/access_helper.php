@@ -279,3 +279,88 @@ if ( ! function_exists('deny_json'))
         exit;
     }
 }
+
+if ( ! function_exists('credit_balance'))
+{
+    // Lock (client answer): Credit balance of a stakeholder, same as the Credit Statement: all Credit - all Income of that user.
+    function credit_balance($s_id)
+    {
+        $CI =& get_instance();
+        $credit = $CI->db->query('SELECT COALESCE(SUM(cm_amount), 0) AS t FROM ' . TBL_CREDIT . ' WHERE add_uid = ?', array((int) $s_id))->row()->t;
+        $debit = $CI->db->query('SELECT COALESCE(SUM(im_pa_amount), 0) AS t FROM ' . TBL_INCOME . ' WHERE add_uid = ?', array((int) $s_id))->row()->t;
+        return round((float) $credit - (float) $debit, 2);
+    }
+}
+
+if ( ! function_exists('inventory_available'))
+{
+    // Lock (client answer): available quantity of a product = Inventory I balance (Expense I quantity in - Income quantity out).
+    function inventory_available($p_id)
+    {
+        $CI =& get_instance();
+        $in = $CI->db->query('SELECT COALESCE(SUM(em1_qty), 0) AS t FROM ' . TBL_EXPENSE_1 . ' WHERE em1_sp_id = ?', array((int) $p_id))->row()->t;
+        $out = $CI->db->query('SELECT COALESCE(SUM(im_pa_qty), 0) AS t FROM ' . TBL_INCOME . ' WHERE im_p_id = ?', array((int) $p_id))->row()->t;
+        return (float) $in - (float) $out;
+    }
+}
+
+if ( ! function_exists('require_fields'))
+{
+    // Lock (client answer, Masters): every field of the form is mandatory. $fields = posted name => label.
+    function require_fields($fields, $heading = 'Not Saved')
+    {
+        $CI =& get_instance();
+        $missing = array();
+        foreach($fields as $name => $label)
+        {
+            $v = $CI->input->post($name);
+            if($v === NULL || trim((string) $v) === '') $missing[] = $label;
+        }
+        if($missing)
+        {
+            echo json_encode(array('status' => 'not', 'heading' => $heading, 'message' => 'Please fill all fields: ' . implode(', ', $missing) . '.'));
+            exit;
+        }
+    }
+}
+
+if ( ! function_exists('pending_feedback'))
+{
+    /*
+    | Lock (client answer, Feedback): "Until feedback is rolled, one cannot go ahead" - in the whole app.
+    | A feedback is due when the service is finished and the user (the customer of the record) has not rated it yet.
+    | Returns the modules with a due feedback: controller class => array(label, url, count).
+    */
+    function pending_feedback($s_id)
+    {
+        $CI =& get_instance();
+        $s_id = (int) $s_id;
+        $empty = function ($col) { return "($col IS NULL OR $col = '')"; };
+        $pa = TBL_PA;
+        $checks = array(
+            'Patient_Appointment' => array('Patient Appointment', 'patient-appointment',
+                "SELECT COUNT(*) AS n FROM $pa WHERE pa_s_id = ? AND pa_out_time IS NOT NULL AND " . $empty('pa_feedback')),
+            'Optical_Delivery' => array('Optical Delivery', 'optical-delivery',
+                "SELECT COUNT(*) AS n FROM $pa WHERE pa_s_id = ? AND p_od_delivery2 = 'Yes' AND " . $empty('p_od_feedback')),
+            'Pharmacy' => array('Pharmacy', 'pharmacy',
+                "SELECT COUNT(*) AS n FROM $pa WHERE pa_s_id = ? AND p_ph_delivery2 = 'Yes' AND " . $empty('p_ph_feedback')),
+            'Blood_Test' => array('Blood Collection', 'blood-test',
+                "SELECT COUNT(*) AS n FROM " . TBL_BLOOD_TEST . " b JOIN $pa p ON p.pa_id = b.pa_id WHERE p.pa_s_id = ? AND b.bt_accept = 'Yes' AND b.bt_report IS NOT NULL AND b.bt_report <> '' AND " . $empty('b.bt_feedback')),
+            'Surgery' => array('Surgery', 'surgery',
+                "SELECT COUNT(*) AS n FROM " . TBL_COUNSELLING . " c JOIN $pa p ON p.pa_id = c.pa_id WHERE p.pa_s_id = ? AND c.sy_verification = 'Yes' AND " . $empty('c.sy_feedback')),
+            'Preference' => array('Preference', 'preference',
+                "SELECT COUNT(*) AS n FROM " . TBL_TRAVEL . " WHERE add_uid = ? AND t_accept = 'Yes' AND t_date_2 IS NOT NULL AND t_date_2 > '1000-01-01' AND t_date_2 < CURDATE() AND " . $empty('t_feedback')),
+            'Amount' => array('Profit', 'amount',
+                "SELECT COUNT(*) AS n FROM " . TBL_SPACE . " WHERE add_uid = ? AND publish = '1' AND s_date_2 IS NOT NULL AND s_date_2 > '1000-01-01' AND s_date_2 < CURDATE() AND " . $empty('s_feedback')),
+            'Order_Master' => array('Order', 'order-master',
+                "SELECT COUNT(*) AS n FROM " . TBL_AGRI_ORDER . " WHERE add_uid = ? AND publish = '1' AND o_p_delivered = 'Yes' AND " . $empty('o_p_feedback')),
+        );
+        $due = array();
+        foreach($checks as $class => $c)
+        {
+            $n = (int) $CI->db->query($c[2], array($s_id))->row()->n;
+            if($n > 0) $due[$class] = array('label' => $c[0], 'url' => $c[1], 'count' => $n);
+        }
+        return $due;
+    }
+}

@@ -61,7 +61,7 @@ $autoload['packages'] = array();
 */
 
 // $autoload['libraries'] = array('database','session','form_validation','datatables','encrypt');
-$autoload['libraries'] = array('database','session','form_validation','datatables','encryption');
+$autoload['libraries'] = array('database','session','form_validation','datatables','encryption','feedback_lock'); // feedback_lock: Lock - Feedback (client answer)
 
 
 /*

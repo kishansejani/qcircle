@@ -41,7 +41,7 @@
             <?php echo form_input(array("name"=>"v_id", "id"=>"v_id", "class"=>"form-control", "type"=>"hidden"))?> 
         </div>  
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">
-            <?php echo form_label('Quantity', 'p_ph_p_qty'); ?>
+            <?php echo form_label('Quantity', 'p_ph_p_qty'); ?> <small id="p_ph_available" class="text-muted ml-2"></small>
             <?php echo form_input(array("name"=>"p_ph_p_qty", "id"=>"p_ph_p_qty", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"3"))?>   
         </div>  
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1">

@@ -135,3 +135,9 @@ _(Navo data umerish ke badlish tyare ahiya tarikh sathe nondh umerish.)_
 - `patient_appointment` `pa_id` 46: Optical Delivery na 6 column **paachha NULL** karya.
 - Binary log thi aaj na badha lakhan sarkhavya: test na badha badlav paachha thai gaya che, ane bijo koi test data rahyo nathi.
 - Lock ni chhelli tapas (24 call): badha rokaya. Table checksum test pehla ane pachhi **sarkhu**. `assets/docs` ma navi file nathi.
+
+## 29-11-2026 - Lock / Access Control save tests (local only)
+- Before: full dump of local `qcircle` (mysqldump) + CHECKSUM of all 54 tables.
+- During the tests (local qcircle.test): 1 order added (agri_order + income_master), counselling 6 Date II / Product / Time changed,
+  blood test 8 income row deleted and added again, travel / space feedback of 0001 set to 5 (to open Pharmacy for 0001).
+- After: dump restored; CHECKSUM of all 54 tables identical to before. Live database not touched.

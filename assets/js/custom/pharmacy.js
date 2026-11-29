@@ -337,6 +337,7 @@ $('#p_ph_p_id').on('change',function()
         type: "GET",
         dataType: "JSON",
         success: function (data) {
+            $('#p_ph_available').text(data.available !== undefined ? 'Available: ' + data.available : ''); // Lock: available quantity
             $('[name="p_ph_p_rate"]').val(data.p_ph_p_rate);  
             $('[name="p_ph_p_gst"]').val(data.p_ph_p_gst);  
             $('[name="v_id"]').val(data.v_id);  

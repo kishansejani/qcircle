@@ -27,7 +27,8 @@ class Surgery extends CI_Controller
     */
     private function sy_access($cg)
     {
-        $rule = empty($cg->sy_update_date) ? '2' : '7';
+        // Client answer (Access Control Q1): only 0007 (and the Administrator, view) opens Surgery, so 0007 also adds.
+        $rule = '7';
         $access = array();
         foreach(array('sy_accessory','sy_washroom','sy_gown','sy_cap','sy_sock','sy_verification') as $field)
         {

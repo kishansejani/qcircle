@@ -284,7 +284,12 @@ class Dignosis_Test extends CI_Controller
             $get_im_id =  $sql_query->im_id;  
         }
 
-        if(!empty($get_im_id))
+        // Lock (client answer): the test is in Income only after the customer Accepts it.
+        if($this->input->post('dt_accept') !== 'Yes')
+        {
+            if(!empty($get_im_id)) $this->db->where('im_id', $get_im_id)->where('im_vertical_short_code', 'DT')->delete(TBL_INCOME);
+        }
+        elseif(!empty($get_im_id))
         {
             $income_data = array(   
                 'im_p_id' => $this->input->post('dt_test'),  

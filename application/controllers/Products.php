@@ -68,6 +68,7 @@ class Products extends CI_Controller
 
     public function ajax_add()
     {        
+        require_fields(array('v_id' => 'Vertical', 'p_name' => 'Name', 'p_price' => 'Rate', 'p_gst' => 'GST', 'p_unit' => 'Unit', 'p_qty' => 'Order', 'p_price2' => 'Personnel Rate')); // Lock (client answer): every Master field is mandatory
         date_default_timezone_set('Asia/Calcutta');
         $p_name = ucwords(strtolower($this->input->post('p_name')));
         $v_id =  $this->input->post('v_id');
@@ -121,6 +122,7 @@ class Products extends CI_Controller
 
     public function ajax_update()
     {
+        require_fields(array('v_id' => 'Vertical', 'p_name' => 'Name', 'p_price' => 'Rate', 'p_gst' => 'GST', 'p_unit' => 'Unit', 'p_qty' => 'Order', 'p_price2' => 'Personnel Rate')); // Lock (client answer): every Master field is mandatory
         $user_id = $this->session->userdata('user_id');
         $id = $this->input->post('p_id');
         $v_id = $this->input->post('v_id');
