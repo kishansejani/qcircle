@@ -28,7 +28,9 @@
                                             <label for="to" class="mr-2">To Month</label>
                                             <input type="month" class="form-control mr-2" id="to" name="to" value="<?php echo html_escape($to); ?>">
                                             <button type="submit" class="btn btn-primary waves-effect waves-light mr-2">Show</button>
+<?php if($report !== 'stakeholder') { ?>
                                             <a href="<?php echo base_url('notification/' . $report); ?>" class="btn btn-secondary waves-effect waves-light"><?php echo ($default_months > 1) ? 'Last ' . (int) $default_months . ' Months' : 'Current Month'; ?></a>
+<?php } ?>
                                         </form>
 <?php if(isset($generic['limit'])) { /* QA6 - Dilation: time limit in minutes */ ?>
                                         <div class="form-inline mt-2"><label for="limit" class="mr-2">Exceed Limit (minutes)</label><input type="number" min="1" class="form-control mr-2" id="limit" name="limit" form="report_form" value="<?php echo (int) $generic['limit']; ?>" style="width:110px"><small class="text-muted">press Show after changing it</small></div>
@@ -184,40 +186,6 @@
                         </div>
 <?php } ?>
 <?php } else { ?>
-                        <!-- Summary -->
-                        <div class="row">
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Before <?php echo html_escape($from_label); ?></p>
-                                    <h3 class="mb-0"><?php echo (int) $before; ?></h3>
-                                    <small class="text-muted">customers till end of previous month</small>
-                                </div></div>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">New in <?php echo html_escape($range_label); ?></p>
-                                    <h3 class="mb-0 text-primary"><?php echo (int) $new; ?></h3>
-                                    <small class="text-muted">joined in the selected month<?php echo ($to !== '') ? 's' : ''; ?></small>
-                                </div></div>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Increase</p>
-                                    <h3 class="mb-0 <?php echo ($growth !== NULL && $growth > 0) ? 'text-success' : ''; ?>">
-                                        <?php echo ($growth === NULL) ? '&mdash;' : number_format($growth, 2) . ' %'; ?>
-                                    </h3>
-                                    <small class="text-muted"><?php echo ($growth === NULL) ? 'no customers before to compare' : 'new &divide; before &times; 100'; ?></small>
-                                </div></div>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Total</p>
-                                    <h3 class="mb-0"><?php echo (int) $total; ?></h3>
-                                    <small class="text-muted">at end of <?php echo html_escape($to_label); ?></small>
-                                </div></div>
-                            </div>
-                        </div>
-
                         <!-- Month wise -->
                         <div class="row">
                             <div class="col-12">

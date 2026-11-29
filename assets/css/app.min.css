@@ -1554,6 +1554,11 @@ body[data-layout-size=boxed] #layout-wrapper {
 	box-shadow: 0 .75rem 1.5rem rgba(18, 38, 63, .03)
 }
 
+/* Short pages: fill the screen with the page colour so no darker band shows above the footer */
+body[data-layout-size=boxed] #layout-wrapper {
+	min-height: 100vh
+}
+
 body[data-layout-size=boxed] #page-topbar {
 	max-width: 1300px;
 	margin: 0 auto

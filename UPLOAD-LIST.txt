@@ -18,3 +18,13 @@ application/views/Masters/new-customers.php
 Navo URL: qcircle.co.in/notification  ane  qcircle.co.in/notification/<report>  (jem ke /notification/schedule)
 Juno URL qcircle.co.in/new-customers?... aapoaap navo URL par jay che.
 Database ma kai badlav nathi.
+
+--- 29-11-2026: Stakeholder report ma thi "Current Month" button ane upar na 4 box kadhya ---
+Khali aa 1 file fari upload karo:
+application/views/Masters/notification.php
+Database ma kai badlav nathi.
+
+--- 29-11-2026: nana page ma footer upar dekhato ghaato patto kadhyo ---
+Aa 1 file pan upload karo:
+assets/css/app.min.css
+Pachhi Ctrl + F5 (CSS juni cache ma hoy etle).
