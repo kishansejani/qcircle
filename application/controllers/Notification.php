@@ -366,6 +366,18 @@ class Notification extends CI_Controller
 	private function r_expense_i($months, $s, $e) { return $this->head_split(1, $months, $s, $e); }
 	private function r_expense_ii($months, $s, $e) { return $this->head_split(2, $months, $s, $e); }
 
+	// Every Head from the Expense Head file gets a row: Heads with no expense in the months show 0.
+	private function all_heads($rows, $sub, $months)
+	{
+		$have = array_flip(array_column($rows, 'label'));
+		$first = reset($months);
+		foreach($this->nr->expense_head_labels($sub) as $label)
+		{
+			if(!isset($have[$label])) $rows[] = array('label' => $label, 'ym' => $first['ym'], 'amount' => 0);
+		}
+		return $rows;
+	}
+
 	private function head_split($which, $months, $s, $e)
 	{
 		$rows = $this->nr->expense_heads($which, $s, $e);
@@ -382,8 +394,8 @@ class Notification extends CI_Controller
 				$this->card('Average per month', $this->n($grand / max(1, count($months)), 2), 'expense ÷ months'),
 			),
 			'tables' => array(
-				$this->pivot('Head I', 'Head I', $rows, $months, 'amount', 2, $share),
-				$this->pivot('Head I / Head II', 'Head I / Head II', $this->nr->expense_heads($which, $s, $e, TRUE), $months, 'amount', 2, $share),
+				$this->pivot('Head I', 'Head I', $this->all_heads($rows, FALSE, $months), $months, 'amount', 2, $share),
+				$this->pivot('Head I / Head II', 'Head I / Head II', $this->all_heads($this->nr->expense_heads($which, $s, $e, TRUE), TRUE, $months), $months, 'amount', 2, $share),
 			),
 			'note' => 'Amount of Expense ' . ($which == 1 ? 'I' : 'II') . ' split by Head, month by month (by entry date).',
 		);

@@ -49,6 +49,15 @@ class Notification_Reports_Model extends CI_Model
 			WHERE x.date >= ? AND x.date < ? GROUP BY label, ym", array($s, $e));
 	}
 
+	// Q9 / Q10 - every Head I (or Head I / Head II) in the Expense Head file, so the report lists them all, even with no expense.
+	public function expense_head_labels($sub = FALSE)
+	{
+		$sql = $sub
+			? "SELECT CONCAT(h.eh_name, ' / ', sh.esh_name) AS label FROM " . TBL_EXP_HEAD . " h JOIN " . TBL_EXP_SUB_HEAD . " sh ON sh.eh_id = h.eh_id WHERE h.publish = '1' AND sh.publish = '1'"
+			: "SELECT h.eh_name AS label FROM " . TBL_EXP_HEAD . " h WHERE h.publish = '1'";
+		return array_column($this->rows($sql, array()), 'label');
+	}
+
 	// Q11 - Income per Product / per Vertical per month.
 	public function income($s, $e, $by)
 	{
