@@ -162,7 +162,7 @@ class Blood_Test extends CI_Controller
         if($bt_id > 0 && !$old) deny_json('Blood Collection not found.');
         if(!$old)
         {
-            if(!rule_can_change('Doctor - 7')) deny_json('You are not allowed to add a Blood Collection.');
+            if(!rule_can_change('Doctor - 7 - Administrator')) deny_json('You are not allowed to add a Blood Collection.');
         }
         else
         {

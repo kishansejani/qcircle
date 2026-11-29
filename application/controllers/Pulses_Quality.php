@@ -155,7 +155,7 @@ class Pulses_Quality extends CI_Controller
     {        
         date_default_timezone_set('Asia/Calcutta'); 
         // QB2 - Pulses - Quality: Add Clean / Seal / Colour: Producer.
-        if(!rule_can_change('Producer'))
+        if(!rule_can_change('Producer - Administrator'))
         {
             deny_json('Only a Producer can add this.');
         }

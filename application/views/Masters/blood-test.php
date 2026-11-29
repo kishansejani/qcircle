@@ -88,7 +88,7 @@
 
                                             .view_prescription i { width: 30px; font-size: 20px; color: #475F7B; }
                                         </style>
-                                        <table id="data_info" class="table table-bordered dt-responsive diagnosis-test-tbl" data-can-add="<?php echo rule_can_change('Doctor - 7') ? 1 : 0; // QA11 - Blood Collection: Add ?>">
+                                        <table id="data_info" class="table table-bordered dt-responsive diagnosis-test-tbl" data-can-add="<?php echo rule_can_change('Doctor - 7 - Administrator') ? 1 : 0; // QA11 - Blood Collection: Add ?>">
                                             <thead>
                                                 <tr>
                                                     <th>Date</th>

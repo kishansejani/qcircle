@@ -87,7 +87,7 @@ class Notification extends CI_Controller
 		else
 		{
 			// Every other report: cards + tables built by the method named after the report key.
-			$data['generic'] = $this->{'r_' . str_replace('-', '_', $report)}($data['months'], substr($start, 0, 10), substr($end, 0, 10));
+			$data['generic'] = $this->plain($this->{'r_' . str_replace('-', '_', $report)}($data['months'], substr($start, 0, 10), substr($end, 0, 10)), $data['months']);
 		}
 
 		$data['page_title'] = "Notification - Q Circle";
@@ -271,7 +271,7 @@ class Notification extends CI_Controller
 		foreach($month_totals as $t) $foot[] = $this->n($t, $decimals);
 		$foot[] = $this->n($grand, $decimals);
 		if($extra) $foot[] = call_user_func($extra['value'], NULL, $grand);
-		return array('title' => $title, 'head' => $head, 'rows' => $out, 'foot' => $foot, 'left' => 1, 'grand' => $grand);
+		return array('title' => $title, 'head' => $head, 'rows' => $out, 'foot' => $foot, 'left' => 1, 'grand' => $grand, 'months' => TRUE);
 	}
 
 	// Rows (ym, ...) -> one row per month.
@@ -300,13 +300,41 @@ class Notification extends CI_Controller
 	// Q5 - Task: "Task Completed - Six Month".
 	private function r_task($months, $s, $e)
 	{
-		return $this->completed_report('Task', 'Personnel', $this->nr->task($s, $e), $months);
+		return $this->completed_only($this->completed_report('Task', 'Personnel', $this->nr->task($s, $e), $months), $months);
 	}
 
 	// Q6 - Schedule: "Task Completed - Three Month".
 	private function r_schedule($months, $s, $e)
 	{
-		return $this->completed_report('Schedule', 'Personnel', $this->nr->schedule($s, $e), $months);
+		return $this->completed_only($this->completed_report('Schedule', 'Personnel', $this->nr->schedule($s, $e), $months), $months);
+	}
+
+	// Task / Schedule show only the "Completed – per Personnel" table (Personnel | Total | Completed %).
+	private function completed_only($r, $months)
+	{
+		$r['tables'] = array($r['tables'][0]);
+		return $r;
+	}
+
+	// Short layout used by every report: no button, note, cards or table headings,
+	// and no month columns in tables that have one column per month ('months' => TRUE).
+	private function plain($r, $months)
+	{
+		$r['plain'] = TRUE;
+		$r['cards'] = array();
+		$cut = count($months);
+		foreach($r['tables'] as $ti => $t)
+		{
+			$t['title'] = '';
+			if(!empty($t['months']))
+			{
+				array_splice($t['head'], 1, $cut);
+				foreach($t['rows'] as $i => $row) array_splice($t['rows'][$i], 1, $cut);
+				if(!empty($t['foot'])) array_splice($t['foot'], 1, $cut);
+			}
+			$r['tables'][$ti] = $t;
+		}
+		return $r;
 	}
 
 	private function completed_report($what, $who, $rows, $months)
@@ -369,8 +397,19 @@ class Notification extends CI_Controller
 		$last = 0; $prev = 0; $grand = 0;
 		foreach($this->nr->income($ls, $le, 'vertical') as $r) $last += $r['amount'];
 		foreach($this->nr->income($ps, $pe, 'vertical') as $r) $prev += $r['amount'];
-		$product = $this->pivot('Product Wise', 'Product', $this->nr->income($s, $e, 'product'), $months, 'amount', 2);
-		$vertical = $this->pivot('Vertical Wise', 'Vertical', $this->nr->income($s, $e, 'vertical'), $months, 'amount', 2);
+		// Increase - One Month (column after Total): last selected month vs the month before, per product / vertical.
+		$increase = function ($by) use ($ls, $le, $ps, $pe) {
+			$l = array(); $p = array(); $lt = 0; $pt = 0;
+			foreach($this->nr->income($ls, $le, $by) as $r) { $l[$r['label']] = (isset($l[$r['label']]) ? $l[$r['label']] : 0) + $r['amount']; $lt += $r['amount']; }
+			foreach($this->nr->income($ps, $pe, $by) as $r) { $p[$r['label']] = (isset($p[$r['label']]) ? $p[$r['label']] : 0) + $r['amount']; $pt += $r['amount']; }
+			return array('head' => 'Increase', 'value' => function ($label, $total) use ($l, $p, $lt, $pt) {
+				$a = ($label === NULL) ? $lt : (isset($l[$label]) ? $l[$label] : 0);
+				$b = ($label === NULL) ? $pt : (isset($p[$label]) ? $p[$label] : 0);
+				return ($b > 0) ? number_format(($a - $b) / $b * 100, 2) . ' %' : '—';
+			});
+		};
+		$product = $this->pivot('Product Wise', 'Product', $this->nr->income($s, $e, 'product'), $months, 'amount', 2, $increase('product'));
+		$vertical = $this->pivot('Vertical Wise', 'Vertical', $this->nr->income($s, $e, 'vertical'), $months, 'amount', 2, $increase('vertical'));
 		$customers = array();
 		foreach($this->nr->income_customers($s, $e) as $c)
 		{
@@ -500,7 +539,7 @@ class Notification extends CI_Controller
 				$this->card('Verticals', count($by), 'with feedback'),
 				$this->card('Months', count($months), ''),
 			),
-			'tables' => array(array('title' => 'Vertical Wise – Average', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1)),
+			'tables' => array(array('title' => 'Vertical Wise – Average', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE)),
 			'note' => 'Same feedback the Feedback module averages, month by feedback date.',
 		);
 	}
@@ -536,7 +575,7 @@ class Notification extends CI_Controller
 				$this->card('Doctors', count($by), ''),
 				$this->card('Months', count($months), ''),
 			),
-			'tables' => array(array('title' => 'Doctor Wise – Average Duration', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1)),
+			'tables' => array(array('title' => 'Doctor Wise – Average Duration', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE)),
 			'note' => 'Duration = Out time − In time of the appointment.',
 		);
 	}

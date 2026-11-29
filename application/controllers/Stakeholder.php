@@ -53,15 +53,7 @@ class Stakeholder extends CI_Controller
             $row[] = '<a type="button" data-id="'.$category->s_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_code.'</a> ';
             $row[] = ucwords($category->s_name); 
             // $row[] = "Business"; 
-            // The Administrator gives a Designation, including the roles named in the App sheet (Producer, Lens, ...).
-            if(is_admin_user() && $category->s_type !== 'Admin')
-            {
-                $row[] = form_dropdown('s_type_'.$category->s_id, all_designations() + array($category->s_type => $category->s_type), $category->s_type, 'class="form-control form-control-sm" onchange="designation_set('.(int) $category->s_id.', this.value)"');
-            }
-            else
-            {
-                $row[] = html_escape($category->s_type);
-            }
+            $row[] = $category->s_type;
             $row[] = "+".$category->phonecode." ".$category->s_mobile1;   
             $row[] = date("d-m-Y", strtotime($category->s_dob));
             // $row[] = $category->country;  
@@ -149,28 +141,6 @@ class Stakeholder extends CI_Controller
         die(json_encode(array("status" => "ok")));
     }
 
-    // Designation of another stakeholder: Administrator only.
-    public function designation_set()
-    {
-        if(!is_admin_user())
-        {
-            deny_json('Only the Administrator can change a Designation here.');
-        }
-        $id = (int) $this->input->post('id');
-        $value = $this->input->post('value');
-        $target = $this->db->select('s_type')->where('s_id', $id)->get(TBL_STAKEHOLDER)->row();
-        if(!$target OR $target->s_type === 'Admin' OR !array_key_exists((string) $value, all_designations()))
-        {
-            deny_json('Invalid Designation.');
-        }
-        $this->db->where('s_id', $id)->update(TBL_STAKEHOLDER, array(
-            's_type' => $value,
-            'update_uid' => $this->session->userdata('user_id'),
-            'update_date' => date("Y-m-d H:i:s"),
-        ));
-        header("Content-Type: application/json");
-        die(json_encode(array("status" => "ok")));
-    }
 
     // Lock - Stakeholder: "All data must be pinned" - the fields this form saves are required.
     // Returns the first empty field, or ''.

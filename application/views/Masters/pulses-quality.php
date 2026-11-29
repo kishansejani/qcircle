@@ -89,7 +89,7 @@
                 </div>                
     <script>
         // QB2 - Pulses - Quality: Add by a Producer; Action column (Edit by employee 31, Delete by the Administrator).
-        var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer') ? 'true' : 'false'; ?>;
+        var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer - Administrator') ? 'true' : 'false'; ?>;
         var QUALITY_HAS_ACTION = <?php echo (rule_can_change('31') || rule_can_view('Administrator')) ? 'true' : 'false'; ?>;
     </script>
     <?php $this->load->view('include/footer'); ?>

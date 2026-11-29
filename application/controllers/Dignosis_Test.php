@@ -172,7 +172,7 @@ class Dignosis_Test extends CI_Controller
         if($dt_id > 0 && !$old) deny_json('Diagnostic Test not found.');
         if(!$old)
         {
-            if(!rule_can_change('Doctor')) deny_json('You are not allowed to add a Diagnostic Test.');
+            if(!rule_can_change('Doctor - Administrator')) deny_json('You are not allowed to add a Diagnostic Test.');
         }
         else
         {

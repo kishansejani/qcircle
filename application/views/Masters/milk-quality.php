@@ -116,7 +116,7 @@
                 </div>                
     <script>
         // QB3 - Milk - Quality: Add by a Producer; Action column (Edit by employee 30, Delete by the Administrator).
-        var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer') ? 'true' : 'false'; ?>;
+        var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer - Administrator') ? 'true' : 'false'; ?>;
         var QUALITY_HAS_ACTION = <?php echo (rule_can_change('30') || rule_can_view('Administrator')) ? 'true' : 'false'; ?>;
     </script>
     <?php $this->load->view('include/footer'); ?>

@@ -85,7 +85,6 @@ $route['stakeholder/ajax_add'] = 'Stakeholder/ajax_add';
 $route['stakeholder/ajax_update'] = 'Stakeholder/ajax_update';
 $route['stakeholder/ajax_delete/(:any)'] = 'Stakeholder/ajax_delete/$1';
 $route['stakeholder/business_II_set'] = 'Stakeholder/business_II_set';
-$route['stakeholder/designation_set'] = 'Stakeholder/designation_set';
 
 $route['personnel'] = 'Personnel';
 $route['personnel/ajax_list'] = 'Personnel/ajax_list';

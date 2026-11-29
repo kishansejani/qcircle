@@ -279,12 +279,3 @@ if ( ! function_exists('deny_json'))
         exit;
     }
 }
-
-if ( ! function_exists('all_designations'))
-{
-    // Every Designation the Administrator can give (sign-up choices + roles named in the sheet).
-    function all_designations()
-    {
-        return designation_options() + array('Producer' => 'Producer', 'Lens' => 'Lens', 'Fitter' => 'Fitter', 'Mail' => 'Mail', 'Logistic' => 'Logistic');
-    }
-}

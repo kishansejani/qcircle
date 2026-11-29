@@ -348,20 +348,3 @@ $(document).on("click", ".view_details", function (event)
 //         alert("Inactive");
 //     }
 // });
-
-
-// Designation of a stakeholder (Administrator only).
-function designation_set(id, value)
-{
-    $.ajax({
-        type: "POST",
-        url: BASEURL + 'stakeholder/designation_set',
-        data: { id: id, value: value },
-        dataType: "json",
-        success: function () { reload_table(); },
-        error: function (xhr) {
-            alert((xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Designation not changed.');
-            reload_table();
-        }
-    });
-}

@@ -31,8 +31,8 @@ class Expense_I extends CI_Controller
         $data["exp_head_array"] = $this->Common->exp_head_array(1, 'array'); 
         $data["supplier_array"] = $this->Common->supplier_array(1, 'array');
         // Q9 - Expense I: Vertical ... Amount Add / Edit: 7, Verification Add / Edit: 6, Paid and Delete: Administrator.
-        $data['can_edit_record'] = rule_can_change('7');
-        $data['can_edit_verification'] = rule_can_change('6');
+        $data['can_edit_record'] = rule_can_change('7 - Administrator');
+        $data['can_edit_verification'] = rule_can_change('6 - Administrator');
         $data['can_delete'] = rule_can_change('Administrator');
         $data['main_content'] = 'Masters/expense-i';
         $this->load->view('main_content', $data); 
@@ -92,10 +92,10 @@ class Expense_I extends CI_Controller
                 </div>
             </div>';
             // Last column: Edit (7: record fields, 6: Verification), Delete - View / Edit: Administrator.
-            if(rule_can_change('7') || rule_can_change('6') || rule_can_change('Administrator'))
+            if(rule_can_change('7 - Administrator') || rule_can_change('6 - Administrator') || rule_can_change('Administrator'))
             {
                 $action = '';
-                if(rule_can_change('7') || rule_can_change('6'))
+                if(rule_can_change('7 - Administrator') || rule_can_change('6 - Administrator'))
                 {
                     $action .= '<a href="javascript:void(0);" onclick="edit_data('."'".$em1_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a> ';
                 }
@@ -190,7 +190,7 @@ class Expense_I extends CI_Controller
     public function ajax_add()
     {
         // Q9 - Expense I: Vertical, Head I, Mode, Supplier, Bill, Product, Expiry, Quantity, Rate, Amount - Add: 7.
-        if(!rule_can_change('7'))
+        if(!rule_can_change('7 - Administrator'))
         {
             deny_json('Only employee 0007 can add Expense I.');
         }
@@ -234,7 +234,7 @@ class Expense_I extends CI_Controller
             'time' => date("H:i:s"),
         );
         // Verification - Add: 6 (otherwise the table default "No").
-        if(rule_can_change('6') && in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
+        if(rule_can_change('6 - Administrator') && in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
         {
             $data['em1_verification'] = $this->input->post('em1_verification');
         }
@@ -247,7 +247,7 @@ class Expense_I extends CI_Controller
     // Q9 - Expense I: values for the Edit form (7: Vertical ... Amount, 6: Verification).
     public function ajax_edit($id)
     {
-        if(!rule_can_change('7') && !rule_can_change('6'))
+        if(!rule_can_change('7 - Administrator') && !rule_can_change('6 - Administrator'))
         {
             deny_json('You are not allowed to edit Expense I.');
         }
@@ -283,7 +283,7 @@ class Expense_I extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        if(!rule_can_change('7') && !rule_can_change('6'))
+        if(!rule_can_change('7 - Administrator') && !rule_can_change('6 - Administrator'))
         {
             deny_json('You are not allowed to edit Expense I.');
         }
@@ -296,7 +296,7 @@ class Expense_I extends CI_Controller
         // Date - Edit: Application (never changed); Paid - Edit: Administrator (paid switch only).
         $data = array();
         // Lock - Expense I step 1: employee 7 must fill every step-1 field (Bill: a saved Bill or a new file).
-        if(rule_can_change('7'))
+        if(rule_can_change('7 - Administrator'))
         {
             $missing = $this->missing_step_1($this->posted_step_1(), array('em1_bill'));
             if($missing === '' && trim((string) $row->em1_bill) === '' && !$this->has_bill_file())
@@ -309,14 +309,14 @@ class Expense_I extends CI_Controller
             }
         }
         // Lock - Expense I step 2: Verification is required for employee 6, and only after step 1 is complete.
-        if(rule_can_change('6'))
+        if(rule_can_change('6 - Administrator'))
         {
             if(!in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
             {
                 deny_json('Verification is required.');
             }
             $saved = (array) $row;
-            if(rule_can_change('7'))
+            if(rule_can_change('7 - Administrator'))
             {
                 $saved = array_merge($saved, $this->posted_step_1());
                 if($this->has_bill_file()) $saved['em1_bill'] = 'new';
@@ -328,7 +328,7 @@ class Expense_I extends CI_Controller
             }
         }
         // Vertical, Head I, Head II, Mode, Supplier, Bill, Product, Expiry, Quantity, Rate, Amount - Edit: 7.
-        if(rule_can_change('7'))
+        if(rule_can_change('7 - Administrator'))
         {
             $data['em1_p_id'] = $this->input->post('em1_p_id');
             $data['em1_eh_id'] = $this->input->post('em1_eh_id');
@@ -354,7 +354,7 @@ class Expense_I extends CI_Controller
             }
         }
         // Verification - Edit: 6.
-        if(rule_can_change('6') && in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
+        if(rule_can_change('6 - Administrator') && in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
         {
             $data['em1_verification'] = $this->input->post('em1_verification');
         }

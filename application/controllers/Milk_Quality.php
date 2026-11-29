@@ -158,7 +158,7 @@ class Milk_Quality extends CI_Controller
     {        
         date_default_timezone_set('Asia/Calcutta'); 
         // QB3 - Milk - Quality: Add Fat / Taste / Smell / Colour / Viscosity / Clean / Seal: Producer.
-        if(!rule_can_change('Producer'))
+        if(!rule_can_change('Producer - Administrator'))
         {
             deny_json('Only a Producer can add this.');
         }

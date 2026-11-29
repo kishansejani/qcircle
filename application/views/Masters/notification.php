@@ -28,19 +28,17 @@
                                             <label for="to" class="mr-2">To Month</label>
                                             <input type="month" class="form-control mr-2" id="to" name="to" value="<?php echo html_escape($to); ?>">
                                             <button type="submit" class="btn btn-primary waves-effect waves-light mr-2">Show</button>
-<?php if($report !== 'stakeholder') { ?>
+<?php if(!in_array($report, array('stakeholder', 'leave'), TRUE) && empty($generic['plain'])) { ?>
                                             <a href="<?php echo base_url('notification/' . $report); ?>" class="btn btn-secondary waves-effect waves-light"><?php echo ($default_months > 1) ? 'Last ' . (int) $default_months . ' Months' : 'Current Month'; ?></a>
 <?php } ?>
                                         </form>
 <?php if(isset($generic['limit'])) { /* QA6 - Dilation: time limit in minutes */ ?>
                                         <div class="form-inline mt-2"><label for="limit" class="mr-2">Exceed Limit (minutes)</label><input type="number" min="1" class="form-control mr-2" id="limit" name="limit" form="report_form" value="<?php echo (int) $generic['limit']; ?>" style="width:110px"><small class="text-muted">press Show after changing it</small></div>
 <?php } ?>
-<?php if(isset($generic)) { ?>
+<?php if(!empty($generic['plain'])) { ?>
+<?php } elseif(isset($generic)) { ?>
                                         <p class="text-muted mb-0 mt-2"><?php echo html_escape($generic['note']); ?> Keep "To Month" empty to see only one month.</p>
 <?php } elseif($report === 'leave') { ?>
-                                        <p class="text-muted mb-0 mt-2">Leaves of every Personnel and Doctor in each month (by leave date). Average = total leaves &divide; number of months. Keep "To Month" empty to see only one month.</p>
-<?php } else { ?>
-                                        <p class="text-muted mb-0 mt-2">Keep "To Month" empty to see only one month. Customers = every registered stakeholder except the Administrator, counted by their joining date.</p>
 <?php } ?>
                                     </div>
                                 </div>
@@ -50,53 +48,16 @@
 <?php if($report === 'leave') { ?>
                         <!-- Average - Four Month (Leave) -->
                         <div class="row">
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Leaves in <?php echo html_escape($range_label); ?></p>
-                                    <h3 class="mb-0 text-primary"><?php echo (int) $leave_total; ?></h3>
-                                    <small class="text-muted">all people together</small>
-                                </div></div>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Months</p>
-                                    <h3 class="mb-0"><?php echo count($months); ?></h3>
-                                    <small class="text-muted"><?php echo html_escape($range_label); ?></small>
-                                </div></div>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Average per month</p>
-                                    <h3 class="mb-0"><?php echo number_format($leave_average, 2); ?></h3>
-                                    <small class="text-muted">leaves &divide; months</small>
-                                </div></div>
-                            </div>
-                            <div class="col-sm-6 col-xl-3">
-                                <div class="card"><div class="card-body">
-                                    <p class="text-muted mb-2">Average per person</p>
-                                    <h3 class="mb-0"><?php echo number_format($person_average, 2); ?></h3>
-                                    <small class="text-muted">per month, <?php echo (int) $people_count; ?> people</small>
-                                </div></div>
-                            </div>
-                        </div>
-
-                        <div class="row">
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h5 class="mb-3">Leave &ndash; <?php echo html_escape($range_label); ?></h5>
                                         <div class="table-responsive">
-                                            <style type="text/css">#data_info thead tr th:nth-child(-n+3), #data_info tbody tr td:nth-child(-n+3), #data_info tfoot tr td:first-child { text-align: left; }</style>
+                                            <style type="text/css">#data_info thead tr th:nth-child(-n+2), #data_info tbody tr td:nth-child(-n+2), #data_info tfoot tr td:first-child { text-align: left; }</style>
                                             <table id="data_info" class="table table-bordered dt-responsive nowrap mb-0" style="width:100%">
                                                 <thead>
                                                     <tr>
                                                         <th>Identification</th>
                                                         <th>Name</th>
-                                                        <th>Designation</th>
-<?php foreach($months as $m) { ?>
-                                                        <th class="text-right"><?php echo html_escape($m['label']); ?></th>
-<?php } ?>
-                                                        <th class="text-right">Total</th>
                                                         <th class="text-right">Average</th>
                                                     </tr>
                                                 </thead>
@@ -105,11 +66,6 @@
                                                     <tr>
                                                         <td><?php echo html_escape($row['code']); ?></td>
                                                         <td><?php echo html_escape(ucwords($row['name'])); ?></td>
-                                                        <td><?php echo html_escape($row['type']); ?></td>
-<?php foreach($row['months'] as $n) { ?>
-                                                        <td class="text-right"><?php echo (int) $n; ?></td>
-<?php } ?>
-                                                        <td class="text-right"><?php echo (int) $row['total']; ?></td>
                                                         <td class="text-right"><?php echo number_format($row['average'], 2); ?></td>
                                                     </tr>
 <?php } ?>
@@ -118,11 +74,6 @@
                                                     <tr>
                                                         <td><strong>Total</strong></td>
                                                         <td></td>
-                                                        <td></td>
-<?php foreach($month_totals as $n) { ?>
-                                                        <td class="text-right"><strong><?php echo (int) $n; ?></strong></td>
-<?php } ?>
-                                                        <td class="text-right"><strong><?php echo (int) $leave_total; ?></strong></td>
                                                         <td class="text-right"><strong><?php echo number_format($leave_average, 2); ?></strong></td>
                                                     </tr>
                                                 </tfoot>
@@ -133,6 +84,7 @@
                             </div>
                         </div>
 <?php } elseif(isset($generic)) { /* Every other report: cards + tables built by the controller (r_* methods). */ ?>
+<?php if(!empty($generic['cards'])) { ?>
                         <div class="row">
 <?php foreach($generic['cards'] as $c) { ?>
                             <div class="col-sm-6 col-xl-3">
@@ -144,12 +96,15 @@
                             </div>
 <?php } ?>
                         </div>
+<?php } ?>
 <?php foreach($generic['tables'] as $ti => $t) { ?>
                         <div class="row">
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
+<?php if($t['title'] !== '') { ?>
                                         <h5 class="mb-3"><?php echo html_escape($t['title']); ?> &ndash; <?php echo html_escape($range_label); ?></h5>
+<?php } ?>
                                         <div class="table-responsive">
                                             <style type="text/css">#report_table_<?php echo $ti; ?> thead tr th:nth-child(-n+<?php echo (int) $t['left']; ?>), #report_table_<?php echo $ti; ?> tbody tr td:nth-child(-n+<?php echo (int) $t['left']; ?>), #report_table_<?php echo $ti; ?> tfoot tr td:nth-child(-n+<?php echo (int) $t['left']; ?>) { text-align: left; }</style>
                                             <table id="report_table_<?php echo $ti; ?>" class="table table-bordered dt-responsive nowrap mb-0 report-table statutory-table" style="width:100%">
@@ -191,7 +146,6 @@
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h5 class="mb-3">Month wise &ndash; <?php echo html_escape($range_label); ?></h5>
                                         <div class="table-responsive">
                                             <style type="text/css">#data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1) { text-align: left; }</style>
                                             <table id="data_info" class="table table-bordered dt-responsive nowrap mb-0" style="width:100%">
