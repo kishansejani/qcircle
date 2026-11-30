@@ -10,7 +10,7 @@
     <link href="<?php echo base_url(); ?>assets/css/bootstrap.min.css" id="bootstrap-style" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
-    <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css" id="theme-style" rel="stylesheet" type="text/css" />
+    <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css?v=<?php echo @filemtime(FCPATH.'assets/css/themes/quiet-luxury.css'); ?>" id="theme-style" rel="stylesheet" type="text/css" />
     <?php $this->load->helper('theme'); echo render_theme_css_vars(); ?>
     <script type="text/javascript">
         var BASEURL = "<?php echo base_url(); ?>";
