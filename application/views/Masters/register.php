@@ -11,6 +11,8 @@
     <link href="<?php echo base_url(); ?>assets/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/libs/bootstrap-datepicker/css/bootstrap-datepicker.min.css" rel="stylesheet" type="text/css"> 
     <link href="<?php echo base_url(); ?>assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
+    <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css" id="theme-style" rel="stylesheet" type="text/css" />
+    <?php $this->load->helper('theme'); echo render_theme_css_vars(); ?>
     <script type="text/javascript">
         var BASEURL = "<?php echo base_url(); ?>";
         var CONTROLLER = "<?php echo (isset($controller) ? $controller : ""); ?>";
@@ -31,7 +33,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-12 col-lg-5 col-xl-5">
-                                <img src="<?php echo base_url(); ?>assets/images/logo-dark1.png" alt="" class="img-fluid" style="padding: 20px 1.5rem 10px 10px; height:95px; float: right;">
+                                <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" class="img-fluid" style="padding: 15px 1.5rem 10px 10px; height:85px; float: right;">
                             </div>
                         </div>
                     </div>
@@ -159,6 +161,7 @@
 <script src="<?php echo base_url(); ?>assets/libs/owl.carousel/owl.carousel.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/pages/auth-2-carousel.init.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/app.js"></script>
+<script src="<?php echo base_url(); ?>assets/js/theme-select.js"></script>
 <script src="<?php echo base_url(); ?>assets/libs/parsleyjs/parsley.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/pages/form-validation.init.js"></script>
 <script src="<?php echo base_url(); ?>assets/libs/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script> 

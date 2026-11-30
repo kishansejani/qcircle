@@ -10,6 +10,8 @@
     <link href="<?php echo base_url(); ?>assets/css/bootstrap.min.css" id="bootstrap-style" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
+    <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css" id="theme-style" rel="stylesheet" type="text/css" />
+    <?php $this->load->helper('theme'); echo render_theme_css_vars(); ?>
     <script type="text/javascript">
         var BASEURL = "<?php echo base_url(); ?>";
         var CONTROLLER = "<?php echo (isset($controller) ? $controller : ""); ?>";
@@ -24,10 +26,10 @@
                 <div class="auth-full-page-content p-md-5 p-4">
                     <div class="w-100">
                         <div class="d-flex flex-column h-100">
-                            <div class="mb-4 mb-md-5">
+                            <div class="mt-5 pt-3 mb-2">
                                 <a href="<?php echo base_url(''); ?>" class="d-block auth-logo">
-                                <img src="<?php echo base_url(); ?>assets/images/logo-dark.jpg" alt="" height="75" class="auth-logo-dark">
-                                <img src="<?php echo base_url(); ?>assets/images/logo-dark.jpg" alt="" height="18" class="auth-logo-light">
+                                <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" height="95" class="auth-logo-dark">
+                                <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" height="95" class="auth-logo-light">
                                 </a>
                             </div>
                             <div class="my-auto">

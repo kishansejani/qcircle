@@ -382,6 +382,172 @@ a.delete_btn:hover i {
     color: var(--theme-font-color) !important;
 }
 
+.btn-danger:not(.qc-ts-ignore) {
+    background-color: var(--theme-switch-off-bg) !important;
+    border-color: var(--theme-card-border) !important;
+    color: var(--theme-font-color) !important;
+}
+
+.btn-danger:not(.qc-ts-ignore):hover,
+.btn-danger:not(.qc-ts-ignore):focus {
+    background-color: var(--theme-table-header-bg) !important;
+    border-color: var(--theme-accent-color) !important;
+    color: var(--theme-font-color) !important;
+}
+
+/* Native Select & Option + Select2 + Datepicker */
+select.form-control:not(.qc-ts-ignore) {
+    accent-color: var(--theme-accent-color);
+}
+
+select.form-control:not(.qc-ts-ignore) option {
+    background-color: var(--theme-dropdown-bg) !important;
+    color: var(--theme-dropdown-text) !important;
+}
+
+select.form-control:not(.qc-ts-ignore) option:hover,
+select.form-control:not(.qc-ts-ignore) option:focus,
+select.form-control:not(.qc-ts-ignore) option:checked {
+    background-color: var(--theme-dropdown-hover-bg) !important;
+    box-shadow: 0 0 10px 100px var(--theme-dropdown-hover-bg) inset !important;
+    color: var(--theme-dropdown-hover-text) !important;
+}
+
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+    background-color: var(--theme-page-bg) !important;
+    border: 1px solid var(--theme-card-border) !important;
+    color: var(--theme-font-color) !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: var(--theme-font-color) !important;
+}
+
+.select2-dropdown {
+    background-color: var(--theme-dropdown-bg) !important;
+    border: 1px solid var(--theme-dropdown-border) !important;
+}
+
+.select2-container--default .select2-results__option {
+    color: var(--theme-dropdown-text) !important;
+    background-color: var(--theme-dropdown-bg) !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected],
+.select2-container--default .select2-results__option[aria-selected=true] {
+    background-color: var(--theme-dropdown-hover-bg) !important;
+    color: var(--theme-dropdown-hover-text) !important;
+}
+
+.datepicker.dropdown-menu {
+    background-color: var(--theme-dropdown-bg) !important;
+    border: 1px solid var(--theme-dropdown-border) !important;
+    color: var(--theme-dropdown-text) !important;
+}
+
+.datepicker table tr td.active,
+.datepicker table tr td.active:hover,
+.datepicker table tr td.selected {
+    background-color: var(--theme-accent-color) !important;
+    background-image: none !important;
+    color: var(--theme-font-color) !important;
+}
+
+.datepicker table tr td.day:hover,
+.datepicker table tr td.focused {
+    background-color: var(--theme-dropdown-hover-bg) !important;
+    color: var(--theme-dropdown-hover-text) !important;
+}
+
+/* Custom Themed Select Dropdown (Replaces Windows OS Blue Highlight) */
+.qc-select-wrap {
+    position: relative;
+    width: 100%;
+}
+
+.qc-select-native {
+    position: absolute !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+}
+
+.qc-select-trigger {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    background-color: var(--theme-page-bg) !important;
+    border: 1px solid var(--theme-card-border) !important;
+    color: var(--theme-font-color) !important;
+    font-size: var(--theme-font-size) !important;
+    border-radius: 5px !important;
+}
+
+.qc-select-wrap.open .qc-select-trigger {
+    background-color: #FFFFFF !important;
+    border-color: var(--theme-accent-color) !important;
+    box-shadow: 0 0 0 0.16rem rgba(197, 160, 89, 0.25) !important;
+}
+
+.qc-select-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.qc-select-arrow {
+    margin-left: 8px;
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.qc-select-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    background-color: var(--theme-dropdown-bg) !important;
+    border: 1px solid var(--theme-dropdown-border) !important;
+    border-radius: 5px;
+    box-shadow: 0 8px 22px rgba(30, 26, 20, 0.14);
+    z-index: 1060;
+}
+
+.qc-select-wrap.open .qc-select-menu {
+    display: block;
+}
+
+.qc-select-option {
+    padding: 7px 12px;
+    cursor: pointer;
+    color: var(--theme-dropdown-text) !important;
+    background-color: var(--theme-dropdown-bg) !important;
+    font-size: var(--theme-font-size) !important;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.qc-select-option:hover,
+.qc-select-option.is-selected {
+    background-color: var(--theme-dropdown-hover-bg) !important;
+    color: var(--theme-dropdown-hover-text) !important;
+}
+
+.qc-select-option.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 /* Modals */
 .modal-content {
     background-color: var(--theme-card-bg) !important;
@@ -405,3 +571,31 @@ a.delete_btn:hover i {
     color: var(--theme-font-color) !important;
     font-size: calc(var(--theme-font-size) - 1px) !important;
 }
+
+/* Login & Register Pages */
+body.auth-body-bg,
+.account-pages {
+    background-color: var(--theme-page-bg) !important;
+    color: var(--theme-font-color) !important;
+}
+
+.auth-full-page-content {
+    background-color: var(--theme-card-bg) !important;
+    color: var(--theme-font-color) !important;
+}
+
+.bg-soft-primary {
+    background-color: var(--theme-table-header-bg) !important;
+    border-bottom: 1px solid var(--theme-card-border) !important;
+}
+
+.text-primary:not(.qc-ts-ignore) {
+    color: var(--theme-heading-color) !important;
+}
+
+.text-secondary:not(.qc-ts-ignore),
+.text-muted:not(.qc-ts-ignore) {
+    color: var(--theme-font-color) !important;
+    opacity: 0.82;
+}
+
