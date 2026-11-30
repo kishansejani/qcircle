@@ -48,6 +48,12 @@ if (!function_exists('get_default_theme_settings')) {
             'btn_primary_text'     => '#F5F0E8',
             'switch_off_bg'        => '#D6C5B2',
             'switch_on_bg'         => '#7A634D',
+
+            'modal_header_bg'      => '#F5F0E8',
+            'modal_header_text'    => '#1E1A14',
+            'modal_body_bg'        => '#FCFBF8',
+            'modal_text'           => '#1E1A14',
+            'modal_border'         => '#D6C9B8',
         );
     }
 }
@@ -124,6 +130,12 @@ if (!function_exists('render_theme_css_vars')) {
         $css .= "  --theme-btn-primary-text: " . $s['btn_primary_text'] . ";\n";
         $css .= "  --theme-switch-off-bg: " . $s['switch_off_bg'] . ";\n";
         $css .= "  --theme-switch-on-bg: " . $s['switch_on_bg'] . ";\n";
+
+        $css .= "  --theme-modal-header-bg: " . $s['modal_header_bg'] . ";\n";
+        $css .= "  --theme-modal-header-text: " . $s['modal_header_text'] . ";\n";
+        $css .= "  --theme-modal-body-bg: " . $s['modal_body_bg'] . ";\n";
+        $css .= "  --theme-modal-text: " . $s['modal_text'] . ";\n";
+        $css .= "  --theme-modal-border: " . $s['modal_border'] . ";\n";
         $css .= "}\n</style>\n";
         return $css;
     }

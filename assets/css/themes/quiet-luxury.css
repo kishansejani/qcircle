@@ -48,6 +48,12 @@
     --theme-btn-primary-text: #F5F0E8;
     --theme-switch-off-bg: #D6C5B2;
     --theme-switch-on-bg: #7A634D;
+
+    --theme-modal-header-bg: #F5F0E8;
+    --theme-modal-header-text: #1E1A14;
+    --theme-modal-body-bg: #FCFBF8;
+    --theme-modal-text: #1E1A14;
+    --theme-modal-border: #D6C9B8;
 }
 
 /* Global Font Family, Weight, Style (excluding Theme Settings Drawer & Icon Fonts) */
@@ -571,18 +577,32 @@ select.form-control:not(.qc-ts-ignore) option:checked {
 
 /* Modals */
 .modal-content {
-    background-color: var(--theme-card-bg) !important;
-    border: 1px solid var(--theme-card-border) !important;
+    background-color: var(--theme-modal-body-bg) !important;
+    border: 1px solid var(--theme-modal-border) !important;
+    color: var(--theme-modal-text) !important;
     border-radius: 8px !important;
 }
 
 .modal-header {
-    background-color: var(--theme-page-bg) !important;
-    border-bottom: 1px solid var(--theme-card-border) !important;
+    background-color: var(--theme-modal-header-bg) !important;
+    border-bottom: 1px solid var(--theme-modal-border) !important;
 }
 
-.modal-title {
-    color: var(--theme-heading-color) !important;
+.modal-title,
+.modal-header .close {
+    color: var(--theme-modal-header-text) !important;
+}
+
+.modal-body,
+.modal-body td,
+.modal-body th,
+.modal-body label {
+    color: var(--theme-modal-text) !important;
+    border-color: var(--theme-modal-border) !important;
+}
+
+.modal-body .table tbody tr {
+    background-color: var(--theme-modal-body-bg) !important;
 }
 
 /* Footer */

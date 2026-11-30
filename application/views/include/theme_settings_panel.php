@@ -597,6 +597,48 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                 </div>
             </div>
         </div>
+
+        <!-- 7. Modal Colors -->
+        <div class="qc-ts-section">
+            <div class="qc-ts-section-title">7. Modal Colors <span>&#9662;</span></div>
+            <div class="qc-ts-section-content">
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Header BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_header_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Header Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_header_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Body BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_body_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Text Color</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Border Color</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="qc-ts-status" class="qc-ts-ignore"></div>
@@ -654,7 +696,12 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         btn_primary_bg: '--theme-btn-primary-bg',
         btn_primary_text: '--theme-btn-primary-text',
         switch_off_bg: '--theme-switch-off-bg',
-        switch_on_bg: '--theme-switch-on-bg'
+        switch_on_bg: '--theme-switch-on-bg',
+        modal_header_bg: '--theme-modal-header-bg',
+        modal_header_text: '--theme-modal-header-text',
+        modal_body_bg: '--theme-modal-body-bg',
+        modal_text: '--theme-modal-text',
+        modal_border: '--theme-modal-border'
     };
 
     var presets = {
@@ -696,7 +743,12 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             btn_primary_bg: '#7A634D',
             btn_primary_text: '#F5F0E8',
             switch_off_bg: '#D6C5B2',
-            switch_on_bg: '#7A634D'
+            switch_on_bg: '#7A634D',
+            modal_header_bg: '#F5F0E8',
+            modal_header_text: '#1E1A14',
+            modal_body_bg: '#FCFBF8',
+            modal_text: '#1E1A14',
+            modal_border: '#D6C9B8'
         },
         beige: {
             font_family: '"Times New Roman", Times, serif',
@@ -736,7 +788,12 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             btn_primary_bg: '#7A634D',
             btn_primary_text: '#FAF6F0',
             switch_off_bg: '#C9B39C',
-            switch_on_bg: '#7A634D'
+            switch_on_bg: '#7A634D',
+            modal_header_bg: '#E6D9C8',
+            modal_header_text: '#3B2E23',
+            modal_body_bg: '#FAF6F0',
+            modal_text: '#3B2E23',
+            modal_border: '#CBBBA6'
         },
         classic: {
             font_family: '"Poppins", sans-serif',
@@ -776,7 +833,12 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             btn_primary_bg: '#556EE6',
             btn_primary_text: '#FFFFFF',
             switch_off_bg: '#F46A6A',
-            switch_on_bg: '#34C38F'
+            switch_on_bg: '#34C38F',
+            modal_header_bg: '#F8F9FA',
+            modal_header_text: '#002B80',
+            modal_body_bg: '#FFFFFF',
+            modal_text: '#495057',
+            modal_border: '#EFF2F7'
         }
     };
 
