@@ -110,7 +110,7 @@ a:not(.qc-ts-ignore):hover {
 }
 
 #page-topbar .header-item,
-#page-topbar .header-item span {
+#page-topbar .header-item span:not(.badge) {
     color: var(--theme-font-color) !important;
     font-size: var(--theme-font-size) !important;
 }
@@ -118,6 +118,11 @@ a:not(.qc-ts-ignore):hover {
 #page-topbar .noti-icon .badge-danger {
     background-color: var(--theme-accent-color) !important;
     color: var(--theme-font-color) !important;
+    font-size: 11.5px !important;
+    padding: 2.5px 6px !important;
+    line-height: 1.15 !important;
+    top: 12px !important;
+    right: 4px !important;
 }
 
 /* Horizontal Top Navigation */
