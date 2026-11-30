@@ -22,6 +22,8 @@
     <link href="<?php echo base_url(); ?>assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/libs/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/libs/magnific-popup/magnific-popup.css" rel="stylesheet" type="text/css">
+    <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css" id="theme-style" rel="stylesheet" type="text/css" />
+    <?php $this->load->helper('theme'); echo render_theme_css_vars(); ?>
     <script type="text/javascript">
         var BASEURL = "<?php echo base_url(); ?>";
         var CONTROLLER = "<?php echo (isset($controller) ? $controller : ""); ?>";
@@ -35,7 +37,7 @@
                 <div class="navbar-brand-box">
                     <a href="<?php echo base_url(); ?>" class="logo logo-dark">
                     <span class="logo-lg">
-                    <img src="<?php echo base_url(); ?>assets/images/logo-dark.jpg" alt="" height="40">
+                    <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" height="56">
                     </span>
                     </a> 
                 </div>
