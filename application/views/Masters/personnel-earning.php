@@ -23,7 +23,7 @@
 
 ?>
                             </div>
-                            <!-- <div id="ajax_cust_loading1"><img src='assets/loader.gif'><br/><h5>Processing.....</h5></div> -->
+                            <!-- <div id="ajax_cust_loading1"><img src="<?php echo base_url(); ?>assets/images/logo-icon.png" alt="Loading"><br/><h5>Processing.....</h5></div> -->
                         </div>
                         <div class="row">
                             <div class="col-12">

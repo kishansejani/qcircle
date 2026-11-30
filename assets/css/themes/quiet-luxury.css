@@ -553,6 +553,22 @@ select.form-control:not(.qc-ts-ignore) option:checked {
     cursor: not-allowed;
 }
 
+/* DataTables Processing Loader with QCircle Agriculture Q Icon */
+.dataTables_processing {
+    background-color: var(--theme-card-bg) !important;
+    border: 1px solid var(--theme-card-border) !important;
+    color: var(--theme-font-color) !important;
+    box-shadow: 0 6px 20px rgba(30, 26, 20, 0.14) !important;
+    border-radius: 8px !important;
+    padding: 12px 22px 12px 52px !important;
+    background-image: url("../../images/logo-icon.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: 14px center !important;
+    background-size: 28px 28px !important;
+    font-size: var(--theme-font-size) !important;
+    z-index: 1050 !important;
+}
+
 /* Modals */
 .modal-content {
     background-color: var(--theme-card-bg) !important;
@@ -604,3 +620,34 @@ body.auth-body-bg,
     opacity: 0.82;
 }
 
+
+/* Custom Ajax Processing Box (Order Master etc.) */
+#ajax_cust_loading,
+#ajax_cust_loading1 {
+    background-color: var(--theme-card-bg) !important;
+    border: 1px solid var(--theme-card-border) !important;
+    color: var(--theme-font-color) !important;
+    box-shadow: 0 8px 24px rgba(30, 26, 20, 0.14) !important;
+    border-radius: 10px !important;
+}
+
+#ajax_cust_loading h5,
+#ajax_cust_loading1 h5 {
+    color: var(--theme-font-color) !important;
+    font-family: var(--theme-font-family) !important;
+    font-weight: var(--theme-font-weight) !important;
+    margin-top: 8px;
+    margin-bottom: 0;
+}
+
+#ajax_cust_loading img,
+#ajax_cust_loading1 img {
+    width: 48px !important;
+    height: 48px !important;
+    animation: qcLoaderSpin 1.6s linear infinite;
+}
+
+@keyframes qcLoaderSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
