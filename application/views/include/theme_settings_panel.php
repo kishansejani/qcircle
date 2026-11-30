@@ -47,10 +47,16 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         display: flex;
         align-items: center;
         justify-content: center;
-        cursor: pointer;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
         z-index: 9998;
         animation: qcFabFloat 2.6s ease-in-out infinite;
         transition: box-shadow 0.2s ease;
+    }
+    #qc-theme-fab.dragging {
+        cursor: grabbing;
+        animation: none;
     }
     #qc-theme-fab::before {
         content: "";
@@ -893,7 +899,99 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
 
     syncInputs(current);
 
-    fab.addEventListener('click', openDrawer);
+    // Restore saved FAB position if user dragged it previously
+    (function () {
+        try {
+            var savedPos = JSON.parse(localStorage.getItem('qc_theme_fab_pos') || 'null');
+            if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
+                var maxL = Math.max(8, window.innerWidth - 60);
+                var maxT = Math.max(8, window.innerHeight - 60);
+                fab.style.left = Math.min(Math.max(8, savedPos.left), maxL) + 'px';
+                fab.style.top = Math.min(Math.max(8, savedPos.top), maxT) + 'px';
+                fab.style.right = 'auto';
+                fab.style.bottom = 'auto';
+            }
+        } catch (e) {}
+    })();
+
+    // Draggable FAB (mouse + touch) while preserving click to open drawer
+    var isDragging = false;
+    var hasDragged = false;
+    var dragStartX = 0, dragStartY = 0, fabStartLeft = 0, fabStartTop = 0;
+
+    function startDrag(clientX, clientY) {
+        var rect = fab.getBoundingClientRect();
+        isDragging = true;
+        hasDragged = false;
+        dragStartX = clientX;
+        dragStartY = clientY;
+        fabStartLeft = rect.left;
+        fabStartTop = rect.top;
+        fab.classList.add('dragging');
+    }
+
+    function moveDrag(clientX, clientY) {
+        if (!isDragging) return;
+        var dx = clientX - dragStartX;
+        var dy = clientY - dragStartY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            hasDragged = true;
+        }
+        if (!hasDragged) return;
+        var maxL = Math.max(8, window.innerWidth - fab.offsetWidth - 8);
+        var maxT = Math.max(8, window.innerHeight - fab.offsetHeight - 8);
+        var newLeft = Math.min(Math.max(8, fabStartLeft + dx), maxL);
+        var newTop = Math.min(Math.max(8, fabStartTop + dy), maxT);
+        fab.style.left = newLeft + 'px';
+        fab.style.top = newTop + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+    }
+
+    function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        fab.classList.remove('dragging');
+        if (hasDragged) {
+            try {
+                localStorage.setItem('qc_theme_fab_pos', JSON.stringify({
+                    left: parseFloat(fab.style.left),
+                    top: parseFloat(fab.style.top)
+                }));
+            } catch (e) {}
+        }
+    }
+
+    fab.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        startDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', function (e) {
+        moveDrag(e.clientX, e.clientY);
+    });
+    document.addEventListener('mouseup', endDrag);
+
+    fab.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches.length === 1) {
+            startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+        if (isDragging && e.touches && e.touches.length === 1) {
+            moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+    document.addEventListener('touchend', endDrag);
+
+    fab.addEventListener('click', function (e) {
+        if (hasDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+            hasDragged = false;
+            return;
+        }
+        openDrawer();
+    });
     closeBtn.addEventListener('click', closeDrawer);
     backdrop.addEventListener('click', closeDrawer);
 
