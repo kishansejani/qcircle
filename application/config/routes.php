@@ -985,3 +985,7 @@ $route['expense-ii/ajax_edit/(:any)'] = 'Expense_II/ajax_edit/$1';
 $route['expense-ii/ajax_update'] = 'Expense_II/ajax_update';
 $route['expense-i/ajax_edit/(:any)'] = 'Expense_I/ajax_edit/$1';
 $route['expense-i/ajax_update'] = 'Expense_I/ajax_update';
+
+$route['theme_settings/get'] = 'Theme_Settings/get';
+$route['theme_settings/save'] = 'Theme_Settings/save';
+$route['theme_settings/reset'] = 'Theme_Settings/reset';

@@ -106,7 +106,10 @@ class Theme_Settings extends CI_Controller
 
         $defaults = get_default_theme_settings();
         $file = get_theme_settings_file();
-        @file_put_contents($file, json_encode($defaults, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        $written = @file_put_contents($file, json_encode($defaults, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        if ($written === false && file_exists($file)) {
+            @unlink($file);
+        }
 
         $this->output
             ->set_content_type('application/json')

@@ -252,6 +252,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         font-size: 13px;
         font-weight: 500;
         cursor: pointer;
+        min-width: 90px;
+        text-align: center;
     }
     .qc-ts-btn-reset:hover {
         background: #E5E7EB;
@@ -899,6 +901,10 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
 
     // Reset to default
     resetBtn.addEventListener('click', function () {
+        resetBtn.disabled = true;
+        current = Object.assign({}, presets.luxury);
+        syncInputs(current);
+        applyToRoot(current);
         jQuery.ajax({
             url: BASEURL + 'theme_settings/reset',
             type: 'POST',
@@ -909,10 +915,16 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                     syncInputs(current);
                     applyToRoot(current);
                     showStatus('Reset to default theme!');
+                    setTimeout(closeDrawer, 350);
+                } else {
+                    showStatus('Reset failed.', true);
                 }
             },
             error: function () {
                 showStatus('Error resetting theme.', true);
+            },
+            complete: function () {
+                resetBtn.disabled = false;
             }
         });
     });
