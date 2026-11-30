@@ -33,7 +33,7 @@
                                 </div>
                             </div>
                             <div class="col-sm-12 col-md-12 col-lg-5 col-xl-5">
-                                <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" class="img-fluid" style="padding: 15px 1.5rem 10px 10px; height:85px; float: right;">
+                                <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" class="img-fluid" style="padding: 15px 1.5rem 10px 10px; height:85px; float: right;">
                             </div>
                         </div>
                     </div>

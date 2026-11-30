@@ -37,7 +37,7 @@
                 <div class="navbar-brand-box">
                     <a href="<?php echo base_url(); ?>" class="logo logo-dark">
                     <span class="logo-lg">
-                    <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" height="56">
+                    <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="54">
                     </span>
                     </a> 
                 </div>

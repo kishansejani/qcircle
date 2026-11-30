@@ -28,8 +28,8 @@
                         <div class="d-flex flex-column h-100">
                             <div class="mt-5 pt-3 mb-2">
                                 <a href="<?php echo base_url(''); ?>" class="d-block auth-logo">
-                                <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" height="95" class="auth-logo-dark">
-                                <img src="<?php echo base_url(); ?>assets/images/qcircle-agriculture-logo.png" alt="QCircle Agriculture" height="95" class="auth-logo-light">
+                                <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="95" class="auth-logo-dark">
+                                <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="95" class="auth-logo-light">
                                 </a>
                             </div>
                             <div class="my-auto">
