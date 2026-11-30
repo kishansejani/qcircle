@@ -48,6 +48,22 @@
 <script src="<?php echo base_url(); ?>assets/libs/datatables.net-buttons/js/buttons.colVis.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js"></script>
+<script>
+if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.dataTable) {
+    jQuery.fn.dataTable.ext.errMode = 'none';
+    jQuery(document).on('error.dt', function (e, settings, techNote, message) {
+        if (window.console && console.warn) {
+            console.warn('DataTables notice:', message);
+        }
+        jQuery('.dataTables_processing').css('visibility', 'hidden').hide();
+        jQuery('#ajax_cust_loading1').fadeOut(0);
+    });
+}
+jQuery(document).ajaxError(function () {
+    jQuery('.dataTables_processing').css('visibility', 'hidden').hide();
+    jQuery('#ajax_cust_loading1').fadeOut(0);
+});
+</script>
 <script src="<?php echo base_url(); ?>assets/libs/parsleyjs/parsley.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/pages/form-validation.init.js"></script>
 <script src="<?php echo base_url(); ?>assets/libs/sweetalert2/sweetalert2.min.js"></script> 
