@@ -46,30 +46,30 @@ img {
     background: var(--theme-page-bg, #F5F0E8);
 }
 
-#report_form {
+#report_form.form-inline {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     row-gap: 10px;
 }
 
-#report_form label {
+#report_form.form-inline label {
     margin-bottom: 0;
     white-space: nowrap;
 }
 
-#report_form .qc-select-wrap {
+#report_form.form-inline .qc-select-wrap {
     width: auto;
     min-width: 180px;
     margin-right: 1rem;
 }
 
-#report_form .qc-select-wrap .qc-select-trigger {
+#report_form.form-inline .qc-select-wrap .qc-select-trigger {
     width: 100%;
     margin-right: 0 !important;
 }
 
-#report_form .qc-select-menu {
+#report_form.form-inline .qc-select-menu {
     right: auto;
     min-width: 100%;
     width: max-content;
@@ -365,12 +365,12 @@ img {
         font-size: 20px !important;
     }
 
-    #report_form label {
+    #report_form.form-inline label {
         white-space: normal;
     }
 
-    #report_form .qc-select-wrap,
-    #report_form input[type="month"] {
+    #report_form.form-inline .qc-select-wrap,
+    #report_form.form-inline input[type="month"] {
         flex: 1 1 100%;
         margin-right: 0 !important;
         margin-bottom: 4px;

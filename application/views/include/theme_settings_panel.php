@@ -890,19 +890,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
 
     syncInputs(current);
 
-    (function () {
-        try {
-            var savedPos = JSON.parse(localStorage.getItem('qc_theme_fab_pos') || 'null');
-            if (savedPos && typeof savedPos.left === 'number' && typeof savedPos.top === 'number') {
-                var maxL = Math.max(8, window.innerWidth - 60);
-                var maxT = Math.max(8, window.innerHeight - 60);
-                fab.style.left = Math.min(Math.max(8, savedPos.left), maxL) + 'px';
-                fab.style.top = Math.min(Math.max(8, savedPos.top), maxT) + 'px';
-                fab.style.right = 'auto';
-                fab.style.bottom = 'auto';
-            }
-        } catch (e) {}
-    })();
+    try { localStorage.removeItem('qc_theme_fab_pos'); } catch (e) {}
 
     var isDragging = false;
     var hasDragged = false;
@@ -941,14 +929,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         if (!isDragging) return;
         isDragging = false;
         fab.classList.remove('dragging');
-        if (hasDragged) {
-            try {
-                localStorage.setItem('qc_theme_fab_pos', JSON.stringify({
-                    left: parseFloat(fab.style.left),
-                    top: parseFloat(fab.style.top)
-                }));
-            } catch (e) {}
-        }
     }
 
     fab.addEventListener('mousedown', function (e) {
