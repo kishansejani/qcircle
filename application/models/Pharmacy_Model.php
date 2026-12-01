@@ -17,7 +17,6 @@ class Pharmacy_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			// Same order as the list columns (QA18 - Pharmacy): Feedback View "Administrator", Conversion View "5".
 			$column = array('p.pa_date','sh.s_name','sh.s_code','ph.p_name','p.p_ph_p_amount','p.p_ph_accept','p.p_ph_delivery2');
 			if(rule_can_view('Administrator')) { $column[] = 'p.p_ph_feedback'; }
 			if(rule_can_view('5')) { $column[] = 'p.pa_id'; }

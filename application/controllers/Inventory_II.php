@@ -12,7 +12,6 @@ class Inventory_II extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Inventory_II_Model');
         $this->load->model('Inventory_II_Model','category'); 
-        // Q15 - Inventory II: Product / Location are viewed by Personnel (and the Administrator); nobody else opens it.
         if(!rule_can_view('Personnel'))
         {
             show_error('You are not allowed to open Inventory II.', 403, 'Access denied');
@@ -40,13 +39,11 @@ class Inventory_II extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;
-            // Q15 - Inventory II: View Product / Location: Personnel; Personnel / Delete: Administrator.
             if(rule_can_view('Personnel')) $row[] = html_escape($category->i2_product);
             if(rule_can_view('Personnel')) $row[] = html_escape($category->i2_location);
             if(rule_can_view('Administrator')) $row[] = html_escape($category->s_name);
             if(rule_can_view('Administrator'))
             {
-                // Edit: Administrator; Delete: Administrator (Q15 - Inventory II).
                 $action = '';
                 if(rule_can_change('Administrator'))
                 {
@@ -72,7 +69,6 @@ class Inventory_II extends CI_Controller
     public function ajax_add()
     {        
         date_default_timezone_set('Asia/Calcutta');
-        // Q15 - Inventory II: Add Product / Location / Personnel: Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can add to Inventory II.');
@@ -94,7 +90,6 @@ class Inventory_II extends CI_Controller
         die;
     } 
 
-    // Product, Location, Personnel of one record for the Edit form (Q15 - Inventory II: Edit Administrator).
     public function ajax_edit($id)
     {
         if(!rule_can_change('Administrator'))
@@ -117,7 +112,6 @@ class Inventory_II extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        // Q15 - Inventory II: Edit Product / Location / Personnel: Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can edit Inventory II.');
@@ -142,7 +136,6 @@ class Inventory_II extends CI_Controller
 
     public function ajax_delete($id)
     {     
-        // Q15 - Inventory II: Delete: Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can delete from Inventory II.');

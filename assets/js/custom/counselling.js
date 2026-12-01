@@ -144,15 +144,13 @@ function edit_data(id)
             }
 
 
-            // QA16 - Counselling: only the fields this user may change are open (the server checks again).
             var access = data.access || {};
             $.each(access, function (field, allowed) {
                 if (field == 'presentation') { $('#presentation_div').toggle(!!allowed); return; }
                 if (field == 'cg_consent') { $('#consent_div').toggle(!!allowed); return; }
                 $('#' + field).prop('disabled', !allowed).prop('required', !!allowed);
             });
-            $('#diopter_div').toggle(!!data.can_view_diopter); // Diopter: View "3"
-            // Lock rules: step order, saved fields read-only for Personnel, Consent only on the day of surgery.
+            $('#diopter_div').toggle(!!data.can_view_diopter);
             cg_lock_state = { access: access, locks: data.cg_locks || {}, steps: data.cg_steps || [] };
             cg_refresh_steps();
             $("#btnSave").html('Update');
@@ -165,7 +163,6 @@ function edit_data(id)
 
 
 
-// Lock rules (client's "Application - Lock.pdf"); the server checks the same rules again.
 var cg_lock_state = null;
 function cg_lock_fields(field)
 {
@@ -188,7 +185,7 @@ function cg_refresh_steps()
             if (!$el.length) return;
             var allowed = cg_lock_state.access[field] === undefined ? true : !!cg_lock_state.access[field];
             var note = '';
-            if (!allowed) { cg_lock_note(field, ''); return; } // not this user's field (stays as before)
+            if (!allowed) { cg_lock_note(field, ''); return; }
             if (cg_lock_state.locks[field]) note = cg_lock_state.locks[field];
             else if (earlier_empty) note = 'Fill ' + earlier_empty + ' first.';
             var open = note === '';
@@ -269,7 +266,6 @@ $('#form').submit(function (e)
                 }
             },
             error: function (jqXHR) {
-                // Refused on the server (lock / access rules, HTTP 403 JSON).
                 var msg = (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Not saved.';
                 $('.modal').modal('hide');
                 $('#submit').text('Save');

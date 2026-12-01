@@ -10,7 +10,6 @@ class Feedback extends CI_Controller
 		}
 		$this->load->helper('url');
 		$this->load->model('Feedback_model', 'feedback');
-		// Q16 - Feedback: Vertical / Feedback Average are viewed by Personnel (and the Administrator); nobody else opens it.
 		if(!rule_can_view('Personnel'))
 		{
 			show_error('You are not allowed to open Feedback.', 403, 'Access denied');
@@ -229,7 +228,6 @@ class Feedback extends CI_Controller
         echo json_encode($output);
     }
 
-    // Feedback Average cell: a link to the Date / Feedback details for those who may view them (Q16 - Feedback: View Administrator).
     private function average_cell($v_id, $average)
     {
         if(rule_can_view('Administrator'))
@@ -241,7 +239,6 @@ class Feedback extends CI_Controller
 
     function get_details() 
     { 
-        // Q16 - Feedback: Date / Feedback are viewed by the Administrator only.
         if(!rule_can_view('Administrator'))
         {
             deny_json('You are not allowed to view feedback details.');

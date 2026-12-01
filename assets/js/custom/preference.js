@@ -62,7 +62,6 @@ function add_data()
     travel_lock();
 } 
 
-// QD1 - Preference, Edit: own record (Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel); the Administrator also Amount, Presentation.
 function edit_data(id)
 {
     save_method = 'update';
@@ -334,8 +333,6 @@ $('#form1').submit(function (e)
     }
 });
 
-// Lock (Application - Lock): Amount / Presentation open only when Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel
-// are filled; Accept opens only after the Amount is given. (Amount / Presentation / Accept exist only on the Administrator's form.)
 var travel_has_present = false;
 function travel_lock()
 {
@@ -347,7 +344,6 @@ function travel_lock()
     $('#t_amount, .p_img_doc').prop('disabled', !filled);
     var old_doc = $("input[name='p_img_doc']:checked").val() == "Old";
     $('#p_img').prop('disabled', !filled || old_doc);
-    // Presentation is required unless one is already stored or the old document is chosen.
     $('#p_img').prop('required', filled && !old_doc && !travel_has_present);
     var amount_given = filled && $.trim($('#t_amount').val()) !== '';
     $('#t_accept').prop('disabled', !amount_given);

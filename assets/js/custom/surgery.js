@@ -93,7 +93,6 @@ function edit_data(id)
             $('[name="sy_cap"]').val(data.sy_cap);    
             $('[name="sy_sock"]').val(data.sy_sock);    
             $('[name="sy_verification"]').val(data.sy_verification);
-            // QA17 - Surgery: only the fields this user may change are open (the server checks again).
             $.each(data.access || {}, function (field, allowed) {
                 $('#' + field).prop('disabled', !allowed).prop('required', !!allowed);
             });

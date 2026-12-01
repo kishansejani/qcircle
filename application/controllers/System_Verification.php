@@ -12,7 +12,6 @@ class System_Verification extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('System_Verification_Model');
         $this->load->model('System_Verification_Model','category');
-        // Q13 - System Verification: every field - View: Administrator.
         if(!rule_can_view('Administrator'))
         {
             show_error('You are not allowed to open System Verification.', 403, 'Access denied');
@@ -53,20 +52,16 @@ class System_Verification extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             $sv_id = (int) $category->sv_id;
-            // Q13 - System Verification: Date I, Date II, Credit, Amount, Verification I, Verification II - View: Administrator.
             $row[] = date("d-m-Y", strtotime($category->sv_date_1));
             $row[] = date("d-m-Y", strtotime($category->sv_date_2));
             $row[] = html_escape($category->sv_credit_1);
             $row[] = html_escape($category->sv_amount);
-            // Verification I - Application [System Verification: Balance - Amount].
             $row[] = $this->verification_1($category->sv_credit_1, $category->sv_amount);
-            // Verification II - Add / Edit: Administrator.
             if($category->sv_verification == "No")
                 $row[] = html_escape($category->sv_verification);
             else
                 $row[] = date("d-m-Y g:i A", strtotime($category->add_date));
 
-            // Edit (Date I, Date II, Amount, Verification II - Edit: Administrator), Delete - Edit / View: Administrator.
             $action = '';
             if(rule_can_change('Administrator'))
             {
@@ -86,7 +81,6 @@ class System_Verification extends CI_Controller
         echo json_encode($output);
     } 
 
-    // Lock - System Verification: "All data must be pinned" - Date I, Date II, Amount and Verification are required on add / edit.
     private function require_sv_fields()
     {
         foreach(array('sv_date_1' => 'Date I', 'sv_date_2' => 'Date II', 'sv_amount' => 'Amount', 'sv_verification' => 'Verification') as $field => $label)
@@ -112,7 +106,6 @@ class System_Verification extends CI_Controller
 
     public function ajax_add()
     {
-        // Q13 - System Verification: Date I, Date II - Add: User; Amount, Verification II - Add: Administrator.
         if(!rule_can_change('User') || !rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can add System Verification.');
@@ -127,7 +120,6 @@ class System_Verification extends CI_Controller
         $data = array(
             'sv_date_1' => $sv_date_1,  
             'sv_date_2' => $sv_date_2,  
-            // Credit - Add: Application (sum of Credit between Date I and Date II), never taken from the form.
             'sv_credit_1' => (float) $this->credit_sum($sv_date_1, $sv_date_2),
             'sv_amount' => $this->input->post('sv_amount'),  
             'sv_verification' => $this->input->post('sv_verification'),   
@@ -144,7 +136,6 @@ class System_Verification extends CI_Controller
 
     
 
-    // Q13 - System Verification: values for the Edit form (Date I, Date II, Amount, Verification II - Edit: Administrator).
     public function ajax_edit($id)
     {
         if(!rule_can_change('Administrator'))
@@ -188,7 +179,6 @@ class System_Verification extends CI_Controller
         $data = array(
             'sv_date_1' => $sv_date_1,
             'sv_date_2' => $sv_date_2,
-            // Credit - Edit: Application (recalculated from the dates).
             'sv_credit_1' => (float) $this->credit_sum($sv_date_1, $sv_date_2),
             'sv_amount' => $this->input->post('sv_amount'),
             'sv_verification' => $this->input->post('sv_verification'),
@@ -201,7 +191,6 @@ class System_Verification extends CI_Controller
         die;
     }
 
-    // Sum of Credit amounts dated between the two dates (Y-m-d).
     private function credit_sum($start_date, $end_date)
     {
         $this->db->select_sum("cm_amount");
@@ -212,13 +201,11 @@ class System_Verification extends CI_Controller
         return $result[0]->cm_amount;
     }
 
-    // Verification I: "Yes" when the Credit balance equals the Amount, otherwise "No".
     private function verification_1($credit, $amount)
     {
         return round((float) $credit, 2) == round((float) $amount, 2) ? 'Yes' : 'No';
     }
 
-    // Q13 - System Verification: Delete - Edit / View: Administrator.
     public function ajax_delete($id)
     {
         if(!rule_can_change('Administrator'))

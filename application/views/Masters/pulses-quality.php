@@ -70,10 +70,10 @@
                                                     <th>Clean</th>
                                                     <th>Seal</th>
                                                     <th>Colour</th>
-<?php if(rule_can_view('4')) { /* QB2 - Pulses - Quality: Verification is viewed by employee 4 (and the Administrator) */ ?>
+<?php if(rule_can_view('4')) { ?>
                                                     <th>Verification</th>
 <?php } ?>
-<?php if(rule_can_change('31') || rule_can_view('Administrator')) { /* Edit: employee 31; Delete: Administrator */ ?>
+<?php if(rule_can_change('31') || rule_can_view('Administrator')) { ?>
                                                     <th>Action</th>
 <?php } ?>
                                                 </tr>
@@ -88,7 +88,6 @@
                     </div> 
                 </div>                
     <script>
-        // QB2 - Pulses - Quality: Add by a Producer; Action column (Edit by employee 31, Delete by the Administrator).
         var QUALITY_CAN_ADD = <?php echo rule_can_change('Producer - Administrator') ? 'true' : 'false'; ?>;
         var QUALITY_HAS_ACTION = <?php echo (rule_can_change('31') || rule_can_view('Administrator')) ? 'true' : 'false'; ?>;
     </script>

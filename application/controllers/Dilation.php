@@ -40,7 +40,6 @@ class Dilation extends CI_Controller
             else
                 $row[] = date("d-m-Y", strtotime($category->pa_date));
 
-            // QA6 - Dilation: Dilation is added / edited by employee 0003 only (the Name opens the Edit form).
             if(rule_can_change('3'))
                 $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn">'.html_escape($category->s_name).'</a> ';
             else
@@ -48,7 +47,6 @@ class Dilation extends CI_Controller
 
             $row[] = html_escape($category->s_code);
             $row[] = html_escape($category->pa_dilation);
-            // QA6 - Dilation: Dilation I / II / III are set by employee 0002 only; others see "No".
             $can_dilation_time = rule_can_change('2');
             $no_badge = '<span class="badge badge-secondary">No</span>';
             
@@ -140,7 +138,6 @@ class Dilation extends CI_Controller
 
     public function ajax_update()
     {
-        // QA6 - Dilation: Dilation Add / Edit: 3.
         if(!rule_can_change('3'))
         {
             deny_json('Only employee 0003 can change Dilation.');
@@ -159,7 +156,6 @@ class Dilation extends CI_Controller
 
     public function pa_dilation1($id)
     {
-        // QA6 - Dilation: Dilation I Add / Edit: 2.
         if(!rule_can_change('2'))
         {
             deny_json('Only employee 0002 can set Dilation I.');
@@ -178,7 +174,6 @@ class Dilation extends CI_Controller
 
     public function pa_dilation2($id)
     {
-        // QA6 - Dilation: Dilation II Add / Edit: 2.
         if(!rule_can_change('2'))
         {
             deny_json('Only employee 0002 can set Dilation II.');
@@ -197,7 +192,6 @@ class Dilation extends CI_Controller
 
     public function pa_dilation3($id)
     {
-        // QA6 - Dilation: Dilation III Add / Edit: 2.
         if(!rule_can_change('2'))
         {
             deny_json('Only employee 0002 can set Dilation III.');

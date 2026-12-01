@@ -30,7 +30,6 @@ $(document).ready(function ()
 
         "fnInitComplete": function ()
         {
-            // Add: Producer only (QB2 - Pulses - Quality).
             if (typeof QUALITY_CAN_ADD === 'undefined' || QUALITY_CAN_ADD) {
                 $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
             }
@@ -61,7 +60,6 @@ function add_data()
     $("#submit").html('Save');
 }
 
-// Edit: employee 31 only (QB2 - Pulses - Quality).
 function edit_data(id)
 {
     save_method = 'update';
@@ -145,7 +143,6 @@ $('#form').submit(function (e)
                 }
             },
             error: function (jqXHR) {
-                // Refused by the server (e.g. a field is empty): keep the form open and show why.
                 $('#submit').text(save_method == 'add' ? 'Save' : 'Update');
                 $('#submit').attr('disabled', false);
                 alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');

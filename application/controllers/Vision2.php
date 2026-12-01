@@ -12,8 +12,6 @@ class Vision2 extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Vision2_Model');
         $this->load->model('Vision2_Model','category'); 
-        // Master 3 - Vision: Vision 2 - Add / Edit / View "Administrator": nobody else opens the page or calls its endpoints.
-        // (Other modules read this master through the Common model, not through this controller.)
         if(!is_admin_user())
         {
             show_error('You are not allowed to open Vision 2.', 403, 'Access denied');
@@ -41,7 +39,6 @@ class Vision2 extends CI_Controller
             $row = array();
             // $row[] = $no++;
             $row[] = html_escape($category->pa_v_viim_name); 
-            // Edit "Administrator" (Master 3 - Vision: Vision 2).
             $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_v_viim_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>&nbsp;&nbsp;<a class="delete_btn" data-id="'.$category->pa_v_viim_id.'"><i class="bx bx-trash"></i></a>';  
             $data[] = $row;
         }
@@ -56,7 +53,7 @@ class Vision2 extends CI_Controller
 
     public function ajax_add()
     {        
-        require_fields(array('name' => 'Name')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('name' => 'Name'));
         date_default_timezone_set('Asia/Calcutta');
         $pa_v_viim_name = ucwords(strtolower($this->input->post('name')));
         $fetch_details = "";
@@ -83,7 +80,6 @@ class Vision2 extends CI_Controller
         die;
     } 
 
-    // Edit "Administrator" (Master 3 - Vision: Vision 2).
     public function ajax_edit($id)
     {
         $row = $this->category->get_by_id((int) $id);
@@ -99,7 +95,7 @@ class Vision2 extends CI_Controller
 
     public function ajax_update()
     {
-        require_fields(array('name' => 'Name')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('name' => 'Name'));
         $id = (int) $this->input->post('id');
         $name = ucwords(strtolower($this->input->post('name')));
         if($id <= 0 || !$this->category->get_by_id($id))

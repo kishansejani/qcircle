@@ -27,7 +27,6 @@ class Order_Master extends CI_Controller
         $this->load->view('main_content', $data); 
 	} 
 
-    // QB1 - Order: Edit "All" = the user who placed the order (the Administrator may edit any).
     private function can_edit_order($order)
     {
         if(!$order) return FALSE;
@@ -35,7 +34,6 @@ class Order_Master extends CI_Controller
         return rule_can_change('All') && (int) $order->add_uid === (int) $this->session->userdata('user_id');
     }
 
-    // One list row of an order, keyed like the filter list (QB1 - Order).
     private function order_cells($category, $date)
     {
         $cells = array();
@@ -48,7 +46,6 @@ class Order_Master extends CI_Controller
         $cells['amount'] = html_escape($category->o_p_amount);
         $cells['subscribe'] = html_escape($category->o_p_subscribe);
 
-        // Accept: Add User, Edit All (the user who placed the order; the Administrator any), View All.
         if($category->o_p_accept == 'Yes') {
             $cells['accept'] = '<div class="  disable_div">
                 <div class="square-switch">
@@ -71,13 +68,11 @@ class Order_Master extends CI_Controller
             </div>';
         }
 
-        // Feedback: View Administrator.
         if(rule_can_view('Administrator'))
         {
             $cells['feedback'] = html_escape($category->o_p_feedback);
         }
 
-        // Action: Edit Product / Quantity / Subscribe (All = own order, Administrator any); Delete: Administrator.
         $action = '';
         if($this->can_edit_order($category))
         {
@@ -124,7 +119,6 @@ public function ajax_list()
 }
 
 
-    // Accept: the user who placed the order (Add User / Edit All), the Administrator any (QB1 - Order).
     public function o_p_accept($id)
     {
         $order = $this->category->get_order((int) $id);
@@ -139,7 +133,6 @@ public function ajax_list()
         die;
     }
 
-    // Lock (Application - Lock): all data must be pinned. Refuse an order without Quantity or Subscribe (Product is checked by the caller).
     private function _require_order_fields()
     {
         $missing = array();
@@ -163,7 +156,6 @@ public function ajax_list()
     {
         date_default_timezone_set('Asia/Calcutta');
 
-        // QB1 - Order: Product / Quantity / Subscribe by the user (Add User); Unit, Rate, Amount from the Product (Application).
         if(!rule_can_change('User'))
         {
             deny_json('You are not allowed to place an order.');
@@ -175,8 +167,7 @@ public function ajax_list()
         }
         $this->_require_order_fields();
         $o_p_qty = $this->input->post('o_p_qty');
-        // Lock (client answers): no order when the credit balance is 0; quantity not more than the available quantity.
-        if(!is_admin_user() && credit_balance($this->session->userdata('user_id')) <= 0) // the Administrator is not a customer
+        if(!is_admin_user() && credit_balance($this->session->userdata('user_id')) <= 0)
         {
             deny_json('Order cannot be placed: your credit balance is 0.');
         }
@@ -221,7 +212,6 @@ public function ajax_list()
         die;
     }
 
-    // Feedback: Add User / Edit All = the user who placed the order (the Administrator any) (QB1 - Order).
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
@@ -230,7 +220,6 @@ public function ajax_list()
         {
             deny_json('You can only give feedback on your own order.');
         }
-        // Lock: all data must be pinned - a feedback save needs a rating.
         if(trim((string) $this->input->post('o_p_feedback')) === '')
         {
             deny_json('Please give a rating before saving the feedback.');
@@ -246,7 +235,6 @@ public function ajax_list()
         die;
     }
 
-    // Product / Quantity / Subscribe of one order for the Edit form (QB1 - Order: Edit All = own order, Administrator any).
     public function ajax_edit($id)
     {
         $order = $this->category->get_order((int) $id);
@@ -262,7 +250,6 @@ public function ajax_list()
         ));
     }
 
-    // Edit Product / Quantity / Subscribe; Date stays, Unit / Rate / Amount come from the Product (Application) (QB1 - Order).
     public function ajax_update_order()
     {
         date_default_timezone_set('Asia/Calcutta');
@@ -279,7 +266,6 @@ public function ajax_list()
         }
         $this->_require_order_fields();
         $o_p_qty = $this->input->post('o_p_qty');
-        // Lock (client answer): quantity not more than the available quantity (this order's own quantity is given back first).
         $this->_check_available($product->p_id, $o_p_qty, ((int) $order->o_p_id === (int) $product->p_id) ? $order->o_p_qty : 0);
         $o_p_amount = round((float) $o_p_qty * (float) $product->p_price, 2);
         $this->category->update(array('o_id' => $o_id), array(
@@ -292,7 +278,6 @@ public function ajax_list()
             'update_uid' => $this->session->userdata('user_id'),
             'update_date' => date("Y-m-d H:i:s"),
         ));
-        // Keep the Income row added with the order in step.
         $this->db->where('im_vertical_short_code', "OD")->where('im_unique_id', $o_id)->update(TBL_INCOME, array(
             'im_p_id' => $product->p_id,
             'im_pa_qty' => $o_p_qty,
@@ -312,12 +297,11 @@ public function ajax_list()
         $data['p_unit'] =  $data['t_data']->p_unit;
         $data['p_price'] =  $data['t_data']->p_price;
         $data['p_gst'] =  $data['t_data']->p_gst;
-        $data['available'] = max(0, inventory_available($id)); // Lock: available quantity shown in the form
+        $data['available'] = max(0, inventory_available($id));
         unset($data['t_data']);
         echo json_encode($data);
     }
 
-    // Lock (client answer): refuses a quantity above the Inventory I balance ($own = quantity this order already holds).
     private function _check_available($p_id, $qty, $own)
     {
         $available = inventory_available($p_id) + (float) $own;
@@ -327,7 +311,6 @@ public function ajax_list()
         }
     }
 
-    // Delete: Administrator (QB1 - Order).
     public function ajax_delete($id)
     {
         if(!rule_can_change('Administrator'))
@@ -388,7 +371,6 @@ public function ajax_list()
         
         if ($resultSet) {
             foreach ($resultSet as $row) {
-                // Same cells and access rules as ajax_list (QB1 - Order).
                 $singleListArray = $this->order_cells((object) $row, date("d-m-Y", strtotime($row['add_date'])));
                 $aaData[] = $singleListArray;
             }

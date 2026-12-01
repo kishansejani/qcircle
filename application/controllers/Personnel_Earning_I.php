@@ -12,7 +12,6 @@ class Personnel_Earning_I extends CI_Controller
         $this->load->helper('url'); 
         $this->load->model('Personnel_Earning_I_Model');
         $this->load->model('Personnel_Earning_I_Model','category');
-        // Q7 - Personnel Earning I: View - Personnel (most fields) and Administrator (Personnel, filters).
         if(!rule_can_view('Personnel') && !rule_can_view('Administrator'))
         {
             show_error('You are not allowed to open Personnel Earning I.', 403, 'Access denied');
@@ -38,7 +37,6 @@ class Personnel_Earning_I extends CI_Controller
         $data = array();
         foreach ($list as $category) {
             $row = array();
-            // Q7 - Personnel Earning I: View - Personnel, except Personnel (the vertical's personnel): Administrator.
             if(rule_can_view('Personnel')) $row[] = date("d-m-Y", strtotime($category->add_date));
             if(rule_can_view('Personnel')) $row[] = html_escape($category->s_name);
             if(rule_can_view('Personnel')) $row[] = html_escape($category->s_code);
@@ -95,7 +93,6 @@ class Personnel_Earning_I extends CI_Controller
         if ($resultSet) {
             foreach ($resultSet as $row) 
             {                  
-                // Q7 - Personnel Earning I: same View rules as the list (the page shows only the allowed columns).
                 $singleListArray = array();
                 if(rule_can_view('Personnel')) $singleListArray['date'] =  date("d-m-Y", strtotime($row['add_date']));
                 if(rule_can_view('Personnel')) $singleListArray['name'] =  html_escape($row['name']);
@@ -127,8 +124,6 @@ class Personnel_Earning_I extends CI_Controller
 
     public function getFiltteredData($filter = array())
     {
-        // Q7 - Personnel Earning I filters.
-        // Date I / Date II - Add: User, Edit: Personnel (any user who can open the page; the Administrator via "User").
         $from_date = $to_date = '';
         if(rule_can_change('User') || rule_can_change('Personnel'))
         {
@@ -140,7 +135,6 @@ class Personnel_Earning_I extends CI_Controller
                 $to_date = $to->format('Y-m-d')." 23:59:59";
             }
         }
-        // Personnel [Filter], Product [Filter] - Edit: Administrator.
         $s_name = rule_can_change('Administrator') ? (int) $this->input->post('s_name') : 0;
         $p_id = rule_can_change('Administrator') ? (int) $this->input->post('p_id') : 0;
 

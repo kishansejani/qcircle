@@ -17,7 +17,6 @@ class Patient_Appointment_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		// Same columns as the list (QA1 - Patient Appointment: Feedback for the Administrator, Forward for 6).
 		$column = array('c.pa_date', 'sh.s_name','sh.s_code','pt.pat_title','c.pa_in_time','c.pa_out_time');
 		if(rule_can_view('Administrator')) $column[] = 'c.pa_feedback';
 		$column[] = 'c.pa_presentation';

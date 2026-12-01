@@ -41,7 +41,6 @@ class Credit_Master extends CI_Controller
             $row[] = html_escape($category->cm_p_mode);
             $row[] = date("d-m-Y", strtotime($category->add_date));
 
-            // Credit: employees Q2_CREDIT_TEAM add / edit; they and the Administrator see it (Q2 - Credit).
             if(is_credit_team() || is_admin_user())
             {
                 if($category->cm_credit_id == NULL && !is_credit_team())
@@ -57,7 +56,6 @@ class Credit_Master extends CI_Controller
                     $row[] = html_escape($category->credit_by)."<br/>".date("d-m-Y", strtotime($category->cm_credit_date_time));
             }
 
-            // Verification: Administrator only (Q2 - Credit).
             if(is_admin_user())
             {
                 if($category->verified == 'Yes')
@@ -68,7 +66,6 @@ class Credit_Master extends CI_Controller
                     </div>
                 </div>';
                 elseif($category->cm_credit_id == NULL)
-                    // Lock - Credit step 3: Verification only after Credit.
                     $row[] = '<div class="" title="Verification is possible only after Credit.">
                     <div class="square-switch disable_div">
                         <input type="checkbox" id="square-switch1'.$category->cm_id.'" switch="bool" disabled />
@@ -84,7 +81,6 @@ class Credit_Master extends CI_Controller
                 </div>';
             }
 
-            // Action: Edit (owner until verified, Administrator any), Delete (Administrator only).
             $action = '';
             if(can_edit_credit($category))
             {
@@ -107,8 +103,6 @@ class Credit_Master extends CI_Controller
         echo json_encode($output);
     } 
 
-    // Lock - Credit step 1: all data except Credit and Verification - Product, Amount and Mode are required.
-    // Returns the first missing field, or '' when step 1 is complete (from the form or from a saved credit row).
     private function missing_step_1($values)
     {
         foreach(array('cm_p_id' => 'Product', 'cm_amount' => 'Amount', 'cm_p_mode' => 'Mode') as $field => $label)
@@ -150,7 +144,6 @@ class Credit_Master extends CI_Controller
         die;
     }
 
-    // Product, Amount, Mode of one credit for the Edit form (Q2 - Credit: owner until verified, Administrator any).
     public function ajax_edit($id)
     {
         $credit = $this->category->get_by_id((int) $id);
@@ -184,7 +177,6 @@ class Credit_Master extends CI_Controller
             echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => $missing." is required."));
             die;
         }
-        // Identification and Name stay the user who added the credit (Edit: Application); only Product, Amount, Mode change.
         $data = array(
             'cm_p_id' => $this->input->post('cm_p_id'),
             'cm_amount' => $this->input->post('cm_amount'),
@@ -199,7 +191,6 @@ class Credit_Master extends CI_Controller
     }
 
 
-    // Verification: Administrator only (Q2 - Credit).
     public function verified_yes($id)
     {
         if(!is_admin_user())
@@ -207,7 +198,6 @@ class Credit_Master extends CI_Controller
             $this->output->set_status_header(403);
             die(json_encode(array("not allowed")));
         }
-        // Lock - Credit step 3: Verification only after Credit (cm_credit_id is set).
         $credit = $this->category->get_by_id((int) $id);
         if(!$credit)
         {
@@ -223,7 +213,6 @@ class Credit_Master extends CI_Controller
     }
 
 
-    // Credit: employees Q2_CREDIT_TEAM only; a credit is marked once (Q2 - Credit).
     public function credit_by($id)
     {
         if(!is_credit_team())
@@ -231,7 +220,6 @@ class Credit_Master extends CI_Controller
             $this->output->set_status_header(403);
             die(json_encode(array("not allowed")));
         }
-        // Lock - Credit step 2: Credit only after step 1 (Product, Amount, Mode) is complete.
         $credit = $this->category->get_by_id((int) $id);
         if(!$credit)
         {
@@ -248,7 +236,6 @@ class Credit_Master extends CI_Controller
         die(json_encode(array("sucess")));
     }
 
-    // Delete: Administrator only (Q2 - Credit).
     public function ajax_delete($id)
     {
         if(!is_admin_user())

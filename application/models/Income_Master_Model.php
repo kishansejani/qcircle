@@ -16,8 +16,6 @@ class Income_Master_Model extends CI_Model {
 
 		 
 			// $column = array('t.add_date','sh.s_name','l.l_name','t.t_date_1','t.t_date_2','f.f_name','d.d_name','c.c_name', 's.s_name', 't.t_present','t.t_personnel','t.t_amount','t.t_quantity','t.im_id');
-			// Q11 - Income: order-by / search columns follow the visible list columns
-			// (Date ... Amount, Verification - View: Administrator; Bill - View: 3 - 5 - 6 - 7).
 			$column = array();
 			$search = array();
 			if(rule_can_view('Administrator'))
@@ -43,7 +41,6 @@ class Income_Master_Model extends CI_Model {
 			->join(TBL_STAKEHOLDER . ' sh', 'sh.s_id = t.add_uid', 'LEFT');
 			if(!rule_can_view('Administrator') && (string) $term === '')
 			{
-				// Bill is empty on most rows, so without a search term list every published row.
 				$this->db->where('t.publish', "1");
 				$search = array();
 			}

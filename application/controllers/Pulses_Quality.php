@@ -26,10 +26,8 @@ class Pulses_Quality extends CI_Controller
         $this->load->view('main_content', $data); 
 	} 
 
-    // Lock (Application - Lock): all data must be pinned. Quality fields and their names, in form order.
     private $quality_fields = array('pq_clean' => 'Clean', 'pq_seal' => 'Seal', 'pq_colour' => 'Colour');
 
-    // Names of the quality fields that are empty in $values (an array or a record object).
     private function _empty_quality_fields($values)
     {
         $values = (array) $values;
@@ -44,7 +42,6 @@ class Pulses_Quality extends CI_Controller
         return $missing;
     }
 
-    // Refuse a save when any quality field is empty (Lock: all data must be pinned).
     private function _require_quality_fields()
     {
         $missing = $this->_empty_quality_fields($this->input->post(array_keys($this->quality_fields)));
@@ -69,7 +66,6 @@ class Pulses_Quality extends CI_Controller
             // $row[] = $category->pq_verification;  
             $url = base_url();   
 
-            // Verification: View / Add / Edit by employee 4 (QB2 - Pulses - Quality; the Administrator views it).
             if(rule_can_view('4'))
             {
                 $l_substitute_details = "";
@@ -85,7 +81,7 @@ class Pulses_Quality extends CI_Controller
                         <input type="checkbox" id="square-switch1'.$category->pq_id.'" switch="bool" checked />
                         <label for="square-switch1'.$category->pq_id.'" data-on-label="Yes"></label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>'.html_escape($l_substitute_details).'</span></div>
                 </div>';
-                elseif(rule_can_change('4') && !$this->_empty_quality_fields($category)) // Lock: verify only once all quality fields are filled
+                elseif(rule_can_change('4') && !$this->_empty_quality_fields($category))
                 $row[] = '<div class="d-flex enable_div ">
                     <div class="square-switch">
                         <input type="checkbox" id="square-switch1'.$category->pq_id.'" switch="bool" onclick="pq_verification('."'".$category->pq_id."'".')"/>
@@ -101,7 +97,6 @@ class Pulses_Quality extends CI_Controller
                 </div>';
             }
 
-            // Action: Edit by employee 31, Delete by the Administrator (QB2 - Pulses - Quality).
             if(rule_can_change('31') || rule_can_view('Administrator'))
             {
                 $action = '';
@@ -127,14 +122,12 @@ class Pulses_Quality extends CI_Controller
         echo json_encode($output);
     } 
 
-    // Verification: employee 4 only (QB2 - Pulses - Quality).
     public function pq_verification($id)
     {
         if(!rule_can_change('4'))
         {
             deny_json('Only employee 0004 can verify.');
         }
-        // Lock: Verification can happen only after the rest of the data is sorted.
         $record = $this->category->get_by_id((int) $id);
         if(!$record)
         {
@@ -154,7 +147,6 @@ class Pulses_Quality extends CI_Controller
     public function ajax_add()
     {        
         date_default_timezone_set('Asia/Calcutta'); 
-        // QB2 - Pulses - Quality: Add Clean / Seal / Colour: Producer.
         if(!rule_can_change('Producer - Administrator'))
         {
             deny_json('Only a Producer can add this.');
@@ -176,7 +168,6 @@ class Pulses_Quality extends CI_Controller
         die;
     } 
 
-    // Clean / Seal / Colour of one record for the Edit form (QB2 - Pulses - Quality: Edit by employee 31).
     public function ajax_edit($id)
     {
         if(!rule_can_change('31'))
@@ -199,7 +190,6 @@ class Pulses_Quality extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        // QB2 - Pulses - Quality: Edit Clean / Seal / Colour: employee 31. Date and Verification are not changed here.
         if(!rule_can_change('31'))
         {
             deny_json('You are not allowed to edit this.');
@@ -210,7 +200,6 @@ class Pulses_Quality extends CI_Controller
             deny_json('Record not found.');
         }
         $this->_require_quality_fields();
-        // update_uid is left alone: the list shows it as the name of the verifier.
         $data = array(
             'pq_clean' => $this->input->post('pq_clean'),
             'pq_seal' => $this->input->post('pq_seal'),
@@ -225,7 +214,6 @@ class Pulses_Quality extends CI_Controller
 
     public function ajax_delete($id)
     {
-        // QB2 - Pulses - Quality: Delete: Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can delete this.');

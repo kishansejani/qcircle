@@ -72,7 +72,6 @@ class Profile extends CI_Controller
         $formatOutput = 'Y-m-d'; 
         $this->load->library('upload');         
         $u_country = $this->input->post('u_country');   
-        // Lock - Stakeholder: "All data must be pinned" - every profile field the user edits is required.
         $own = $this->db->select('s_type')->where('s_id', (int) $this->session->userdata('user_id'))->get(TBL_STAKEHOLDER)->row();
         $required = array('um_name' => 'Name', 'um_mobile1' => 'Contact', 's_country' => 'Country', 's_state' => 'State', 's_city' => 'City',
             's_pincode' => 'Pin', 's_dob' => 'Birth Date');
@@ -101,7 +100,6 @@ class Profile extends CI_Controller
         //$s_dob = date("Y-m-d", strtotime($this->input->post('s_dob'))); 
         $s_dob = DateTime::createFromFormat($formatInput, $this->input->post('s_dob'))->format($formatOutput);
          
-        // Q1 - Stakeholder "Edit: All" = every user edits their own record, so always the logged-in user (the posted um_id is ignored).
         $s_id = (int) $this->session->userdata('user_id');
         $data = array(
             's_name' => $this->input->post('um_name'),
@@ -118,7 +116,6 @@ class Profile extends CI_Controller
         $target = $this->db->select('s_type')->where('s_id', (int) $s_id)->get(TBL_STAKEHOLDER)->row();
         $new_type = $target ? $target->s_type : NULL;
 
-        // Designation: editable by everyone, limited to the sign-up choices; an Admin account keeps its designation (Q1 - Stakeholder).
         $posted_type = $this->input->post('s_type');
         if ($target && can_change_designation($target->s_type) && (array_key_exists((string) $posted_type, designation_options()) || $posted_type === $target->s_type))
         {
@@ -126,14 +123,12 @@ class Profile extends CI_Controller
             $data['s_type'] = $new_type;
         }
 
-        // Good Service Tax can only be edited on a Supplier record (Q1 - Stakeholder).
         if (is_supplier_type($new_type))
         {
             $data['s_gst'] = $this->input->post('s_gst');
         }
         $this->category->update_user_data(array('s_id ' => $s_id), $data);
 
-        // Keep the logged-in user's session in step with their new designation.
         if (isset($data['s_type']) && (int) $s_id === (int) $this->session->userdata('user_id'))
         {
             $this->session->set_userdata('u_type', $data['s_type']);

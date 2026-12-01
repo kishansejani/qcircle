@@ -58,7 +58,7 @@
                                         </div>  
 <?php $u_type = $this->session->userdata('u_type');     ?>                                           
                                         <style type="text/css">
-<?php   if(rule_can_change('Administrator'))  { /* Q5 - Task: Add (Task, Date I, Personnel) - Administrator */ ?>                                         
+<?php   if(rule_can_change('Administrator'))  { ?>
                                             #data_info tbody tr td { text-transform: capitalize; }
                                             #data_info tbody tr td:nth-child(1) { width:20%  }
                                             #data_info tbody tr td:nth-child(2) { width:15% }
@@ -97,7 +97,6 @@
                                         <table id="data_info" class="table table-bordered dt-responsive nowrap">
                                             <thead>
                                                 <tr>
-<?php /* Q5 - Task: View - Task, Personnel, Frequency, Date I, Date II, Status, Verified: Personnel; Delete: Administrator */ ?>
 <?php if(rule_can_view('Personnel')) { ?>                                                    <th>Task</th>
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th>Personnel</th>
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th>Frequency</th>
@@ -105,7 +104,7 @@
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th>Date II</th>
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th>Status</th>
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th>Verified</th>
-<?php } if(rule_can_view('Administrator')) { /* Edit and Delete: Administrator */ ?>
+<?php } if(rule_can_view('Administrator')) { ?>
                                                     <th class="text-center">Action</th>
 <?php } ?>
                                                 </tr>

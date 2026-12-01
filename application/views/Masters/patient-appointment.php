@@ -61,7 +61,7 @@
             <?php echo form_input(array("name"=>"pa_gst", "id"=>"pa_gst", "class"=>"form-control", "type"=>"hidden"))?> 
         </div> 
            
-        <?php if(!empty($can_presentation)) { // QA1 - Patient Appointment: Presentation - Add / Edit: Administrator ?>
+        <?php if(!empty($can_presentation)) { ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_main">
             <?php echo form_label('Presentation', 'presentation'); ?>
             <div class="custom-control custom-radio  custom-control-right ml-2"> 
@@ -75,7 +75,7 @@
             <?php echo form_input(array("name"=>"presentation[]", "id"=>"presentation", "class"=>"form-control", "disabled"=>"disabled", "required"=>"required", "data-parsley-required-message"=>"Please upload the presentation.", "type"=>"file", "tabindex"=>"5"))?>
         </div>
         <?php } ?>
-        <?php if(!empty($can_edit_inout)) { // QA1 - Patient Appointment: In / Out - Edit: 6 (Edit form only) ?>
+        <?php if(!empty($can_edit_inout)) { ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 pa_inout" style="display: none;">
             <?php echo form_label('In', 'pa_in_time'); ?>
             <?php echo form_input(array("name"=>"pa_in_time", "id"=>"pa_in_time", "class"=>"form-control", "type"=>"time", "disabled"=>"disabled"))?>
@@ -145,11 +145,11 @@
                                                     <th>Time</th>  
                                                     <th>In</th>  
                                                     <th>Out</th>  
-                                                    <?php if(!empty($can_view_feedback)) { // QA1: Feedback - View: Administrator ?>
+                                                    <?php if(!empty($can_view_feedback)) { ?>
                                                     <th>Feedback</th>
                                                     <?php } ?>
                                                     <th>Presentation</th>
-                                                    <?php if(!empty($can_view_forward)) { // QA1: Forward - View: 6 ?>
+                                                    <?php if(!empty($can_view_forward)) { ?>
                                                     <th>Forward</th>
                                                     <?php } ?>
                                                     <th>Action</th>   

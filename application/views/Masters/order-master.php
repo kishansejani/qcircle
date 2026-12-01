@@ -207,7 +207,7 @@
                                                     <th>Amount</th>
                                                     <th>Subscribe</th> 
                                                     <th>Accept</th>  
-<?php if(rule_can_view('Administrator')) { /* QB1 - Order: Feedback is viewed by the Administrator */ ?>
+<?php if(rule_can_view('Administrator')) { ?>
                                                     <th>Feedback</th>
 <?php } ?>
                                                     <th>Action</th>  
@@ -223,7 +223,6 @@
                     </div> 
                 </div>     
     <script>
-        // QB1 - Order: Feedback column for the Administrator only.
         var ORDER_SHOW_FEEDBACK = <?php echo rule_can_view('Administrator') ? 'true' : 'false'; ?>;
     </script>
     <?php $this->load->view('include/footer'); ?>  

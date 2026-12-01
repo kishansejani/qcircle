@@ -69,7 +69,7 @@
                                                     <th>Name</th>  
                                                     <th>Identification</th>  
                                                     <th>Notes</th>   
-                                                    <?php if(rule_can_view('Administrator')) { // QA9 - Diagnosis II: Delete - Administrator ?><th>Delete</th><?php } ?>
+                                                    <?php if(rule_can_view('Administrator')) { ?><th>Delete</th><?php } ?>
                                                 </tr>
                                             </thead>
                                             <tbody>

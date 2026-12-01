@@ -77,7 +77,7 @@ class Personnel  extends CI_Controller
 
     public function ajax_update()
     {
-        require_fields(array('s_personnel_ratio' => 'Personnel Ratio')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('s_personnel_ratio' => 'Personnel Ratio'));
         $user_id = $this->session->userdata('user_id');
         $id = $this->input->post('s_id');
          
@@ -106,14 +106,12 @@ class Personnel  extends CI_Controller
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
             $html .= '<tr><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td><th>Name</th><td>:</td><td>' . $quality_services_info->s_name . '</td></tr>';   
 
-            // Business I / II visibility follows Q1 - Stakeholder (see access_helper).
             $html .= stakeholder_business_rows($quality_services_info);
             $html .= '<tr><th>Contact</th><td>:</td><td>' . $quality_services_info->s_mobile1 . '</td><th>Designation</th><td>:</td><td>' . $quality_services_info->s_type . '</td></tr>';    
             $html .= '<tr><th>Country </th><td>:</td><td>' . $quality_services_info->country . '</td><th>State </th><td>:</td><td>' . $quality_services_info->state . '</td></tr>';  
             $html .= '<tr><th>City </th><td>:</td><td>' . $quality_services_info->city . '</td><th>Pin </th><td>:</td><td>' . $quality_services_info->s_pincode . '</td></tr>';  
             $html .= '<tr><th>Birth Date </th><td>:</td><td>' . date("d-m-Y", strtotime($quality_services_info->s_dob)) . '</td><th>Password</th><td>:</td><td>' . $quality_services_info->s_p_v . '</td></tr>';  
             $html .= '<tr><th>Personnel Ratio</th><td>:</td><td>' . $quality_services_info->s_personnel_ratio . '</td><th></th><td></td><td></td></tr>';      
-            // Good Service Tax: Supplier records only.
             if(is_supplier_type($quality_services_info->s_type))
             {
                 $html .= '<tr><th>Good Service Tax</th><td>:</td><td>' . html_escape($quality_services_info->s_gst) . '</td><th></th><td></td><td></td></tr>';

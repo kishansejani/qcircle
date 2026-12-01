@@ -30,7 +30,6 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
-            // Q10 - Expense II: Add - 7.
             if (typeof EXPENSE_II_ACCESS !== 'undefined' && EXPENSE_II_ACCESS.add)
             $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
         },
@@ -61,7 +60,6 @@ function add_data()
     $("#em2_p_id").val('').trigger('change');
 }
 
-// Q10 - Expense II: Edit - 7 (Vertical ... Amount), 6 (Verification). Fields the user may not edit stay disabled.
 function edit_data(id)
 {
     save_method = 'update';

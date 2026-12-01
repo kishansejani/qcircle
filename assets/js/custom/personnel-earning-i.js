@@ -8,7 +8,6 @@ $(document).ready(function ()
         return {
             init:function(){
                $("#data_info").DataTable({
-                     // Q7 - Personnel Earning I: only the columns of the table header (shown per the access rules).
                      "aoColumns": $('#data_info thead th').map(function () { return {"mData": $(this).data('col')}; }).get(),
                     "lengthChange": true,
                     "iDisplayLength": 10,
@@ -48,7 +47,6 @@ $(document).ready(function ()
 
     $(document).on('click', '#filter-search', function() 
     {  
-        // Personnel [Filter] is shown to the Administrator only; other users search by date.
         var x = $("#s_name").length ? $("#s_name").val() : "-";
         if(x == "")
         {

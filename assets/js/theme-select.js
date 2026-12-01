@@ -15,7 +15,6 @@
         sel.parentNode.insertBefore(wrapper, sel);
         wrapper.appendChild(sel);
 
-        // Keep select in DOM for form submit, validation & jQuery .val()
         sel.classList.add('qc-select-native');
 
         var trigger = document.createElement('button');
@@ -99,7 +98,6 @@
             });
         });
 
-        // Watch for dynamic option changes (e.g. Country -> State -> City AJAX)
         var obs = new MutationObserver(function () {
             buildOptions();
         });
@@ -126,7 +124,6 @@
         initAll();
     }
 
-    // Re-scan when modals open or AJAX updates DOM
     var bodyObs = new MutationObserver(function () {
         initAll();
     });

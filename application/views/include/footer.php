@@ -59,6 +59,18 @@ if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.dataTable) {
         jQuery('#ajax_cust_loading1').fadeOut(0);
     });
 }
+if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.dataTable) {
+    jQuery(document.body).on('preInit.dt', function (e, settings) {
+        if (settings && settings.oInit) { settings.oInit.responsive = false; }
+    });
+    jQuery(document.body).on('init.dt', function (e, settings) {
+        var wrap = jQuery(settings.nTable).closest('.dataTables_wrapper');
+        if (!jQuery(settings.nTable).closest('.table-responsive, .dataTables_scroll').length) {
+            jQuery(settings.nTable).wrap('<div class="table-responsive qc-table-scroll"></div>');
+        }
+        wrap.addClass('qc-dt-scroll');
+    });
+}
 jQuery(document).ajaxError(function () {
     jQuery('.dataTables_processing').css('visibility', 'hidden').hide();
     jQuery('#ajax_cust_loading1').fadeOut(0);

@@ -1,6 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 
-// Lock (client answer, Feedback): list of the modules where the logged-in user still has to give a feedback.
 class Pending_Feedback extends CI_Controller
 {
     public function __construct()

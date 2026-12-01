@@ -159,7 +159,6 @@ function verified_yes(id)
             }
         },
         error: function (jqXHR) {
-            // Refused by the server (e.g. Verification is possible only after Credit).
             alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
             reload_table();
         }
@@ -180,7 +179,6 @@ function credit_by(id)
             }
         },
         error: function (jqXHR) {
-            // Refused by the server (e.g. Credit is possible only after step 1 is filled).
             alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Status Update Fail');
             reload_table();
         }

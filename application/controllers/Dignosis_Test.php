@@ -82,7 +82,6 @@ class Dignosis_Test extends CI_Controller
                 $row[] = '---';
             }  
             
-            // QA10 - Diagnostic Test: Edit only for users who may change at least one field.
             $row[] = (isset($last_row) && in_array(TRUE, $this->_editable($last_row, $category->pa_s_id), TRUE)) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$new_dt_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
             unset($last_row);
             $data[] = $row;
@@ -104,8 +103,6 @@ class Dignosis_Test extends CI_Controller
         echo json_encode($data);
     } 
 
-    // QA10 - Diagnostic Test: Product - Add Doctor, Edit 21; Rate - Application (product price); Accept - Edit All (own record:
-    // the user who added it or the patient; the Administrator any); Report - Edit 21; Name - Application on edit.
     private function _editable($row, $pa_s_id = NULL)
     {
         $uid = (int) $this->session->userdata('user_id');
@@ -159,7 +156,7 @@ class Dignosis_Test extends CI_Controller
         $data['dt_price'] =  $dt_price;  
         $data['dt_accept'] =  $dt_accept;  
         $data['dt_report'] =  $dt_report;
-        $data['editable'] = $editable; // QA10 - Diagnostic Test
+        $data['editable'] = $editable;
         echo json_encode($data);
     }
  
@@ -167,7 +164,6 @@ class Dignosis_Test extends CI_Controller
     {        
         date_default_timezone_set('Asia/Calcutta');
         $dt_id = $this->input->post('dt_id');
-        // QA10 - Diagnostic Test: Add by Doctor; on edit keep every field the user may not change.
         $old = $dt_id > 0 ? $this->category->get_by_id((int) $dt_id) : NULL;
         if($dt_id > 0 && !$old) deny_json('Diagnostic Test not found.');
         if(!$old)
@@ -183,9 +179,7 @@ class Dignosis_Test extends CI_Controller
             if(!$editable['dt_report']) { unset($_FILES['dt_report']); $_POST['get_dt_report'] = $old->dt_report; }
             $_POST['pa_id'] = $old->pa_id;
         }
-        // Lock - Diagnostic Test: all data must be pinned (every field this user sets at this step is required),
-        // and the Report can be uploaded only after the customer accepts.
-        $_POST['get_dt_report'] = $old ? (string) $old->dt_report : ''; // the saved report, never a file name from the form
+        $_POST['get_dt_report'] = $old ? (string) $old->dt_report : '';
         $has_report_file = !empty($_FILES['dt_report']['name']) && count(array_filter((array) $_FILES['dt_report']['name'])) > 0;
         $accept = (string) $this->input->post('dt_accept');
         $missing = array();
@@ -207,7 +201,6 @@ class Dignosis_Test extends CI_Controller
             echo json_encode(array("status" => "not", "heading" => "Not Saved", "message" => "Please upload the Report."));
             die;
         }
-        // Rate (Application): the product's price; an unchanged product keeps its saved rate.
         $product = $this->db->query('SELECT p_price, p_gst FROM ' . TBL_PRODUCTS . ' WHERE p_id = ?', array((int) $this->input->post('dt_test')))->row();
         $_POST['dt_price'] = ($old && (string) $this->input->post('dt_test') === (string) $old->dt_test) ? $old->dt_price : ($product ? $product->p_price : '');
         $_POST['dt_gst'] = $product ? $product->p_gst : '';
@@ -265,7 +258,7 @@ class Dignosis_Test extends CI_Controller
 
         if($dt_id > 0)
         {
-            unset($data['add_uid']); // keep who added it (owner for Accept)
+            unset($data['add_uid']);
             $this->category->update(array('dt_id' => $this->input->post('dt_id')), $data); 
             $im_unique_id = $this->input->post('dt_id');
         }
@@ -284,7 +277,6 @@ class Dignosis_Test extends CI_Controller
             $get_im_id =  $sql_query->im_id;  
         }
 
-        // Lock (client answer): the test is in Income only after the customer Accepts it.
         if($this->input->post('dt_accept') !== 'Yes')
         {
             if(!empty($get_im_id)) $this->db->where('im_id', $get_im_id)->where('im_vertical_short_code', 'DT')->delete(TBL_INCOME);

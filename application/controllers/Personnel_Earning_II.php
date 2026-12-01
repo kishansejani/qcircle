@@ -12,7 +12,6 @@ class Personnel_Earning_II extends CI_Controller
         $this->load->helper('url'); 
         $this->load->model('Personnel_Earning_II_Model');
         $this->load->model('Personnel_Earning_II_Model','category');
-        // Q8 - Personnel Earning II: View - Personnel (Personnel column: Administrator); every field is Application (nobody edits).
         if(!rule_can_view('Personnel') && !rule_can_view('Administrator'))
         {
             show_error('You are not allowed to open Personnel Earning II.', 403, 'Access denied');
@@ -34,7 +33,6 @@ class Personnel_Earning_II extends CI_Controller
 
     public function ajax_list()
     {
-        // Old list, not used by the page; it shows the Personnel column (Q8 - View: Administrator).
         if(!rule_can_view('Administrator'))
         {
             deny_json('Not allowed.');
@@ -102,7 +100,7 @@ class Personnel_Earning_II extends CI_Controller
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
 
-        if(!empty($_POST["s_name"]) && rule_can_view('Administrator')) // Personnel filter: the Administrator (Q8 - Personnel: View Administrator)
+        if(!empty($_POST["s_name"]) && rule_can_view('Administrator'))
         {
             $s_name = (int) $this->input->post('s_name');
             $personnel_cond = "AND s_id='".$s_name."'";
@@ -174,7 +172,7 @@ class Personnel_Earning_II extends CI_Controller
 
             // $total += $sum_total;
 
-            if(rule_can_view('Administrator')) // Q8 - Personnel Earning II: Personnel column - View Administrator
+            if(rule_can_view('Administrator'))
             {
                 $sql_stakeholder = "select * from stakeholder where s_type='Personnel' $personnel_cond AND s_personnel_ratio IS NOT NULL  "; 
                 $res_stakeholder = $this->db->query($sql_stakeholder); 
@@ -257,7 +255,6 @@ class Personnel_Earning_II extends CI_Controller
 
     function get_details()
     {
-        // Lists every Personnel with ratio and amount (Q8 - Personnel: View Administrator).
         if(!rule_can_view('Administrator'))
         {
             deny_json('Not allowed.');
@@ -305,7 +302,6 @@ class Personnel_Earning_II extends CI_Controller
 
     public function datatable_list_filterlist()
     {
-        // Old list, not used by the page; it shows the Personnel column (Q8 - View: Administrator).
         if(!rule_can_view('Administrator'))
         {
             deny_json('Not allowed.');

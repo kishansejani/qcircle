@@ -67,7 +67,7 @@
                                                 <tr>
                                                     <th>Product</th>                                                    
                                                     <th>Location</th>
-<?php if(rule_can_view('Administrator')) { /* Q15 - Inventory II: Personnel and Delete are viewed by the Administrator */ ?>
+<?php if(rule_can_view('Administrator')) { ?>
                                                     <th>Personnel</th>  
                                                     <th class="text-center">Action</th>
 <?php } ?>
@@ -83,7 +83,6 @@
                     </div> 
                 </div>                
     <script>
-        // Q15 - Inventory II: Add / Edit / Delete by the Administrator; Personnel / Action columns only for the Administrator.
         var INV2_CAN_ADD = <?php echo rule_can_change('Administrator') ? 'true' : 'false'; ?>;
         var INV2_HAS_ACTION = <?php echo rule_can_view('Administrator') ? 'true' : 'false'; ?>;
     </script>

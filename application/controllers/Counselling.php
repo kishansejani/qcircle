@@ -69,7 +69,6 @@ class Counselling extends CI_Controller
 
             $row[] = html_escape($category->doctor);
 
-            // Conversion: Application, View "7" (QA16 - Counselling).
             if(rule_can_view('7'))
             {
                 $cg_query = $this->db->query('SELECT * FROM '. TBL_COUNSELLING .' where cg_accept="Yes" and publish="1"');
@@ -89,9 +88,7 @@ class Counselling extends CI_Controller
             $row[] = html_escape($category->p_price);
             $row[] = html_escape($category->cg_accept);
 
-            // Edit: only when the user may change at least one field (QA16 - Counselling).
             $row[] = in_array(TRUE, $this->cg_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->cg_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
-            // Delete: Edit "Administrator", View "Administrator" (QA16 - Counselling).
             if(rule_can_view('Administrator'))
             {
                 $row[] = rule_can_change('Administrator') ? '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>' : '';
@@ -116,31 +113,14 @@ class Counselling extends CI_Controller
         echo json_encode($data);
     }
 
-    /*
-    | QA16 - Counselling: what the logged-in user may change on one counselling.
-    | Before the counselling is first saved (update_date empty) the Add row applies, after that the Edit row.
-    | "Edit: All" = the user who added the counselling (add_uid), the Administrator any.
-    | Date, Name, Identification, Conversion, Rate: "Application"; Quantity: "One" (always 1).
-    | Fields that are not in the sheet (Blood Thinner, Cardiac History, Drug Reaction, Special Consent, Consent II, B Scan) stay as before.
-    */
     private function cg_access($cg)
     {
-        // Client answer (Access Control Q2): only employee 0007 edits a counselling, every field.
         $fields = array('cg_qp_id', 'cg_date_2', 'cg_time', 'cg_rcl', 'cg_rcr', 'cg_diopter', 'cg_eye', 'cg_d_r_id', 'presentation',
             'cg_aust_anti', 'cg_hiv', 'cg_fbs', 'cg_ppbs', 'cg_topography', 'cg_oct', 'cg_consent', 'cg_arthritis', 'cg_accept',
             'cg_blood_thinner', 'cg_cardiac_history', 'cg_drug_reaction', 'cg_special_consent', 'cg_consent_ii', 'cg_b_scan', 'cg_b_scan_report');
         return array_fill_keys($fields, rule_can_change('7'));
     }
 
-    /*
-    | Lock rules (client's "Application - Lock.pdf"):
-    | 1. Order: Residual Cylinder -> Optical Coherence Tomography -> Topography -> Product, Date II, Time -> the rest.
-    |    A later step cannot be saved while an earlier step is empty. Diopter and Eye go with Residual Cylinder (same employee 0003).
-    | 2. Once a field is saved with a value, nobody can change it, the Administrator too (client answer).
-    | 2b. All data is filled at least 4 days before surgery (Date II); Date II is at least 4 days from today (client answer).
-    | 3. Consent can be filled only on the day of surgery (Date II); on that day Consent is the only field that can be filled.
-    | 4. Only accepted counselling (cg_accept = 'Yes') goes to Surgery (Surgery_Model).
-    */
     private function cg_steps()
     {
         return array(
@@ -172,7 +152,7 @@ class Counselling extends CI_Controller
         if($v === NULL || $v === FALSE) return TRUE;
         $v = trim((string) $v);
         if($v === '') return TRUE;
-        return in_array($field, array('cg_qp_id', 'cg_d_r_id', 'cg_eye'), TRUE) && $v === '0'; // "Select" ids
+        return in_array($field, array('cg_qp_id', 'cg_d_r_id', 'cg_eye'), TRUE) && $v === '0';
     }
 
     private function cg_same($field, $a, $b)
@@ -189,11 +169,9 @@ class Counselling extends CI_Controller
         return isset($cg->$field) ? $cg->$field : NULL;
     }
 
-    // Rule 2: has this field been saved with a value? Australia Antigen, HIV, Arthritis and Accept have DB defaults,
-    // so the first three count as saved once the Doctor is saved with them, and Accept once it is "Yes".
     private function cg_has_saved($cg, $field)
     {
-        if(empty($cg->update_date)) return FALSE; // the counselling was never saved
+        if(empty($cg->update_date)) return FALSE;
         if(in_array($field, array('cg_aust_anti', 'cg_hiv', 'cg_arthritis'), TRUE))
         {
             return !$this->cg_blank('cg_d_r_id', $cg->cg_d_r_id) && !$this->cg_blank($field, $cg->$field);
@@ -202,12 +180,10 @@ class Counselling extends CI_Controller
         return !$this->cg_blank($field, $this->cg_saved_value($cg, $field));
     }
 
-    // Rules 2 and 3: fields that cannot be changed now, with the reason (field => message).
     private function cg_locks($cg)
     {
         $locks = array();
         $surgery_day = !$this->cg_blank('cg_date_2', $cg->cg_date_2) && $cg->cg_date_2 === date('Y-m-d');
-        // Client answer (Lock Q6): all data is filled at least 4 days before surgery; after that only Consent (on the surgery day).
         $closed = !$this->cg_blank('cg_date_2', $cg->cg_date_2) && date('Y-m-d') > date('Y-m-d', strtotime($cg->cg_date_2.' -4 days'));
         foreach($this->cg_steps() as $step)
         {
@@ -219,14 +195,13 @@ class Counselling extends CI_Controller
                     $locks[$f] = 'Consent can be filled only on the day of surgery.';
                 elseif($closed && $f !== 'cg_consent')
                     $locks[$f] = 'Counselling data must be filled at least 4 days before surgery.';
-                elseif($this->cg_has_saved($cg, $f)) // client answer: nobody, the Administrator too, changes saved data
+                elseif($this->cg_has_saved($cg, $f))
                     $locks[$f] = $this->cg_label($f).' is already saved and cannot be changed.';
             }
         }
         return $locks;
     }
 
-    // Posted value of a simple field: NULL = not posted (disabled in the form), FALSE = invalid date.
     private function cg_posted($field)
     {
         $v = $this->input->post($field);
@@ -252,7 +227,6 @@ class Counselling extends CI_Controller
         return !empty($_FILES[$key]['name']) && count(array_filter((array) $_FILES[$key]['name'])) > 0;
     }
 
-    // Checks the lock rules for one save (refuses with deny_json) and returns the value each simple field gets.
     private function cg_lock_check($cg, $access)
     {
         $files = array('cg_consent', 'presentation', 'cg_consent_ii', 'cg_b_scan_report');
@@ -264,7 +238,7 @@ class Counselling extends CI_Controller
             foreach($step['fields'] as $f)
             {
                 $step_of[$f] = $k;
-                $allowed = isset($access[$f]) ? $access[$f] : TRUE; // fields not in the sheet stay as before
+                $allowed = isset($access[$f]) ? $access[$f] : TRUE;
                 $saved = $this->cg_saved_value($cg, $f);
                 if(in_array($f, $files, TRUE))
                 {
@@ -289,7 +263,6 @@ class Counselling extends CI_Controller
             }
         }
 
-        // Client answer (Lock Q6): surgery (Date II) at least 4 days from today, so the data can be filled 4 days before.
         if(!empty($changed['cg_date_2']) && !$this->cg_blank('cg_date_2', $new['cg_date_2']) && $new['cg_date_2'] < date('Y-m-d', strtotime('+4 days')))
         {
             deny_json('Date II (surgery) must be at least 4 days from today.');
@@ -299,8 +272,8 @@ class Counselling extends CI_Controller
         foreach($changed as $f => $is_changed)
         {
             if(!$is_changed) continue;
-            if(isset($locks[$f])) deny_json($locks[$f]);                 // rules 2 and 3
-            for($j = 1; $j < $step_of[$f]; $j++)                          // rule 1
+            if(isset($locks[$f])) deny_json($locks[$f]);
+            for($j = 1; $j < $step_of[$f]; $j++)
             {
                 foreach($steps[$j]['need'] as $n)
                 {
@@ -314,14 +287,12 @@ class Counselling extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        // QA16 - Counselling: checked on the server; fields the user may not change keep their saved value.
         $cg = $this->category->get_by_id((int) $this->input->post('cg_id'));
         if(!$cg || !in_array(TRUE, $this->cg_access($cg), TRUE))
         {
             deny_json('You are not allowed to edit this counselling.');
         }
         $access = $this->cg_access($cg);
-        // Lock rules: refused before anything is uploaded or written; fields not posted keep their saved value.
         $new = $this->cg_lock_check($cg, $access);
         $cg_date_2 = $this->cg_blank('cg_date_2', $new['cg_date_2']) ? NULL : $new['cg_date_2'];
 
@@ -384,7 +355,7 @@ class Counselling extends CI_Controller
         $p_img_doc = $this->input->post('p_img_doc');
         if(!$access['presentation'])
         {
-            $presentation_get = $cg->cg_presentation; // Presentation: "Administrator"
+            $presentation_get = $cg->cg_presentation;
         }
         elseif($p_img_doc == "Old")
         {
@@ -469,14 +440,11 @@ class Counselling extends CI_Controller
 
 
 
-        // Fields of the sheet: the posted value only when the user may change it, else the saved value.
-        // (cg_lock_check: a field that is not posted, e.g. locked in the form, also keeps its saved value.)
         $val = function($field) use ($new)
         {
             return $new[$field];
         };
         $cg_qp_id = $val('cg_qp_id');
-        // Rate: "Application [Counselling: Product]" (from the product, not from the form).
         $product = $this->category->get_product_data((int) $cg_qp_id);
         $cg_rate = $product ? $product->p_price : $cg->cg_rate;
         $cg_gst = $product ? $product->p_gst : $cg->cg_gst;
@@ -504,14 +472,14 @@ class Counselling extends CI_Controller
             'cg_arthritis' => $val('cg_arthritis'),
             'cg_rate' => $cg_rate,
             'cg_gst' => $cg_gst,
-            'cg_qty' => 1, // Quantity: "One"
+            'cg_qty' => 1,
             'cg_blood_thinner' => $val('cg_blood_thinner'),
             'cg_cardiac_history' => $val('cg_cardiac_history'),
             'cg_drug_reaction' => $val('cg_drug_reaction'),
             'cg_special_consent' => $val('cg_special_consent'),
             'cg_b_scan' => $val('cg_b_scan'),
 
-            'cg_accept' => $val('cg_accept'), // still 'Yes' / 'No' (Q1 Business I reads it)
+            'cg_accept' => $val('cg_accept'),
 
             'update_uid' => $this->session->userdata('user_id'),
             'update_date' => date("Y-m-d H:i:s"),
@@ -585,8 +553,7 @@ class Counselling extends CI_Controller
         {
             deny_json('You are not allowed to edit this counselling.');
         }
-        $data['access'] = $this->cg_access($data['cg_data']); // QA16 - Counselling
-        // Lock rules: the form opens a step only when the earlier steps are filled, and shows locked fields read-only.
+        $data['access'] = $this->cg_access($data['cg_data']);
         date_default_timezone_set('Asia/Calcutta');
         $data['cg_locks'] = $this->cg_locks($data['cg_data']);
         $data['cg_steps'] = array_values($this->cg_steps());
@@ -627,7 +594,6 @@ class Counselling extends CI_Controller
         $data['cg_b_scan_report'] =  $data['cg_data']->cg_b_scan_report; 
 
         $data['cg_presentation'] =  $data['cg_data']->cg_presentation;
-        // Diopter: View "3".
         $data['can_view_diopter'] = rule_can_view('3');
         if(!$data['can_view_diopter']) unset($data['cg_diopter']);
         unset($data['cg_data']);
@@ -701,7 +667,6 @@ class Counselling extends CI_Controller
 
 
             $html .= '<tr><th>Residual Cylinder - Left</th><td>:</td><td>' . $e($q->cg_rcl) . '</td><th>Residual Cylinder - Right</th><td>:</td><td>' . $e($q->cg_rcr) . '</td></tr>';
-            // Diopter: View "3" (QA16 - Counselling).
             if(rule_can_view('3'))
                 $html .= '<tr><th>Diopter </th><td>:</td><td>' . $e($q->cg_diopter) . '</td><th>Eye </th><td>:</td><td>' . $e($q->e_name) . '</td></tr>';
             else
@@ -745,7 +710,6 @@ class Counselling extends CI_Controller
             else
                 $doctor_name = "";
 
-            // Conversion: View "7".
             if(rule_can_view('7'))
                 $html .= '<tr><th>Doctor </th><td>:</td><td>' . $e($doctor_name) . '</td><th>Conversion </th><td>:</td><td>' . $coversion . '</td></tr>';
             else
@@ -756,7 +720,6 @@ class Counselling extends CI_Controller
             $html .= '<tr><th>Post Prandial Blood Sugar </th><td>:</td><td>' . $e($q->cg_ppbs) . '</td><th>Topography</th><td>:</td><td>' . $e($q->cg_topography) . '</td></tr>';   
             $html .= '<tr><th>Optical Coherence Tomography </th><td>:</td><td>' . $e($q->cg_oct) . '</td><th>Consent</th><td>:</td><td>' . $cg_consent . '</td></tr>';   
             $html .= '<tr><th>Arthritis </th><td>:</td><td>' . $e($q->cg_arthritis) . '</td><th>Rate</th><td>:</td><td>' . $e($q->p_price) . '</td></tr>';  
-            // Quantity: View "Administrator".
             if(rule_can_view('Administrator'))
                 $html .= '<tr><th>Accept </th><td>:</td><td>' . $e($q->cg_accept) . '</td><th>Quantity</th><td>:</td><td>' . $e($q->cg_qty) . '</td></tr>';
             else
@@ -784,7 +747,6 @@ class Counselling extends CI_Controller
         // echo json_encode($response);  
         // die;
 
-        // Delete: Edit "Administrator" (QA16 - Counselling).
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can delete a counselling.');

@@ -46,7 +46,6 @@ class Amount extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             // $row[] = $no++;
-            // QC1 - Profit: Date I, Name, Identification, Company, Amounts, Stake, Profit, Date II, Presentation are View "All".
             $row[] = date("d-m-Y", strtotime($category->add_date));
             $row[] = html_escape($category->s_name);
 
@@ -56,8 +55,6 @@ class Amount extends CI_Controller
             $row[] = html_escape($category->s_amount_1_comp);
 
             // $row[] = (($category->s_amount_1_cust / $category->s_amount_1_comp) * 100)."%";
-            // Stake / Amount II [Customer] / Profit: "Application" (worked out as before; Amount I [Company] is
-            // still 0 until the Administrator fills it on a user's record, so it is checked to avoid dividing by 0).
             $has_stake = ($category->s_amount_1_cust > 0 && $category->s_amount_1_comp > 0);
 
             if($has_stake)
@@ -91,14 +88,12 @@ class Amount extends CI_Controller
             {
                 $row[] = '---';
             }
-            // Feedback: View "Administrator" (QC1 - Profit).
             if(rule_can_view('Administrator'))
             {
                 $row[] = html_escape($category->s_feedback);
             }
 
             $url = base_url();
-            // Action: Edit (own record for "All" fields, Administrator any), Delete "Administrator" (QC1 - Profit).
             $action = '';
             if($this->can_edit_space($category))
             {
@@ -137,8 +132,6 @@ class Amount extends CI_Controller
         }
         
 
-        // QC1 - Profit, Add: Amount I [Customer] / Date II "User"; Amount I [Company], Amount II [Company],
-        // Presentation, Company "Administrator" (others get the empty value until the Administrator edits the record).
         $p_img_doc_get = "";
         if(rule_can_change('Administrator'))
         {
@@ -198,7 +191,6 @@ class Amount extends CI_Controller
         return $config;
     }
 
-    // QC1 - Profit, Presentation ("Administrator"): a new upload, the latest old document ("Old"), or $current when nothing new is given.
     private function presentation_from_post($current)
     {
         $this->load->library('upload');
@@ -230,12 +222,6 @@ class Amount extends CI_Controller
         return ($p_img != "") ? $p_img : $current;
     }
 
-    // QC1 - Profit, Edit "All": the user who added the record edits it; the Administrator edits any record.
-    /*
-    | Lock (client answers): Amount I [Customer] cannot be more than Amount I [Company] (checked whenever the Company
-    | amount is there), and Amount I [Customer] is at least 50,00,000 for new data (old records keep their amount
-    | until it is changed).
-    */
     private function space_amount_check($cust, $comp, $cust_changed)
     {
         if($cust_changed && (float) $cust < 5000000)
@@ -264,11 +250,9 @@ class Amount extends CI_Controller
         }
         $data = array(
             's_id' => $space->s_id,
-            // Amount I [Customer], Date II: Edit "All" (QC1 - Profit).
             's_amount_1_cust' => $space->s_amount_1_cust,
             's_date_2' => (!empty($space->s_date_2) && $space->s_date_2 != "0000-00-00") ? date("d M, Y", strtotime($space->s_date_2)) : "",
         );
-        // Amount I [Company], Amount II [Company], Company: Edit "Administrator" (QC1 - Profit).
         if(rule_can_change('Administrator'))
         {
             $data['s_amount_1_comp'] = $space->s_amount_1_comp;
@@ -289,19 +273,16 @@ class Amount extends CI_Controller
             deny_json('You can only edit your own record.');
         }
 
-        // Date I, Identification, Name, Stake, Amount II [Customer], Profit: "Application" - never taken from the form.
         $data = array(
             'update_uid' => $this->session->userdata('user_id'),
             'update_date' => date("Y-m-d H:i:s"),
         );
-        // Amount I [Customer], Date II: Edit "All" (owner; the Administrator any).
         if(rule_can_change('All'))
         {
             $data['s_amount_1_cust'] = $this->input->post('s_amount_1_cust');
             $get_s_date_2 = $this->input->post('s_date_2');
             $data['s_date_2'] = !empty($get_s_date_2) ? DateTime::createFromFormat('d M, Y', $get_s_date_2)->format('Y-m-d') : $get_s_date_2;
         }
-        // Amount I [Company], Amount II [Company], Presentation, Company: Edit "Administrator".
         if(rule_can_change('Administrator'))
         {
             $data['s_amount_1_comp'] = $this->input->post('s_amount_1_comp');
@@ -314,7 +295,6 @@ class Amount extends CI_Controller
         $this->space_amount_check($cust, $comp, isset($data['s_amount_1_cust']) && (float) $data['s_amount_1_cust'] != (float) $space->s_amount_1_cust);
         $this->category->update(array('s_id' => $s_id), $data);
 
-        // Keep the income entry made on Add in step with the record (same values ajax_add writes).
         $income = array();
         if(isset($data['s_amount_1_cust']))
         {
@@ -340,7 +320,6 @@ class Amount extends CI_Controller
     public function feedback()
     {
         date_default_timezone_set('Asia/Calcutta');  
-        // Feedback: Edit "All" - the user who added the record (the Administrator any) (QC1 - Profit).
         if(!$this->can_edit_space($this->category->get_by_id((int) $this->input->post('s_id'))))
         {
             deny_json('You can only give feedback on your own record.');
@@ -385,7 +364,6 @@ class Amount extends CI_Controller
 
     public function ajax_delete($id)
     {     
-        // Delete: "Administrator" (QC1 - Profit).
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can delete a record.');

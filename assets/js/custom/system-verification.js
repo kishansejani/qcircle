@@ -65,7 +65,6 @@ function add_data()
     $('[name="sv_id"]').val('');
 }
 
-// Q13 - System Verification: Edit - Administrator (Date I, Date II, Amount, Verification II; Credit is recalculated).
 function edit_data(id)
 {
     save_method = 'update';

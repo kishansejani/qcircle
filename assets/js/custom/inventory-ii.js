@@ -30,7 +30,6 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
-            // Add: Administrator only (Q15 - Inventory II).
             if (typeof INV2_CAN_ADD === 'undefined' || INV2_CAN_ADD) {
                 $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
             }
@@ -61,7 +60,6 @@ function add_data()
     $("#submit").html('Save');
 }
 
-// Edit Product / Location / Personnel: Administrator only (Q15 - Inventory II).
 function edit_data(id)
 {
     save_method = 'update';

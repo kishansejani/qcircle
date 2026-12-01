@@ -37,7 +37,6 @@ class Optical_Delivery extends CI_Controller
             $row[] = date("d-m-Y", strtotime($category->pa_date));   
             $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';
             $row[] = html_escape($category->s_code);
-            // Contact: View "5" (QA15 - Optical Delivery).
             if(rule_can_view('5'))
             {
                 $row[] = "+".html_escape($category->phonecode)." ".html_escape($category->s_mobile1);
@@ -46,8 +45,6 @@ class Optical_Delivery extends CI_Controller
             // $row[] = $category->p_od_mail2;
             $row[] = html_escape($category->p_od_accept);
 
-            // Delivery II: Add "User", Edit "All", View "5 - All" (QA15 - Optical Delivery).
-            // Lock (client answer): Delivery II only when Logistic AND Quality are both "Yes".
             if($category->p_od_accept == "Yes" && $category->p_od_logistic == "Yes" && $category->p_od_quality == "Yes" && $this->field_allowed($category, 'p_od_delivery2'))
             {
                 $div_status_sub = "enable_div";                
@@ -72,13 +69,11 @@ class Optical_Delivery extends CI_Controller
                 </div>
             </div>';  ;
 
-            // Feedback: View "Administrator" (QA15 - Optical Delivery).
             if(rule_can_view('Administrator'))
             {
                 $row[] = html_escape($category->p_od_feedback);
             }
 
-            // Conversion: Application, View "5" (QA15 - Optical Delivery).
             if(rule_can_view('5'))
             {
                 $cg_query = $this->db->query('SELECT * FROM '. TBL_PA .' where p_od_delivery2="Yes"');
@@ -96,7 +91,6 @@ class Optical_Delivery extends CI_Controller
 
             // $row[] = "---";
 
-            // Edit: only when the user may change at least one field of the form (QA15 - Optical Delivery).
             $row[] = in_array(TRUE, $this->form_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
 
             $data[] = $row;
@@ -110,24 +104,18 @@ class Optical_Delivery extends CI_Controller
         echo json_encode($output);
     }   
 
-    /*
-    | QA15 - Optical Delivery: Add rule (field still empty) and Edit rule (field already filled) of each field.
-    | NULL = no Add rule in the sheet (adding stays as before: any user).
-    | "Edit: All" = the user who first saved the delivery (p_od_id), the Administrator any.
-    | Date, Name, Identification, Contact, Conversion: "Application".
-    */
     private $od_rules = array(
-        'p_od_frame' => array('5', '5'),          // Frame
-        'p_od_lens1' => array('5', '5'),          // Lens I
-        'p_od_lens2' => array('Lens', '5'),       // Lens II
-        'p_od_fitting' => array('Fitter', '40'),  // Fitting
-        'p_od_quality' => array('5', '5'),        // Quality
-        'p_od_mail1' => array('User', 'All'),     // Mail I
-        'p_od_mail2' => array('Mail', '41'),      // Mail II [Rate]
-        'p_od_accept' => array('User', 'All'),    // Accept
-        'p_od_logistic' => array(NULL, '41'),     // Logistic
-        'p_od_feedback' => array('User', 'All'),  // Feedback
-        'p_od_delivery2' => array('User', 'All'), // Delivery II
+        'p_od_frame' => array('5', '5'),
+        'p_od_lens1' => array('5', '5'),
+        'p_od_lens2' => array('Lens', '5'),
+        'p_od_fitting' => array('Fitter', '40'),
+        'p_od_quality' => array('5', '5'),
+        'p_od_mail1' => array('User', 'All'),
+        'p_od_mail2' => array('Mail', '41'),
+        'p_od_accept' => array('User', 'All'),
+        'p_od_logistic' => array(NULL, '41'),
+        'p_od_feedback' => array('User', 'All'),
+        'p_od_delivery2' => array('User', 'All'),
     );
 
     private function field_allowed($pa, $field)
@@ -146,16 +134,10 @@ class Optical_Delivery extends CI_Controller
         return rule_can_change($edit);
     }
 
-    /*
-    | Lock (client's "Application - Lock"): the customer accepts first, after the logistic preferences
-    | (Mail I, and Logistic when Mail I is Yes); then Frame, and only when the step before is "Yes":
-    | Lens I, Lens II, Fitting, Quality. (Delivery II is already open only when Accept is Yes.)
-    */
     private $od_chain = array('p_od_frame' => 'p_od_accept', 'p_od_lens1' => 'p_od_frame', 'p_od_lens2' => 'p_od_lens1', 'p_od_fitting' => 'p_od_lens2', 'p_od_quality' => 'p_od_fitting');
     private $od_labels = array('p_od_frame' => 'Frame', 'p_od_lens1' => 'Lens I', 'p_od_lens2' => 'Lens II', 'p_od_fitting' => 'Fitting', 'p_od_quality' => 'Quality',
         'p_od_mail1' => 'Mail I', 'p_od_mail2' => 'Mail II [Rate]', 'p_od_accept' => 'Accept', 'p_od_logistic' => 'Logistic');
 
-    // Whether a field is open (its earlier steps done) for the given values.
     private function od_open($v, $field)
     {
         if($field == 'p_od_accept')
@@ -176,7 +158,6 @@ class Optical_Delivery extends CI_Controller
         return $this->od_labels[$field] . ' can be set only after ' . $this->od_labels[$this->od_chain[$field]] . ' is Yes.';
     }
 
-    // Saved values of the form fields, as strings.
     private function od_values($pa)
     {
         $v = array();
@@ -187,7 +168,6 @@ class Optical_Delivery extends CI_Controller
         return $v;
     }
 
-    // "All data must be pinned": the fields this user must fill now (may change it, and it is open at the saved step).
     private function od_required($pa, $values)
     {
         $saved = $this->od_values($pa);
@@ -201,14 +181,12 @@ class Optical_Delivery extends CI_Controller
         return $required;
     }
 
-    // Lock refusal in the JSON shape the page's script shows.
     private function od_refuse($message)
     {
         echo json_encode(array('status' => 'not', 'heading' => 'Not allowed', 'message' => $message));
         exit;
     }
 
-    // Fields of the Edit form and whether the user may change each one.
     private function form_access($pa)
     {
         $access = array();
@@ -227,7 +205,6 @@ class Optical_Delivery extends CI_Controller
             deny_json('You are not allowed to edit this optical delivery.');
         }
         $data['access'] = $this->form_access($data['get_data']);
-        // Lock: the fields this user must fill at the saved step.
         $data['required'] = $this->od_required($data['get_data'], $this->od_values($data['get_data']));
         $data['pa_id'] =  $data['get_data']->pa_id;
         $data['p_od_frame'] =  $data['get_data']->p_od_frame; 
@@ -241,7 +218,6 @@ class Optical_Delivery extends CI_Controller
         // $data['p_od_delivery1'] =  $data['get_data']->p_od_delivery1;   
         $data['p_od_logistic'] =  $data['get_data']->p_od_logistic;   
         // $data['p_od_delivery2'] =  $data['get_data']->p_od_delivery2;   
-        // Feedback: View "Administrator".
         if(rule_can_view('Administrator')) $data['p_od_feedback'] =  $data['get_data']->p_od_feedback;
         $data['p_od_id'] =  $data['get_data']->p_od_id;
         $data['p_od_date'] =  $data['get_data']->p_od_date;
@@ -254,7 +230,6 @@ class Optical_Delivery extends CI_Controller
     {
         date_default_timezone_set('Asia/Calcutta');
 
-        // QA15 - Optical Delivery: each field is checked on the server against its Add / Edit rule.
         $pa = $this->category->get_by_id((int) $this->input->post('pa_id'));
         if(!$pa)
         {
@@ -263,7 +238,7 @@ class Optical_Delivery extends CI_Controller
         $labels = $this->od_labels;
         $access = $this->form_access($pa);
         $saved = $this->od_values($pa);
-        $values = $saved; // the values after this save
+        $values = $saved;
         $changed = array();
         $sent = array();
         foreach($access as $field => $allowed)
@@ -271,7 +246,6 @@ class Optical_Delivery extends CI_Controller
             $posted = $this->input->post($field);
             if($allowed)
             {
-                // A field left out of the form (closed by the lock) keeps its saved value.
                 if($posted !== NULL) { $values[$field] = trim((string) $posted); $sent[] = $field; }
                 if($values[$field] !== $saved[$field]) $changed[] = $field;
             }
@@ -280,12 +254,10 @@ class Optical_Delivery extends CI_Controller
                 deny_json('You are not allowed to change ' . $labels[$field] . '.');
             }
         }
-        // Lock: a step can be set only after the steps before it ...
         foreach($changed as $field)
         {
             if(!$this->od_open($values, $field)) $this->od_refuse($this->od_lock_message($field));
         }
-        // ... and an earlier step cannot be undone once a later one is set.
         foreach(array_merge(array('p_od_accept'), array_keys($this->od_chain)) as $field)
         {
             if($values[$field] !== '' && $this->od_open($saved, $field) && !$this->od_open($values, $field))
@@ -293,7 +265,6 @@ class Optical_Delivery extends CI_Controller
                 $this->od_refuse('The earlier steps cannot be changed while ' . $labels[$field] . ' is set.');
             }
         }
-        // Lock: all data must be pinned (only the fields this user fills at this step).
         foreach($this->od_required($pa, $values) as $field => $need)
         {
             if($need && $values[$field] === '') $this->od_refuse($labels[$field] . ' is required.');
@@ -303,8 +274,7 @@ class Optical_Delivery extends CI_Controller
         {
             if($allowed && in_array($field, $sent)) $data[$field] = $values[$field];
         }
-        // Feedback is given from Delivery II (feedback()), not from this form, so it keeps its saved value.
-        $data['p_od_id'] = !empty($pa->p_od_id) ? $pa->p_od_id : $this->session->userdata('user_id'); // the user who first saved the delivery stays its owner
+        $data['p_od_id'] = !empty($pa->p_od_id) ? $pa->p_od_id : $this->session->userdata('user_id');
         $data['p_od_date'] = date("Y-m-d H:i:s");
         $this->category->update(array('pa_id' => (int) $pa->pa_id), $data);
         $response = array("status" => "ok", "heading" => "Update", "message" => "Details Update Successfully.");
@@ -317,7 +287,6 @@ class Optical_Delivery extends CI_Controller
         date_default_timezone_set('Asia/Calcutta');
         $user_id = $this->session->userdata('user_id');
         $data = array();
-        // Delivery II: Add "User", Edit "All"; only on an accepted delivery, as the list shows it (QA15 - Optical Delivery).
         $pa = $this->category->get_by_id((int) $id);
         if(!$pa || $pa->p_od_accept != "Yes" || !$this->field_allowed($pa, 'p_od_delivery2'))
         {
@@ -337,7 +306,6 @@ class Optical_Delivery extends CI_Controller
     public function feedback()
     { 
         date_default_timezone_set('Asia/Calcutta');  
-        // Feedback: Add "User", Edit "All" (QA15 - Optical Delivery).
         $pa = $this->category->get_by_id((int) $this->input->post('pa_id_2'));
         if(!$pa || !$this->field_allowed($pa, 'p_od_feedback'))
         {
@@ -371,7 +339,6 @@ class Optical_Delivery extends CI_Controller
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">';
             $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . $e($quality_services_info->s_code) . '</td></tr>';
 
-            // Contact: View "5" (QA15 - Optical Delivery).
             if(rule_can_view('5'))
                 $html .= '<tr><th>Name</th><td>:</td><td>' . $e($quality_services_info->s_name) . '</td><th>Contact</th><td>:</td><td>' . $contact_1 . '</td></tr>';
             else
@@ -380,13 +347,11 @@ class Optical_Delivery extends CI_Controller
             $html .= '<tr><th>Lens II</th><td>:</td><td>' . $e($quality_services_info->p_od_lens2) . '</td><th>Fitting</th><td>:</td><td>' . $e($quality_services_info->p_od_fitting) . '</td></tr>';
             $html .= '<tr><th>Quality</th><td>:</td><td>' . $e($quality_services_info->p_od_quality) . '</td><th>Mail I</th><td>:</td><td>' . $e($quality_services_info->p_od_mail1) . '</td></tr>';
             $html .= '<tr><th>Mail II</th><td>:</td><td>' . $e($quality_services_info->p_od_mail2) . '</td><th>Accept</th><td>:</td><td>' . $e($quality_services_info->p_od_accept) . '</td></tr>';
-            // Feedback: View "Administrator".
             if(rule_can_view('Administrator'))
                 $html .= '<tr><th>Logistic</th><td>:</td><td>' . $e($quality_services_info->p_od_logistic) . '</td><th>Feedback</th><td>:</td><td>' . $e($quality_services_info->p_od_feedback) . '</td></tr>';
             else
                 $html .= '<tr><th>Logistic</th><td>:</td><td>' . $e($quality_services_info->p_od_logistic) . '</td><th></th><td></td><td></td></tr>';
 
-            // Conversion: View "5".
             $conversion = "" ;
             if(rule_can_view('5'))
                 $html .= '<tr><th>Conversion</th><td>:</td><td>' . $conversion . '</td><th></th><td></td><td></td></tr>';

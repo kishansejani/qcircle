@@ -58,7 +58,6 @@ class Delivery_Master extends CI_Controller
                     <input type="checkbox" id="square-switch1'.$category->o_id.'" switch="bool" checked />
                     <label for="square-switch1'.$category->o_id.'" data-on-label="Yes"></label></div> &nbsp;'.$o_p_delivered_accept_date_time.'
             </div>';   
-            // Accept: Add by employee 4 (QB4 - Delivery).
             elseif(rule_can_change('4'))
             $row[] = '<div class=" enable_div ">
                 <div class="square-switch">
@@ -74,7 +73,6 @@ class Delivery_Master extends CI_Controller
                 </div>
             </div>';
 
-            // Delivered: Add by the user who placed the order (User), Edit by employee 4 (QB4 - Delivery).
             if($category->o_p_delivered == 'No' && $category->o_p_delivered_accept == 'Yes' && $this->can_mark_delivered($category))   
                 $row[] = '<div class=" enable_div "> 
                 <div class="square-switch">
@@ -110,7 +108,6 @@ class Delivery_Master extends CI_Controller
         echo json_encode($output);
     } 
 
-    // Delivered: Add User = the user who placed the order (the Administrator may too); Edit: employee 4 (QB4 - Delivery).
     private function can_mark_delivered($order)
     {
         if(!$order) return FALSE;
@@ -118,7 +115,6 @@ class Delivery_Master extends CI_Controller
         return rule_can_change('User') && (is_admin_user() || (int) $order->add_uid === (int) $this->session->userdata('user_id'));
     }
 
-    // Accept: employee 4 only (QB4 - Delivery: Add 4).
     public function o_p_delivered_accept($id)
     {
         if(!rule_can_change('4'))
@@ -133,7 +129,6 @@ class Delivery_Master extends CI_Controller
         die;
     }
 
-    // Delivered: after Accept, by the user who placed the order or employee 4 (QB4 - Delivery).
     public function o_p_delivered($id)
     {
         $order = $this->db->where('o_id', (int) $id)->get(TBL_AGRI_ORDER)->row();
@@ -141,7 +136,6 @@ class Delivery_Master extends CI_Controller
         {
             deny_json('You are not allowed to mark this delivered.');
         }
-        // Lock: Delivered can only be pinned if Accept is sorted.
         if($order->o_p_delivered_accept !== 'Yes')
         {
             deny_json('Delivered can be marked only after the delivery is accepted.');

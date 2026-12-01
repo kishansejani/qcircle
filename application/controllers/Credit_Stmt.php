@@ -126,7 +126,6 @@ class Credit_Stmt extends CI_Controller
             $total_income += $credit;
             $total_expense1 += $debit; 
 
-            // Q3 - Credit Statement: every column is filled by the system and visible to everyone, in the sheet's order.
             $data[] = [
                 date('d-m-Y', strtotime($date)),
                 html_escape($name),

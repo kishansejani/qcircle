@@ -11,7 +11,6 @@ class Inventory_II_Model extends CI_Model {
 	}
 	private function _get_datatables_query($term='')
 	{  
-		// Sortable column for each list column, in the order Inventory_II::ajax_list shows them (Q15 - Inventory II).
 		$column = array('l.i2_product','l.i2_location');
 		if(rule_can_view('Administrator')) $column[] = 's.s_name';
 		$this->db->select('l.*, s.s_name') 
@@ -21,7 +20,6 @@ class Inventory_II_Model extends CI_Model {
 		 
 		->or_where('l.publish', "1")
 		->like('l.i2_product', $term);
-		// Personnel is searched only by those who see it (Q15 - Inventory II: View Administrator).
 		if(rule_can_view('Administrator'))
 		{
 			$this->db->or_where('l.publish', "1")

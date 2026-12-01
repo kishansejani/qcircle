@@ -105,7 +105,7 @@
                                                     <th>Date</th>
                                                     <th>Name</th>
                                                     <th>Identification</th>
-                                                    <?php if(rule_can_view('5')) { // Contact: View "5" (QA13 - Optical Lens) ?><th>Contact</th><?php } ?>
+                                                    <?php if(rule_can_view('5')) { ?><th>Contact</th><?php } ?>
                                                     <th>Product</th>    
                                                     <th>Lens [Manufacturer]</th> 
                                                     <th>Lens [Kind]</th> 

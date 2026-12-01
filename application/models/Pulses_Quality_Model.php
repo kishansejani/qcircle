@@ -15,7 +15,6 @@ class Pulses_Quality_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			// Sortable column for each list column, in the order the list shows them (QB2 - Pulses - Quality).
 			$column = array('t.add_date','t.pq_clean','t.pq_seal','t.pq_colour');
 			if(rule_can_view('4')) $column[] = 't.pq_verification';	
 			$this->db->select('t.*') 
@@ -32,7 +31,6 @@ class Pulses_Quality_Model extends CI_Model {
 			 
 			->or_where('t.publish', "1")
 			->like('t.pq_colour', $term);
-			// Verification is searched only by those who see it (QB2 - Pulses - Quality: View 4).
 			if(rule_can_view('4'))
 			{
 				$this->db->or_where('t.publish', "1")

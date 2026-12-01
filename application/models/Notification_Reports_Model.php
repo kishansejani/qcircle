@@ -1,11 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-/*
-| Notification reports named in column A of the client's "App" sheet (one per module).
-| Every method gets the range [$s, $e) as 'Y-m-d' dates and returns plain rows; the controller turns them into tables.
-| "ym" is always the month of the row ('YYYY-MM'); "label" is what the row is grouped by.
-*/
 class Notification_Reports_Model extends CI_Model
 {
 	public function __construct()
@@ -19,7 +14,6 @@ class Notification_Reports_Model extends CI_Model
 		return $this->db->query($sql, $binds)->result_array();
 	}
 
-	// Q5 - Task: tasks per Personnel per month (by Date I), and how many are Complete. Only tasks assigned to a Personnel.
 	public function task($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(sh.s_name, '-') AS label, DATE_FORMAT(t.t_start_dt, '%Y-%m') AS ym,
@@ -28,7 +22,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE t.t_start_dt >= ? AND t.t_start_dt < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// Q6 - Schedule: schedule work per Personnel per month, and how many have a Status (work done). Only work assigned to a Personnel.
 	public function schedule($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(sh.s_name, '-') AS label, DATE_FORMAT(sm.sm_date, '%Y-%m') AS ym,
@@ -37,7 +30,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE sm.sm_date >= ? AND sm.sm_date < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// Q9 / Q10 - Expense I / II: amount per Head I (and Head II) per month.
 	public function expense_heads($which, $s, $e, $sub = FALSE)
 	{
 		$t = ($which == 1) ? TBL_EXPENSE_1 : TBL_EXPENSE_2;
@@ -49,7 +41,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE x.date >= ? AND x.date < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// Q9 / Q10 - every Head I (or Head I / Head II) in the Expense Head file, so the report lists them all, even with no expense.
 	public function expense_head_labels($sub = FALSE)
 	{
 		$sql = $sub
@@ -58,7 +49,6 @@ class Notification_Reports_Model extends CI_Model
 		return array_column($this->rows($sql, array()), 'label');
 	}
 
-	// Q11 - Income per Product / per Vertical per month.
 	public function income($s, $e, $by)
 	{
 		$label = ($by == 'vertical') ? "COALESCE(v.v_name, '-')" : "COALESCE(p.p_name, '-')";
@@ -68,7 +58,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE i.date >= ? AND i.date < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// Q11 - Income per customer (the user the income is booked for) over the whole range.
 	public function income_customers($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(sh.s_code, '-') AS code, COALESCE(sh.s_name, '-') AS label, COUNT(*) AS bills, SUM(i.im_pa_amount) AS amount
@@ -76,7 +65,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE i.date >= ? AND i.date < ? GROUP BY sh.s_id, code, label ORDER BY amount DESC", array($s, $e));
 	}
 
-	// Q11 - Income per customer per month (for the month wise Increase).
 	public function income_customers_monthly($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(sh.s_code, '-') AS code, COALESCE(sh.s_name, '-') AS label, DATE_FORMAT(i.date, '%Y-%m') AS ym, SUM(i.im_pa_amount) AS amount
@@ -84,7 +72,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE i.date >= ? AND i.date < ? GROUP BY sh.s_id, code, label, ym", array($s, $e));
 	}
 
-	// Q12 - Profit per Vertical per month: Income - Expense I - Expense II.
 	public function profit_verticals($s, $e)
 	{
 		return $this->rows("SELECT label, ym, SUM(income) AS income, SUM(exp1) AS exp1, SUM(exp2) AS exp2 FROM (
@@ -102,7 +89,6 @@ class Notification_Reports_Model extends CI_Model
 			) z GROUP BY label, ym", array($s, $e, $s, $e, $s, $e));
 	}
 
-	// Q14 - Inventory I: Credit (Expense I quantity) and Debit (Income quantity) per Product per month.
 	public function inventory($s, $e)
 	{
 		return $this->rows("SELECT label, vertical, ym, SUM(credit) AS credit, SUM(debit) AS debit FROM (
@@ -116,7 +102,6 @@ class Notification_Reports_Model extends CI_Model
 			) z GROUP BY label, vertical, ym", array($s, $e, $s, $e));
 	}
 
-	// Stock (Inventory I Credit - Debit) of every product up to $e.
 	public function stock_until($e)
 	{
 		return $this->rows("SELECT p.p_id, p.p_name AS label, v.v_name AS vertical, p.p_qty AS order_level,
@@ -126,7 +111,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE p.publish = '1' ORDER BY v.v_name, p.p_name", array($e, $e));
 	}
 
-	// Q16 - Feedback: every feedback score with its vertical and date (same sources the Feedback module averages).
 	public function feedback($s, $e)
 	{
 		$pa = TBL_PA; $v = TBL_VERTICAL; $p = TBL_PRODUCTS;
@@ -146,7 +130,6 @@ class Notification_Reports_Model extends CI_Model
 		return $this->rows($sql, array($s, $e));
 	}
 
-	// QA1 - Patient Appointment: appointments and average In -> Out minutes per Doctor per month.
 	public function appointment_duration($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(d.s_name, '-') AS label, DATE_FORMAT(pa.pa_date, '%Y-%m') AS ym, COUNT(*) AS number,
@@ -156,14 +139,12 @@ class Notification_Reports_Model extends CI_Model
 			GROUP BY label, ym", array($s, $e));
 	}
 
-	// QA1 - appointments per day (all patients of the day).
 	public function appointments_per_day($s, $e)
 	{
 		return $this->rows("SELECT DATE(pa.pa_date) AS day, COUNT(*) AS number FROM " . TBL_PA . " pa
 			WHERE pa.pa_date >= ? AND pa.pa_date < ? GROUP BY day", array($s, $e));
 	}
 
-	// QA1 - Doctors on leave per day (Leave, published; only stakeholders of type Doctor).
 	public function doctor_leaves($s, $e)
 	{
 		return $this->rows("SELECT DISTINCT l.l_s_id AS s_id, l.l_dt AS day FROM " . TBL_LEAVE . " l
@@ -171,7 +152,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE s.s_type = 'Doctor' AND l.publish = '1' AND l.l_dt >= ? AND l.l_dt < ?", array($s, $e));
 	}
 
-	// QA1 - every Doctor (type Doctor, or anyone who saw a patient in the range) and the patients they saw.
 	public function appointment_doctors($s, $e)
 	{
 		return $this->rows("SELECT s.s_id, s.s_name AS label, COUNT(pa.pa_id) AS number FROM " . TBL_STAKEHOLDER . " s
@@ -180,7 +160,6 @@ class Notification_Reports_Model extends CI_Model
 			GROUP BY s.s_id, s.s_name", array($s, $e, $s, $e));
 	}
 
-	// QA6 - Dilation: minutes from start of Dilation to its last step, per patient.
 	public function dilation($s, $e)
 	{
 		return $this->rows("SELECT DATE_FORMAT(pa.pa_dilation_date, '%Y-%m') AS ym,
@@ -189,7 +168,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE pa.pa_dilation = 'Yes' AND pa.pa_dilation_date >= ? AND pa.pa_dilation_date < ?", array($s, $e));
 	}
 
-	// QA10 - Diagnostic Test / QA11 - Blood Collection: tests per product per month, accepted, amount.
 	public function tests($which, $s, $e)
 	{
 		$t = ($which == 'blood') ? TBL_BLOOD_TEST : TBL_DIAGNOSIS_TEST;
@@ -200,7 +178,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE x.date >= ? AND x.date < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// QA12 - Diagnosis Referral: referrals per Diagnosis per month.
 	public function referrals($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(d.d_name, '-') AS label, DATE_FORMAT(r.pa_dr_date, '%Y-%m') AS ym, COUNT(*) AS number
@@ -208,7 +185,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE r.pa_dr_date >= ? AND r.pa_dr_date < ? GROUP BY label, ym", array($s, $e));
 	}
 
-	// QA13 / QA14 / QA18 - products sold from the patient appointment (Optical Lens, Optical Frame, Pharmacy).
 	public function pa_products($kind, $s, $e)
 	{
 		$f = array('lens' => 'p_ol_', 'frame' => 'p_of_', 'pharmacy' => 'p_ph_');
@@ -221,7 +197,6 @@ class Notification_Reports_Model extends CI_Model
 			GROUP BY label, ym", array($s, $e));
 	}
 
-	// QA15 - Optical Delivery: deliveries per month and days from the appointment to the delivery.
 	public function deliveries($s, $e)
 	{
 		return $this->rows("SELECT DATE_FORMAT(pa.p_od_date, '%Y-%m') AS ym, COUNT(*) AS number,
@@ -230,14 +205,12 @@ class Notification_Reports_Model extends CI_Model
 			FROM " . TBL_PA . " pa WHERE pa.p_od_id IS NOT NULL AND pa.p_od_date >= ? AND pa.p_od_date < ? GROUP BY ym", array($s, $e));
 	}
 
-	// QA15 - Conversion: Refraction II patients of the month, and how many of them accepted the Optical Delivery.
 	public function delivery_conversion($s, $e)
 	{
 		return $this->db->query("SELECT COUNT(*) AS total, SUM(pa.p_od_accept = 'Yes') AS converted
 			FROM " . TBL_PA . " pa WHERE pa.p_r2_id IS NOT NULL AND COALESCE(pa.p_r2_date, pa.pa_date) >= ? AND COALESCE(pa.p_r2_date, pa.pa_date) < ?", array($s, $e))->row_array();
 	}
 
-	// QA16 - Counselling grouped by Product, Doctor or Surgery (accepted counselling = goes to surgery).
 	public function counselling($s, $e, $by)
 	{
 		$join = "LEFT JOIN " . TBL_PRODUCTS . " p ON p.p_id = c.cg_qp_id LEFT JOIN " . TBL_STAKEHOLDER . " d ON d.s_id = c.dr_d_r_id";
@@ -249,7 +222,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE c.publish = '1' AND COALESCE(c.cg_date_2, c.date) >= ? AND COALESCE(c.cg_date_2, c.date) < ? $where GROUP BY label, ym", array($s, $e));
 	}
 
-	// QB1 - Order: orders per Product, with subscription and retail (no subscription) orders.
 	public function orders($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(p.p_name, '-') AS label, COUNT(*) AS number,
@@ -259,7 +231,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE o.date >= ? AND o.date < ? GROUP BY label ORDER BY number DESC", array($s, $e));
 	}
 
-	// QC1 - Profit (Space): investments per Company with Engagement Days and Profit (same formula as the module).
 	public function space($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(p.p_name, '-') AS label, COUNT(*) AS number,
@@ -271,7 +242,6 @@ class Notification_Reports_Model extends CI_Model
 			WHERE sp.publish = '1' AND sp.date >= ? AND sp.date < ? GROUP BY label ORDER BY profit DESC", array($s, $e));
 	}
 
-	// QD1 - Preference: travel preferences per Location per month.
 	public function preferences($s, $e)
 	{
 		return $this->rows("SELECT COALESCE(l.p_name, '-') AS label, DATE_FORMAT(t.date, '%Y-%m') AS ym, COUNT(*) AS number, SUM(t.t_amount) AS amount

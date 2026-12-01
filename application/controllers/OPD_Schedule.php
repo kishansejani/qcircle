@@ -12,7 +12,6 @@ class OPD_Schedule extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('OPD_Schedule_Model');
         $this->load->model('OPD_Schedule_Model','category');
-        // Q6 - Schedule: View - Task, Time I, Time II, Status: Personnel; Personnel: Administrator.
         if(!rule_can_view('Personnel') && !rule_can_view('Administrator'))
         {
             show_error('You are not allowed to open Schedule.', 403, 'Access denied');
@@ -43,7 +42,7 @@ class OPD_Schedule extends CI_Controller
             // $row[] = $no++;  
             $row[] = date("d-m-Y", strtotime($category->sm_date));
             $row[] = html_escape($category->sm_name);
-            if(rule_can_view('Administrator')) // Q6 - Schedule: Personnel - View Administrator
+            if(rule_can_view('Administrator'))
             {
                 $row[] = html_escape($category->s_name);
             }
@@ -54,7 +53,6 @@ class OPD_Schedule extends CI_Controller
             $url = base_url();
  
 
-            // Q6 - Schedule: Status - Edit Personnel (their own schedule).
             if($category->sm_work_status == '' && !$this->can_set_work_status($category))
                 $row[] = '<span class="badge badge-danger">Pending</span>';
             elseif($category->sm_work_status == '')
@@ -80,7 +78,6 @@ class OPD_Schedule extends CI_Controller
     }  
 
 
-    // Q6 - Schedule: Status - Edit Personnel; a Personnel user marks their own schedule as done.
     private function can_set_work_status($schedule)
     {
         return $schedule && rule_can_change('Personnel') && (int) $schedule->sm_s_id === (int) $this->session->userdata('user_id');
@@ -134,7 +131,6 @@ class OPD_Schedule extends CI_Controller
     //     die;        
     // }
 
-    // Active / Deactive of a day's schedule: not in the sheet, the Administrator only (Q6 - Schedule).
     public function status_pending($id)
     {
         if(!rule_can_change('Administrator'))
@@ -155,7 +151,6 @@ class OPD_Schedule extends CI_Controller
         die(json_encode(array("sucess")));
     }
 
-    // Delete: Administrator (Q6 - Schedule).
     public function ajax_delete($id)
     {
         if(!rule_can_change('Administrator'))

@@ -207,7 +207,6 @@ function category_active(id)
     });
 }
 
-// Business II: Administrator only (Q1 - Stakeholder). Business I has no switch; the system sets it.
 function business_II_set(id, value)
 {
     $.ajax({

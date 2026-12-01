@@ -67,9 +67,9 @@
                                                     <th>Date</th>
                                                     <th>Name</th> 
                                                     <th>Identification</th>  
-                                                    <?php if(rule_can_view('21')) { // QA12 - Diagnosis - Referral: Diagnosis viewed by 21 ?><th>Diagnosis </th><?php } ?>
+                                                    <?php if(rule_can_view('21')) { ?><th>Diagnosis </th><?php } ?>
                                                     <th>Doctor</th>
-                                                    <?php if(rule_can_view('21')) { // QA12: Edit - 21 only (client answer) ?><th>Edit</th><?php } ?> 
+                                                    <?php if(rule_can_view('21')) { ?><th>Edit</th><?php } ?> 
                                                     <!-- <th>Remarks</th> -->
                                                     <!-- <th>Status</th> -->
                                                     <!-- <th class="text-center">Action</th> -->

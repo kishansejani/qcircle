@@ -42,7 +42,6 @@ public function ajax_list()
             : '<a href="javascript:void(0);" onclick="view_data(' . "'" . $category->pa_id . "'" . ')" class="viewBtn text-primary">' . date("d-m-Y", strtotime($category->pa_date)) . '</a>';
 
 
-        // QA4 - Vision: every vision field is edited by employee 0003 only (the Name opens the Edit form).
         if (rule_can_change('3')) {
             $row[] = '<a href="javascript:void(0);" onclick="edit_data(' . "'" . $category->pa_id . "'" . ')" class="edit_btn">' . html_escape($category->s_name) . '</a>';
         } else {
@@ -129,7 +128,6 @@ public function ajax_add()
         'pa_in_time' => date("Y-m-d H:i:s")
     );
 
-    // QA4 - Vision: Left - Unaided / Left - Aided are added by employee 0003 only (no Add rule for the others: as before).
     if (!rule_can_change('3')) {
         unset($data['pa_v_left_unaided'], $data['pa_v_left_aided']);
     }
@@ -165,7 +163,6 @@ public function ajax_edit($id)
 
 public function ajax_update()
 {
-    // QA4 - Vision: Edit: 3 for every vision field.
     if (!rule_can_change('3')) {
         deny_json('Only employee 0003 can edit Vision.');
     }

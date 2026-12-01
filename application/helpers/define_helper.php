@@ -88,8 +88,6 @@
 
 define("DOC_PATH", "assets/docs");
 
-// Q1 - Stakeholder: the only employee (Identification code) who may see Business I / Business II.
 define("Q1_BUSINESS_VIEWER", "0006");
-// Q2 - Credit: employees (Identification) who add / edit / view the Credit column.
 define("Q2_CREDIT_TEAM", "0003,0005,0006,0007");
 ?>

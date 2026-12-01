@@ -130,7 +130,6 @@ function add_data()
     $('#form [name="o_id"]').val('');
 }
 
-// Edit Product / Quantity / Subscribe: own order (Administrator any) (QB1 - Order).
 function edit_data(id)
 {
     save_method = 'update';
@@ -215,7 +214,6 @@ $('#form').submit(function (e)
                 }
             },
             error: function (jqXHR) {
-                // Refused by the server (e.g. a field is empty): keep the form open and show why.
                 $('#submit').text('Save');
                 $('#submit').attr('disabled', false);
                 alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');
@@ -236,7 +234,7 @@ $('#o_p_id').on('change',function()
             $('[name="o_p_unit"]').val(data.p_unit);
             $('[name="o_p_price"]').val(data.p_price);  
             $('[name="o_p_gst"]').val(data.p_gst);  
-            $('#o_p_available').text(data.available !== undefined ? 'Available: ' + data.available : ''); // Lock: available quantity
+            $('#o_p_available').text(data.available !== undefined ? 'Available: ' + data.available : '');
             
             var o_p_qty = parseFloat($("#o_p_qty").val()); 
             var o_p_amount = parseFloat($("#o_p_amount").val());
@@ -293,7 +291,6 @@ $('#form1').submit(function (e)
     {
         // $('#submit').attr('disabled', true);
         var url;
-        // Lock: all data must be pinned - the rating (a hidden input parsley skips) is required.
         if ($.trim($('#form1 [name="o_p_feedback"]').val()) === '') {
             e.preventDefault();
             alert('Please give a rating before saving the feedback.');
@@ -355,7 +352,6 @@ $('#form1').submit(function (e)
                 }
             },
             error: function (jqXHR) {
-                // Refused by the server (e.g. a field is empty): keep the form open and show why.
                 $('#submit').text('Save');
                 $('#submit').attr('disabled', false);
                 alert((jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Error! Data not saved.');

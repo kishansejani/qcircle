@@ -39,14 +39,12 @@ class Diagnosis_II extends CI_Controller
             else
                 $row[] = date("d-m-Y", strtotime($category->pa_d2_date));   
             // $row[] = $category->s_name;   
-            // QA9 - Diagnosis II: the name opens the Note editor only for users who may add / edit it.
             if($this->_can_change($category))
                 $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn ">'.$category->s_name.'</a> '; 
             else
                 $row[] = $category->s_name;
             $row[] = $category->s_code; 
             $row[] = $category->pa_d2_details; 
-            // QA9 - Diagnosis II: Delete (clears the Note) - Administrator.
             if(rule_can_view('Administrator'))
                 $row[] = rule_can_change('Administrator') && !empty($category->pa_d2_date) ? '<a class="delete_btn" data-id="'.$category->pa_id.'"><i class="bx bx-trash"></i></a>' : '';
             
@@ -61,7 +59,6 @@ class Diagnosis_II extends CI_Controller
         echo json_encode($output);
     } 
 
-    // QA9 - Diagnosis II: Note - Add by Doctor (no Note saved yet), Edit by 21.
     private function _can_change($pa)
     {
         if(!$pa) return FALSE;
@@ -77,7 +74,7 @@ class Diagnosis_II extends CI_Controller
         }
         $data['pa_id'] =  $data['l_data']->pa_id;
         $data['pa_d2_details'] =  $data['l_data']->pa_d2_details; 
-        unset($data['l_data']); // the whole appointment row is not sent to the browser
+        unset($data['l_data']);
         echo json_encode($data);
     }
 
@@ -88,7 +85,6 @@ class Diagnosis_II extends CI_Controller
         {
             deny_json('You are not allowed to change Diagnosis II.');
         }
-        // Lock - Diagnosis II: all data must be pinned - the Note is required (an empty editor counts as empty).
         $note_text = trim(str_replace(chr(0xC2).chr(0xA0), ' ', html_entity_decode(strip_tags((string) $this->input->post('pa_d2_details')), ENT_QUOTES, 'UTF-8')));
         if($note_text === '')
         {
@@ -107,7 +103,6 @@ class Diagnosis_II extends CI_Controller
         die;        
     }
 
-    // QA9 - Diagnosis II: Delete - Administrator. Removes the Note only (the appointment stays).
     public function ajax_delete($id)
     {
         if(!rule_can_change('Administrator'))

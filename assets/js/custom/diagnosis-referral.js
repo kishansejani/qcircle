@@ -77,7 +77,7 @@ function edit_data(id)
             $('[name="cg_id"]').val(data.cg_id);  
             $('[name="dr_d_id"]').val(data.dr_d_id);      
             $('[name="dr_d_r_id"]').val(data.dr_d_r_id);
-            $('[name="dr_d_id"]').prop('disabled', true); // QA12 - Diagnosis - Referral: Diagnosis is Application on edit
+            $('[name="dr_d_id"]').prop('disabled', true);
             $("#btnSave").html('Update'); 
         },
         error: function (jqXHR, textStatus, errorThrown) {

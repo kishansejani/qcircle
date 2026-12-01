@@ -17,7 +17,6 @@ class Diagnosis_Referral_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		$column = array('c.pa_d1_date', 'sh.s_name','sh.s_code','d.d_name','p.s_name','c.pa_id');
-		// QA12 - Diagnosis - Referral: Diagnosis column only for viewers allowed by '21' (keep sort columns aligned, no search on it).
 		$can_view_diagnosis = rule_can_view('21');
 		if(!$can_view_diagnosis) unset($column[3]);
 		$column = array_values($column);

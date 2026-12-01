@@ -23,7 +23,6 @@
 
 ?>
                             </div>
-                            <!-- <div id="ajax_cust_loading1"><img src="<?php echo base_url(); ?>assets/images/logo-icon.png" alt=""><br/><h5>Processing.....</h5></div> -->
                         </div>
                         <div class="row">
                             <div class="col-12">
@@ -35,13 +34,13 @@
     $user_id = $this->session->userdata('user_id'); 
     $u_type = $this->session->userdata('u_type'); 
 
-    if(rule_can_view('Administrator')) /* Q8 - Personnel Earning II: Personnel - View Administrator */ 
+    if(rule_can_view('Administrator'))
     {
 ?>         
         <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
             <?php echo form_dropdown('s_name', array('' => 'Select Personnel') + $stakeholder_array, '', 'class="form-control" tabindex="1" id="s_name"'); ?> 
         </div>   
-<?php } /* no hidden Personnel list for other users (Q8 - Personnel: View Administrator) */ ?>             
+<?php } ?>
         <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
             <?php echo form_dropdown('v_id', array('' => 'Select Vertical') + $vertical_array, '', 'class="form-control" tabindex="2" required id="v_id"'); ?>
             <ul class="parsley-errors-list filled" id="parsley-id-1"><li class="parsley-required">This field is required.</li></ul>
@@ -64,7 +63,7 @@
                                         <style type="text/css"> 
                                         #data_info_filter { display:none; }    
   <?php  
-    if(rule_can_view('Administrator')) /* Q8 - Personnel Earning II: Personnel - View Administrator */ 
+    if(rule_can_view('Administrator'))
     {
 ?>
 #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:15%; text-align: left; }
@@ -99,7 +98,7 @@
                                                     <th>Date</th>                                                    
                                                     <th>Vertical</th>
  <?php  
-    if(rule_can_view('Administrator')) /* Q8 - Personnel Earning II: Personnel - View Administrator */ 
+    if(rule_can_view('Administrator'))
     {
 ?>                                                    
                                                     <th>Personnel</th>

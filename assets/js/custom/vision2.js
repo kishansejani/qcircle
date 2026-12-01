@@ -58,7 +58,6 @@ function add_data()
     $('#form [name="id"]').val('');
 } 
 
-// Edit "Administrator" (Master 3 - Vision: Vision 2).
 function edit_data(id) 
 {
     save_method = 'update';

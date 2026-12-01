@@ -16,7 +16,6 @@ class Optical_Delivery_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			// Same order as the list columns (QA15 - Optical Delivery): Contact View "5", Feedback View "Administrator", Conversion View "5".
 			$column = array('p.pa_date','sh.s_name','sh.s_code');
 			if(rule_can_view('5')) { $column[] = 'sh.s_mobile1'; }
 			$column = array_merge($column, array('p.p_od_frame','p.p_od_accept','p.p_od_delivery2'));

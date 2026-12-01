@@ -125,7 +125,6 @@ function edit_data(id)
     });
 }
 
-// Lock - Diagnosis I: Consultation 3 cannot happen on the same day as Consultation 2.
 function same_day_consultation()
 {
     var d2 = $.trim($('#pa_d1_const_date_2').val()), d3 = $.trim($('#pa_d1_const_date_3').val());
@@ -356,8 +355,6 @@ $(document).ready(function() {
             autoclose: true,
     }).on('changeDate', function (selected) 
     {
-        // Lock - Diagnosis I: Consultation 3 cannot happen on the same day as Consultation 2,
-        // so Consultation 3 starts from the day after Consultation 2.
         var minDate = new Date(selected.date.valueOf());
         minDate.setDate(minDate.getDate() + 1);
         $('#pa_d1_const_date_3').datepicker('setStartDate', minDate);

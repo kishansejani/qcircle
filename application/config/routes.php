@@ -289,10 +289,10 @@ $route['inventory-2/ajax_update'] = 'Inventory_2/ajax_update';
 $route['inventory-2/ajax_delete/(:any)'] = 'Inventory_2/ajax_delete/$1';
 
 $route['feedback'] = 'Feedback';
-$route['pending-feedback'] = 'Pending_Feedback'; // Lock - Feedback (client answer)
+$route['pending-feedback'] = 'Pending_Feedback';
 $route['notification'] = 'Notification';
 $route['notification/(:any)'] = 'Notification/index/$1';
-$route['new-customers'] = 'Notification/legacy'; // old address, sends to notification/<report>
+$route['new-customers'] = 'Notification/legacy';
 $route['feedback/ajax_list'] = 'Feedback/ajax_list';
 $route['feedback/category_deactive/(:any)'] = 'Feedback/category_deactive/$1';
 $route['feedback/category_active/(:any)'] = 'Feedback/category_active/$1';

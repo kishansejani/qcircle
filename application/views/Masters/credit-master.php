@@ -73,10 +73,10 @@
                                                     <th>Amount</th>
                                                     <th>Mode</th>
                                                     <th>Date</th>
-<?php if(is_credit_team() || is_admin_user()) { /* Q2 - Credit: Credit column for employees Q2_CREDIT_TEAM (and the Administrator, view only) */ ?>
+<?php if(is_credit_team() || is_admin_user()) { ?>
                                                     <th>Credit</th>
 <?php } ?>
-<?php if(is_admin_user()) { /* Q2 - Credit: Verification for the Administrator only */ ?>
+<?php if(is_admin_user()) { ?>
                                                     <th>Verified</th>
 <?php } ?>
                                                     <th class="text-center">Action</th>

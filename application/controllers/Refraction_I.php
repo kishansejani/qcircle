@@ -12,7 +12,6 @@ class Refraction_I extends CI_Controller
         $this->load->helper('url'); 
         $this->load->model('Refraction_I_Model');
         $this->load->model('Refraction_I_Model','category'); 
-        // QA5 - Refraction I: every field is viewed by employee 0003 only (and the Administrator).
         if(!rule_can_view('3'))
         {
             show_error('You are not allowed to open Refraction I.', 403, 'Access denied');
@@ -54,7 +53,6 @@ class Refraction_I extends CI_Controller
             $row[] = html_escape($category->p_r1_redc); 
             $row[] = html_escape($category->p_r1_reda);  
 
-            // QA5 - Refraction I: Edit: 3 (the Administrator only views).
             if(rule_can_change('3'))
                 $row[] = '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>'; 
             else
@@ -74,7 +72,6 @@ class Refraction_I extends CI_Controller
 
     public function ajax_update()
     {        
-        // QA5 - Refraction I: Edit: 3 for every field.
         if(!rule_can_change('3'))
         {
             deny_json('Only employee 0003 can edit Refraction I.');
@@ -130,8 +127,6 @@ class Refraction_I extends CI_Controller
             'p_r1_id' => $this->session->userdata('user_id'),
             'p_r1_date' => date("Y-m-d H:i:s"),  
         );
-        // QA5 - Refraction I: on the first entry (Add) Near - Cylinder / Near - Axis are Application,
-        // copied from Distant - Cylinder / Distant - Axis of the same eye; later edits (3) keep the posted value.
         if($current && $current->p_r1_id === NULL)
         {
             $data['p_r1_lenc'] = $data['p_r2_lenc'] = $data['p_r1_ledc'];

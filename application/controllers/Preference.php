@@ -50,7 +50,6 @@ class Preference extends CI_Controller
             $row = array();
             // $row[] = $no++;
             $row[] = date("d-m-Y", strtotime($category->add_date));   
-            // QD1 - Preference: Date, Name, Identification, Location, Date I, Date II, Presentation, Personnel, Amount are View "All".
             $row[] = '<a type="button" data-id="'.$category->t_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->shname).'</a> ';
 
             $row[] = html_escape($category->s_code); 
@@ -72,14 +71,12 @@ class Preference extends CI_Controller
  
             $row[] = html_escape($category->t_personnel);  
             $row[] = html_escape($category->t_amount);  
-            // Feedback: View "Administrator" (QD1 - Preference).
             if(rule_can_view('Administrator'))
             {
                 $row[] = html_escape($category->t_feedback);  
             }
             
             $url = base_url();   
-            // Edit: own record ("All" fields), Administrator any. Delete: the sheet gives no rule, so it stays as before.
             $action = '';
             if($this->can_edit_travel($category))
             {
@@ -99,12 +96,8 @@ class Preference extends CI_Controller
         echo json_encode($output);
     } 
 
-    // Lock (Application - Lock): the fields every user pins first, in form order.
     private $travel_fields = array('t_l_id' => 'Location', 't_date_1' => 'Date I', 't_date_2' => 'Date II', 't_f_id' => 'Flight', 't_d_id' => 'Drive', 't_c_id' => 'Car', 't_s_id' => 'Stay', 't_personnel' => 'Personnel');
 
-    // Lock checks for a save, before anything is uploaded or written.
-    // All data must be pinned; Amount / Presentation (Administrator) only once Location ... Personnel are filled;
-    // Accept only after the Amount is presented. $current_present is the stored Presentation (empty on Add).
     private function _check_travel_lock($current_present, $check_accept)
     {
         $missing = array();
@@ -153,8 +146,6 @@ class Preference extends CI_Controller
         $t_date_1 = DateTime::createFromFormat($formatInput, $this->input->post('t_date_1'))->format($formatOutput);
         $t_date_2 = DateTime::createFromFormat($formatInput, $this->input->post('t_date_2'))->format($formatOutput);
 
-        // QD1 - Preference, Add: Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel "User";
-        // Presentation, Amount "Administrator" (others leave them empty until the Administrator edits the record).
         $p_img_doc_get = "";
         if(rule_can_change('Administrator'))
         {
@@ -220,7 +211,6 @@ class Preference extends CI_Controller
         return $config;
     }
 
-    // QD1 - Preference, Presentation ("Administrator"): a new upload, the latest old document ("Old"), or $current when nothing new is given.
     private function presentation_from_post($current)
     {
         $this->load->library('upload');
@@ -253,7 +243,6 @@ class Preference extends CI_Controller
         return ($p_img != "") ? $p_img : $current;
     }
 
-    // QD1 - Preference, Edit "All": the user who added the record edits it; the Administrator edits any record.
     private function can_edit_travel($travel)
     {
         if(!$travel) return FALSE;
@@ -268,7 +257,6 @@ class Preference extends CI_Controller
         {
             deny_json('You can only edit your own record.');
         }
-        // Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel: Edit "All".
         $data = array(
             't_id' => $travel->t_id,
             't_l_id' => $travel->t_l_id,
@@ -280,7 +268,6 @@ class Preference extends CI_Controller
             't_s_id' => $travel->t_s_id,
             't_personnel' => $travel->t_personnel,
         );
-        // Amount (Presentation is a file): Edit "Administrator". Accept is not in the sheet; it stays on the Administrator's form as before.
         if(rule_can_change('Administrator'))
         {
             $data['t_amount'] = $travel->t_amount;
@@ -296,13 +283,11 @@ class Preference extends CI_Controller
         date_default_timezone_set('Asia/Calcutta');
         $t_id = (int) $this->input->post('t_id');
         $travel = $this->category->get_by_id($t_id);
-        // Edit / Feedback: Edit "All" - the user who added the record (the Administrator any).
         if(!$this->can_edit_travel($travel))
         {
             deny_json('You can only change your own record.');
         }
 
-        // The feedback form (form1) posts only the rating; everything else is the Edit form.
         if($this->input->post('t_feedback') !== NULL)
         {
             $t_feedback = $this->input->post('t_feedback');
@@ -323,17 +308,14 @@ class Preference extends CI_Controller
             die;
         }
 
-        // Lock: all data must be pinned; Amount after Location ... Personnel; Accept after Amount.
         $this->_check_travel_lock($travel->t_present, rule_can_change('Administrator'));
 
-        // Date, Identification, Name: "Application" - never taken from the form.
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
         $data = array(
             'update_uid' => $this->session->userdata('user_id'),
             'update_date' => date("Y-m-d H:i:s"),
         );
-        // Location, Date I, Date II, Flight, Drive, Car, Stay, Personnel: Edit "All" (owner; the Administrator any).
         if(rule_can_change('All'))
         {
             $data['t_l_id'] = $this->input->post('t_l_id');
@@ -345,7 +327,6 @@ class Preference extends CI_Controller
             $data['t_s_id'] = $this->input->post('t_s_id');
             $data['t_personnel'] = $this->input->post('t_personnel');
         }
-        // Presentation, Amount: Edit "Administrator".
         if(rule_can_change('Administrator'))
         {
             $data['t_amount'] = $this->input->post('t_amount');
@@ -358,7 +339,6 @@ class Preference extends CI_Controller
         }
         $this->category->update(array('t_id' => $t_id), $data);
 
-        // Keep the income entry made on Add in step with the record (same values ajax_add writes).
         $income = array('update_uid' => $this->session->userdata('user_id'), 'update_date' => date("Y-m-d H:i:s"));
         if(isset($data['t_l_id'])) $income['im_p_id'] = $data['t_l_id'];
         if(isset($data['t_amount']))

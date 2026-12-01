@@ -64,7 +64,6 @@ class Login extends CI_Controller
     public function register()
     {   
         date_default_timezone_set('Asia/Calcutta');
-        // Lock - Stakeholder: "All data must be pinned" - every sign-up field is required (Good Service Tax for a Supplier only).
         $required = array('s_name' => 'Name', 's_mobile1' => 'Contact', 'u_country' => 'Country', 'u_state' => 'State', 'u_city' => 'City',
             's_pincode' => 'Pin', 's_type' => 'Designation', 's_dob' => 'Birth Date', 'password' => 'Password');
         if(is_supplier_type($this->input->post('s_type')))
@@ -128,7 +127,6 @@ class Login extends CI_Controller
                 's_code' => $s_code,
                 's_name' => ucwords(strtolower($this->input->post('s_name'))),
                 's_type' => $this->input->post('s_type'),
-                // Good Service Tax is kept for Suppliers only (Q1 - Stakeholder).
                 's_gst' => is_supplier_type($this->input->post('s_type')) ? $this->input->post('s_gst') : NULL,
                 's_country_code' => "+".$phonecode,
                 's_mobile1' => $s_mobile1,

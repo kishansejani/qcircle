@@ -59,7 +59,6 @@ class Personnel_Earning_I_Model extends CI_Model {
 	
 	}
 	
-	// Sort column of every visible list column, same order as Personnel_Earning_I::ajax_list (Q7 - Personnel Earning I).
 	private function sort_columns()
 	{
 		$column = array();

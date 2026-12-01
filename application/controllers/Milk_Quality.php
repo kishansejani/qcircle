@@ -26,10 +26,8 @@ class Milk_Quality extends CI_Controller
         $this->load->view('main_content', $data); 
 	} 
 
-    // Lock (Application - Lock): all data must be pinned. Quality fields and their names, in form order.
     private $quality_fields = array('mq_fat' => 'Fat', 'mq_taste' => 'Taste', 'mq_smell' => 'Smell', 'mq_colour' => 'Colour', 'mq_viscosity' => 'Viscosity', 'mq_clean' => 'Clean', 'mq_seal' => 'Seal');
 
-    // Names of the quality fields that are empty in $values (an array or a record object).
     private function _empty_quality_fields($values)
     {
         $values = (array) $values;
@@ -44,7 +42,6 @@ class Milk_Quality extends CI_Controller
         return $missing;
     }
 
-    // Refuse a save when any quality field is empty (Lock: all data must be pinned).
     private function _require_quality_fields()
     {
         $missing = $this->_empty_quality_fields($this->input->post(array_keys($this->quality_fields)));
@@ -72,7 +69,6 @@ class Milk_Quality extends CI_Controller
             $row[] = html_escape($category->mq_seal);  
             $url = base_url();   
 
-            // Verification: View / Add / Edit by employee 4 (QB3 - Milk - Quality; the Administrator views it).
             if(rule_can_view('4'))
             {
                 $l_substitute_details = "";
@@ -88,7 +84,7 @@ class Milk_Quality extends CI_Controller
                         <input type="checkbox" id="square-switch1'.$category->mq_id.'" switch="bool" checked />
                         <label for="square-switch1'.$category->mq_id.'" data-on-label="Yes"></label>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span>'.html_escape($l_substitute_details).'</span></div>
                 </div>';
-                elseif(rule_can_change('4') && !$this->_empty_quality_fields($category)) // Lock: verify only once all quality fields are filled
+                elseif(rule_can_change('4') && !$this->_empty_quality_fields($category))
                 $row[] = '<div class="d-flex enable_div ">
                     <div class="square-switch">
                         <input type="checkbox" id="square-switch1'.$category->mq_id.'" switch="bool" onclick="mq_verification('."'".$category->mq_id."'".')"/>
@@ -104,7 +100,6 @@ class Milk_Quality extends CI_Controller
                 </div>';
             }
 
-            // Action: Edit by employee 30, Delete by the Administrator (QB3 - Milk - Quality).
             if(rule_can_change('30') || rule_can_view('Administrator'))
             {
                 $action = '';
@@ -130,14 +125,12 @@ class Milk_Quality extends CI_Controller
         echo json_encode($output);
     }  
 
-    // Verification: employee 4 only (QB3 - Milk - Quality).
     public function mq_verification($id)
     {
         if(!rule_can_change('4'))
         {
             deny_json('Only employee 0004 can verify.');
         }
-        // Lock: Verification can happen only after the rest of the data is sorted.
         $record = $this->category->get_by_id((int) $id);
         if(!$record)
         {
@@ -157,7 +150,6 @@ class Milk_Quality extends CI_Controller
     public function ajax_add()
     {        
         date_default_timezone_set('Asia/Calcutta'); 
-        // QB3 - Milk - Quality: Add Fat / Taste / Smell / Colour / Viscosity / Clean / Seal: Producer.
         if(!rule_can_change('Producer - Administrator'))
         {
             deny_json('Only a Producer can add this.');
@@ -183,7 +175,6 @@ class Milk_Quality extends CI_Controller
         die;
     } 
 
-    // Fat / Taste / Smell / Colour / Viscosity / Clean / Seal of one record for the Edit form (QB3 - Milk - Quality: Edit by employee 30).
     public function ajax_edit($id)
     {
         if(!rule_can_change('30'))
@@ -210,7 +201,6 @@ class Milk_Quality extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        // QB3 - Milk - Quality: Edit Fat / Taste / Smell / Colour / Viscosity / Clean / Seal: employee 30. Date and Verification are not changed here.
         if(!rule_can_change('30'))
         {
             deny_json('You are not allowed to edit this.');
@@ -221,7 +211,6 @@ class Milk_Quality extends CI_Controller
             deny_json('Record not found.');
         }
         $this->_require_quality_fields();
-        // update_uid is left alone: the list shows it as the name of the verifier.
         $data = array(
             'mq_fat' => $this->input->post('mq_fat'),
             'mq_taste' => $this->input->post('mq_taste'),
@@ -240,7 +229,6 @@ class Milk_Quality extends CI_Controller
 
     public function ajax_delete($id)
     {
-        // QB3 - Milk - Quality: Delete: Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can delete this.');

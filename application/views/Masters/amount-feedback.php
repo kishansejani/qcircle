@@ -34,7 +34,7 @@
             <?php echo form_label('Amount I [Customer]', 's_amount_1_cust'); ?> 
             <?php echo form_input(array("name"=>"s_amount_1_cust", "id"=>"s_amount_1_cust", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"1"));?>
         </div>  
-<?php if(rule_can_change('Administrator')) { /* QC1 - Profit: Amount I [Company], Amount II [Company], Company, Presentation - Add / Edit "Administrator" */ ?>
+<?php if(rule_can_change('Administrator')) { ?>
         <div class="form-group row col-sm-12 col-md-6 col-lg-6 col-xl-6 ml-1">
             <?php echo form_label('Amount I [Company]', 's_amount_1_comp'); ?>
             <?php echo form_input(array("name"=>"s_amount_1_comp", "id"=>"s_amount_1_comp", "class"=>"form-control", "required"=>"required", "data-parsley-type"=>"digits", "tabindex"=>"2"))?> 
@@ -148,7 +148,7 @@
                                                     <th>Profit</th>  
                                                     <th>Date II</th>  
                                                     <th>Presentation</th>  
-<?php if(rule_can_view('Administrator')) { /* QC1 - Profit: Feedback - View "Administrator" */ ?>
+<?php if(rule_can_view('Administrator')) { ?>
                                                     <th>Feedback</th>  
 <?php } ?>
                                                     <th>Action</th>

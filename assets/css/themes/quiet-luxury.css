@@ -1,7 +1,3 @@
-/*
- * Dynamic Theme CSS for QCircle (Driven by Theme Settings Module)
- * Default: Off-White Beige (#F5F0E8) & Black-Gold (#1E1A14) with Times New Roman
- */
 
 :root {
     --theme-font-family: "Times New Roman", Times, serif;
@@ -56,7 +52,6 @@
     --theme-modal-border: #D6C9B8;
 }
 
-/* Global Font Family, Weight, Style (excluding Theme Settings Drawer & Icon Fonts) */
 html,
 body,
 h1:not(.qc-ts-ignore), h2:not(.qc-ts-ignore), h3:not(.qc-ts-ignore),
@@ -71,7 +66,6 @@ table, th, td, li:not(.qc-ts-ignore),
     font-style: var(--theme-font-style) !important;
 }
 
-/* Keep Theme Settings Drawer isolated in clean system UI font */
 #qc-theme-drawer,
 #qc-theme-drawer *,
 #qc-theme-fab {
@@ -79,14 +73,12 @@ table, th, td, li:not(.qc-ts-ignore),
     font-style: normal !important;
 }
 
-/* Preserve Icon Fonts */
 .bx { font-family: boxicons !important; font-style: normal !important; font-weight: 400 !important; }
 .mdi { font-family: "Material Design Icons" !important; font-style: normal !important; font-weight: 400 !important; }
 .fas, .fa { font-family: "Font Awesome 5 Free" !important; font-style: normal !important; font-weight: 900 !important; }
 .far { font-family: "Font Awesome 5 Free" !important; font-style: normal !important; font-weight: 400 !important; }
 .fab { font-family: "Font Awesome 5 Brands" !important; font-style: normal !important; font-weight: 400 !important; }
 
-/* Base Page Background & Text */
 html,
 body,
 body[data-layout="horizontal"],
@@ -108,7 +100,6 @@ a:not(.qc-ts-ignore):hover {
     color: var(--theme-link-hover-color) !important;
 }
 
-/* Topbar */
 #page-topbar {
     background-color: var(--theme-topbar-bg) !important;
     border-bottom: 1px solid var(--theme-card-border);
@@ -131,7 +122,6 @@ a:not(.qc-ts-ignore):hover {
     right: 4px !important;
 }
 
-/* Horizontal Top Navigation */
 .topnav {
     background-color: var(--theme-navbar-bg) !important;
     box-shadow: 0 3px 12px rgba(30, 26, 20, 0.12) !important;
@@ -158,7 +148,6 @@ a:not(.qc-ts-ignore):hover {
     background-color: var(--theme-navbar-hover-bg) !important;
 }
 
-/* Dropdown Menu & Hover */
 .topnav .dropdown-menu,
 .dropdown-menu {
     background-color: var(--theme-dropdown-bg) !important;
@@ -183,7 +172,6 @@ a:not(.qc-ts-ignore):hover {
     color: var(--theme-dropdown-hover-text) !important;
 }
 
-/* Page Title & Headings */
 .page-title-box h3,
 .page-title-box h4,
 .card-title:not(.qc-ts-ignore) {
@@ -207,7 +195,6 @@ a:not(.qc-ts-ignore):hover {
     font-size: calc(var(--theme-font-size) - 1px) !important;
 }
 
-/* Card */
 .card {
     background-color: var(--theme-card-bg) !important;
     border: 1px solid var(--theme-card-border) !important;
@@ -215,7 +202,6 @@ a:not(.qc-ts-ignore):hover {
     box-shadow: 0 4px 16px rgba(30, 26, 20, 0.05) !important;
 }
 
-/* DataTables Controls */
 .dataTables_wrapper .dataTables_length label,
 .dataTables_wrapper .dataTables_filter label,
 .dataTables_wrapper .dataTables_info {
@@ -242,7 +228,6 @@ a:not(.qc-ts-ignore):hover {
     color: var(--theme-font-color) !important;
 }
 
-/* Table */
 .table {
     color: var(--theme-table-text) !important;
     font-size: var(--theme-font-size) !important;
@@ -282,7 +267,6 @@ table.dataTable tbody tr:hover {
     background-color: var(--theme-table-row-hover) !important;
 }
 
-/* Identification Link */
 #data_info a.view_details {
     color: var(--theme-link-color) !important;
     text-decoration: underline !important;
@@ -294,7 +278,6 @@ table.dataTable tbody tr:hover {
     color: var(--theme-link-hover-color) !important;
 }
 
-/* Business I Badges */
 .badge-secondary,
 .badge-soft-secondary {
     background-color: var(--theme-table-header-bg) !important;
@@ -308,7 +291,6 @@ table.dataTable tbody tr:hover {
     color: var(--theme-font-color) !important;
 }
 
-/* Business II Square Switch */
 .square-switch input[switch="bool"] + label {
     background-color: var(--theme-switch-off-bg) !important;
     border: 1px solid var(--theme-table-border);
@@ -335,7 +317,6 @@ table.dataTable tbody tr:hover {
     background-color: var(--theme-accent-color) !important;
 }
 
-/* Delete Icon */
 a.delete_btn,
 a.delete_btn i {
     color: var(--theme-font-color) !important;
@@ -348,7 +329,6 @@ a.delete_btn:hover i {
     color: var(--theme-link-hover-color) !important;
 }
 
-/* Pagination */
 .pagination .page-link {
     background-color: var(--theme-page-bg) !important;
     border-color: var(--theme-table-border) !important;
@@ -374,7 +354,6 @@ a.delete_btn:hover i {
     opacity: 0.6;
 }
 
-/* Buttons */
 .btn-primary:not(.qc-ts-ignore) {
     background-color: var(--theme-btn-primary-bg) !important;
     border-color: var(--theme-btn-primary-bg) !important;
@@ -406,7 +385,6 @@ a.delete_btn:hover i {
     color: var(--theme-font-color) !important;
 }
 
-/* Native Select & Option + Select2 + Datepicker */
 select.form-control:not(.qc-ts-ignore) {
     accent-color: var(--theme-accent-color);
 }
@@ -471,7 +449,6 @@ select.form-control:not(.qc-ts-ignore) option:checked {
     color: var(--theme-dropdown-hover-text) !important;
 }
 
-/* Custom Themed Select Dropdown (Replaces Windows OS Blue Highlight) */
 .qc-select-wrap {
     position: relative;
     width: 100%;
@@ -559,7 +536,6 @@ select.form-control:not(.qc-ts-ignore) option:checked {
     cursor: not-allowed;
 }
 
-/* DataTables Processing Loader with QCircle Agriculture Q Icon */
 .dataTables_processing {
     background-color: var(--theme-card-bg) !important;
     border: 1px solid var(--theme-card-border) !important;
@@ -575,7 +551,6 @@ select.form-control:not(.qc-ts-ignore) option:checked {
     z-index: 1050 !important;
 }
 
-/* Modals */
 .modal-content {
     background-color: var(--theme-modal-body-bg) !important;
     border: 1px solid var(--theme-modal-border) !important;
@@ -605,7 +580,6 @@ select.form-control:not(.qc-ts-ignore) option:checked {
     background-color: var(--theme-modal-body-bg) !important;
 }
 
-/* Footer */
 .footer {
     background-color: var(--theme-footer-bg) !important;
     border-top: 1px solid var(--theme-card-border) !important;
@@ -613,7 +587,6 @@ select.form-control:not(.qc-ts-ignore) option:checked {
     font-size: calc(var(--theme-font-size) - 1px) !important;
 }
 
-/* Login & Register Pages */
 body.auth-body-bg,
 .account-pages {
     background-color: var(--theme-page-bg) !important;
@@ -641,7 +614,6 @@ body.auth-body-bg,
 }
 
 
-/* Custom Ajax Processing Box (Order Master etc.) */
 #ajax_cust_loading,
 #ajax_cust_loading1 {
     background-color: var(--theme-card-bg) !important;

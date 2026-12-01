@@ -24,7 +24,6 @@ class History extends CI_Controller
         $data['button_title'] = "Add New";
         $data["diastolic_array"] = $this->Common->diastolic_array(1, 'array'); 
         $data["systolic_array"] = $this->Common->systolic_array(1, 'array'); 
-        // QA3 - History: the Edit column is shown to employee 0003 (View: 3) and the Administrator.
         $data["can_view_edit"] = rule_can_view('3');
         $data['main_content'] = 'Masters/history';
         $this->load->view('main_content', $data); 
@@ -70,7 +69,6 @@ class History extends CI_Controller
             if($category->pa_h_s_name == "") $row[] = "";
             else $row[] = html_escape($category->pa_h_s_name);  
 
-            // QA3 - History: Edit column - View: 3 (Administrator views), Edit: 3.
             if(rule_can_view('3'))
             {
                 if(rule_can_change('3'))
@@ -93,7 +91,6 @@ class History extends CI_Controller
 
     public function ajax_edit($id)
     {
-        // QA3 - History: Edit: 3.
         if(!rule_can_change('3'))
         {
             deny_json('Only employee 0003 can edit History.');
@@ -111,7 +108,6 @@ class History extends CI_Controller
 
     function edit_history($id) 
     { 
-        // QA3 - History: Systolic, Diastolic and the complaint answers (Yes) are edited by employee 0003 only.
         if(!rule_can_change('3'))
         {
             show_error('You are not allowed to edit History.', 403, 'Access denied');
@@ -139,7 +135,6 @@ class History extends CI_Controller
 
     public function ajax_update()
     {
-        // QA3 - History: Edit: 3 (Date / Name / Identification / Problem stay Application).
         if(!rule_can_change('3'))
         {
             deny_json('Only employee 0003 can edit History.');
@@ -181,7 +176,6 @@ class History extends CI_Controller
         {
             $id = (int) $this->input->post('id');
             $quality_services_info = $this->category->get_details($id); 
-            // QA3 - History: the complaint answers (Yes) - View: 3 (and the Administrator); Problem names - View: All.
             $can_view_yes = rule_can_view('3');
 
             $heading = html_escape($quality_services_info->s_name)." History"; 

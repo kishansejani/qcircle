@@ -23,7 +23,6 @@
 
 ?>
                             </div>
-                            <!-- <div id="ajax_cust_loading1"><img src="<?php echo base_url(); ?>assets/images/logo-icon.png" alt=""><br/><h5>Processing.....</h5></div> -->
                         </div>
                         <div class="row">
                             <div class="col-12">
@@ -31,13 +30,13 @@
                                     <div class="card-body">  
 <form class="custom-validation" action="#" id="form" name="form" method="post" enctype="multipart/form-data" accept-charset="utf-8" autocomplete="off">
     <div class="row"> 
-<?php if(rule_can_view('Administrator') && rule_can_change('Administrator')) { /* Q7 - Personnel Earning I: Personnel [Filter] - View / Edit Administrator */ ?>
+<?php if(rule_can_view('Administrator') && rule_can_change('Administrator')) { ?>
         <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
             <?php echo form_dropdown('s_name', array('' => 'Select Personnel') + $stakeholder_array, '', 'class="form-control" tabindex="1" required id="s_name"'); ?>
             <ul class="parsley-errors-list filled" id="parsley-id-1"><li class="parsley-required">This field is required.</li></ul>
         </div>
 <?php } ?>
-<?php if(rule_can_view('Administrator') && rule_can_change('Administrator')) { /* Q7 - Personnel Earning I: Product [Filter] - View / Edit Administrator */ ?>
+<?php if(rule_can_view('Administrator') && rule_can_change('Administrator')) { ?>
         <div class="form-group col-sm-12 col-md-2 col-lg-2 col-xl-2 ml-1">
             <?php echo form_dropdown('p_id', array('' => 'Select Product') + $product_array, '', 'class="form-control" tabindex="2" id="p_id"'); ?>
         </div>
@@ -60,7 +59,7 @@
  </form>
                                         <style type="text/css"> 
                                         #data_info_filter { display:none; }                                      
-<?php if(rule_can_view('Administrator')) { /* the Administrator sees every column (9) */ ?>
+<?php if(rule_can_view('Administrator')) { ?>
 #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:10%; text-align: left; }
 #data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:12%; text-align: left; }
 #data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:8%; text-align: left; }
@@ -70,7 +69,7 @@
 #data_info thead tr th:nth-child(7), #data_info tbody tr td:nth-child(7)  {width:8%; text-align: right; }
 #data_info thead tr th:nth-child(8), #data_info tbody tr td:nth-child(8)  {width:10%; text-align: right; }
 #data_info thead tr th:nth-child(9), #data_info tbody tr td:nth-child(9)  {width:10%; text-align: right; }
-<?php } else { /* Personnel: every column except Personnel (8) */ ?>
+<?php } else { ?>
 #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:10%; text-align: left; }
 #data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:15%; text-align: left; }
 #data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:10%; text-align: left; }
@@ -84,7 +83,6 @@
                                         <table id="data_info" class="table table-bordered dt-responsive nowrap">
                                             <thead>
                                                 <tr>
-<?php /* Q7 - Personnel Earning I: View - Personnel; Personnel: Administrator. data-col = key of the search list (personnel-earning-i.js) */ ?>
 <?php if(rule_can_view('Personnel')) { ?>                                                    <th data-col="date">Date</th>
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="name">Name</th>
 <?php } if(rule_can_view('Personnel')) { ?>                                                    <th data-col="identification">Identification</th>

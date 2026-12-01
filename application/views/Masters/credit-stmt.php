@@ -25,7 +25,6 @@
                                             .search-btn-part { margin-left: 0px; padding-left: 0px;  vertical-align: bottom; }
                                             .filter-search { margin-right: 5px; }
                                             #data_info tbody tr td{overflow-wrap: break-word; white-space: normal;} 
-/* Q3 - Credit Statement: same columns for everyone (View: All) */
 #data_info thead tr th:nth-child(1), #data_info tbody tr td:nth-child(1)  {width:10%; text-align: left; }
 #data_info thead tr th:nth-child(2), #data_info tbody tr td:nth-child(2)  {width:15%; text-align: left; }
 #data_info thead tr th:nth-child(3), #data_info tbody tr td:nth-child(3)  {width:10%; text-align: left; }

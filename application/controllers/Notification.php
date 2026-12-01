@@ -1,13 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 
-/*
-| Notification page (menu: Qcircle > Notification), Administrator only. One report per module of the client's sheet.
-| First report: Q1 - Stakeholder "New Customers - One Month".
-| For the chosen month, or From - To months: customers before the first month, how many joined in the
-| range, the percentage increase (new / before x 100), and one row per month.
-| Second report in the dropdown: Q4 - Leave "Average - Four Month" (leaves per person per month, total, average).
-| Administrator only, like the rest of the Qcircle menu.
-*/
 class Notification extends CI_Controller
 {
 	public function __construct()
@@ -25,12 +17,10 @@ class Notification extends CI_Controller
 		$this->load->model('Notification_Reports_Model', 'nr');
 	}
 
-	// URL: notification/<report>?from=YYYY-MM&to=YYYY-MM  (e.g. notification/schedule)
 	public function index($report = NULL)
 	{
 		date_default_timezone_set('Asia/Calcutta');
 
-		// Which report: the dropdown in front of the month filter.
 		$reports = self::reports();
 		if($report === NULL)
 		{
@@ -41,8 +31,6 @@ class Notification extends CI_Controller
 			$report = 'stakeholder';
 		}
 
-		// Months to report on: ?from=YYYY-MM&to=YYYY-MM. Only "from" given = that one month.
-		// Default: the current month (New Customers - One Month), the last four months (Average - Four Month).
 		$from = $this->valid_month($this->input->get('from'));
 		$to = $this->valid_month($this->input->get('to'));
 		$defaults = self::default_months();
@@ -86,7 +74,6 @@ class Notification extends CI_Controller
 		}
 		else
 		{
-			// Every other report: cards + tables built by the method named after the report key.
 			$data['generic'] = $this->plain($this->{'r_' . str_replace('-', '_', $report)}($data['months'], substr($start, 0, 10), substr($end, 0, 10)), $data['months']);
 		}
 
@@ -96,7 +83,6 @@ class Notification extends CI_Controller
 		$this->load->view('main_content', $data);
 	}
 
-	// Reports listed in the dropdown (Excel sheet names).
 	public static function reports()
 	{
 		return array(
@@ -127,7 +113,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Months shown when no month is picked: from the report name in the sheet ("Six Month", "Three Month", ...).
 	public static function default_months()
 	{
 		return array(
@@ -138,7 +123,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Q1 - Stakeholder: customers before the first month, new in the range, increase, one row per month.
 	private function new_customers(&$data, $start, $end)
 	{
 		$before = $this->report->count_before($start);
@@ -146,7 +130,7 @@ class Notification extends CI_Controller
 		$data['before'] = $before;
 		$data['new'] = $new;
 		$data['total'] = $before + $new;
-		$data['growth'] = ($before > 0) ? round($new / $before * 100, 2) : NULL; // NULL: nothing to compare with
+		$data['growth'] = ($before > 0) ? round($new / $before * 100, 2) : NULL;
 
 		$trend = array();
 		foreach($data['months'] as $m)
@@ -164,7 +148,6 @@ class Notification extends CI_Controller
 		$data['trend'] = $trend;
 	}
 
-	// Q4 - Leave "Average - Four Month": leaves of every person in each selected month, total and average per month.
 	private function leave_average(&$data, $start, $end)
 	{
 		$counts = array();
@@ -206,7 +189,6 @@ class Notification extends CI_Controller
 		$data['person_average'] = count($people) ? round($grand / $month_count / count($people), 2) : 0;
 	}
 
-	// Each month between $start and $end: ym, label, start, end.
 	private function months($start, $end)
 	{
 		$months = array();
@@ -218,7 +200,6 @@ class Notification extends CI_Controller
 		return $months;
 	}
 
-	/* ---------- Report builders (one per report key, "r_" + key). Each returns cards + tables for the view. ---------- */
 
 	private function card($label, $value, $sub = '')
 	{
@@ -235,7 +216,6 @@ class Notification extends CI_Controller
 		return ($whole > 0) ? number_format($part / $whole * 100, 2) . ' %' : '—';
 	}
 
-	// Rows (label, ym, $field) -> table: label | one column per month | Total.
 	private function pivot($title, $label_head, $rows, $months, $field, $decimals = 0, $extra = NULL)
 	{
 		$by = array();
@@ -274,7 +254,6 @@ class Notification extends CI_Controller
 		return array('title' => $title, 'head' => $head, 'rows' => $out, 'foot' => $foot, 'left' => 1, 'grand' => $grand, 'months' => TRUE);
 	}
 
-	// Rows (ym, ...) -> one row per month.
 	private function by_month($rows, $months)
 	{
 		$by = array();
@@ -297,27 +276,22 @@ class Notification extends CI_Controller
 		return array($prev_start, substr($last['start'], 0, 10), date('M Y', strtotime($prev_start)));
 	}
 
-	// Q5 - Task: "Task Completed - Six Month".
 	private function r_task($months, $s, $e)
 	{
 		return $this->completed_only($this->completed_report('Task', 'Personnel', $this->nr->task($s, $e), $months), $months);
 	}
 
-	// Q6 - Schedule: "Task Completed - Three Month".
 	private function r_schedule($months, $s, $e)
 	{
 		return $this->completed_only($this->completed_report('Schedule', 'Personnel', $this->nr->schedule($s, $e), $months), $months);
 	}
 
-	// Task / Schedule show only the "Completed – per Personnel" table (Personnel | Total | Completed %).
 	private function completed_only($r, $months)
 	{
 		$r['tables'] = array($r['tables'][0]);
 		return $r;
 	}
 
-	// Short layout used by every report: no button, note, cards or table headings,
-	// and no month columns in tables that have one column per month ('months' => TRUE).
 	private function plain($r, $months)
 	{
 		$r['plain'] = TRUE;
@@ -332,7 +306,6 @@ class Notification extends CI_Controller
 				foreach($t['rows'] as $i => $row) array_splice($t['rows'][$i], 1, $cut);
 				if(!empty($t['foot'])) array_splice($t['foot'], 1, $cut);
 			}
-			// Columns asked to be hidden by name (e.g. 'drop' => array('Total')).
 			if(!empty($t['drop']))
 			{
 				foreach(array_reverse(array_keys(array_intersect($t['head'], $t['drop']))) as $ci)
@@ -356,7 +329,6 @@ class Notification extends CI_Controller
 			$dones[$r['label']] = (isset($dones[$r['label']]) ? $dones[$r['label']] : 0) + $r['done'];
 			$all += $r['total']; $done += $r['done'];
 		}
-		// Total = tasks assigned to the personnel; Completed % = completed ÷ assigned × 100.
 		$completed = $this->pivot("Completed – per $who", $who, $rows, $months, 'total', 0, array('head' => 'Completed %', 'value' => function ($label, $total) use ($dones, $done) {
 			return $this->pct(($label === NULL) ? $done : $dones[$label], $total);
 		}));
@@ -373,11 +345,9 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Q9 - Expense I / Q10 - Expense II: "Head Split - Three Month".
 	private function r_expense_i($months, $s, $e) { return $this->head_split(1, $months, $s, $e); }
 	private function r_expense_ii($months, $s, $e) { return $this->head_split(2, $months, $s, $e); }
 
-	// Every Head from the Expense Head file gets a row: Heads with no expense in the months show 0.
 	private function all_heads($rows, $sub, $months)
 	{
 		$have = array_flip(array_column($rows, 'label'));
@@ -397,7 +367,6 @@ class Notification extends CI_Controller
 		arsort($head_totals);
 		$top = $head_totals ? key($head_totals) : '—';
 		$share = array('head' => 'Share', 'value' => function ($label, $total) use ($grand) { return $this->pct($total, $grand); });
-		// Head I table (no Total column). Clicking a Head I opens its Head II rows (Head II | Share).
 		$heads = $this->pivot('Head I', 'Head I', $this->all_heads($rows, FALSE, $months), $months, 'amount', 2, $share);
 		$heads['drop'] = array('Total');
 		$subs = array();
@@ -425,7 +394,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Q11 - Income: "Product Wise - Vertical Wise - Increase - One Month - Customer Amount Wise - Six Month".
 	private function r_income($months, $s, $e)
 	{
 		list($ls, $le, $llabel) = $this->last_month($months);
@@ -433,15 +401,12 @@ class Notification extends CI_Controller
 		$last = 0; $prev = 0; $grand = 0;
 		foreach($this->nr->income($ls, $le, 'vertical') as $r) $last += $r['amount'];
 		foreach($this->nr->income($ps, $pe, 'vertical') as $r) $prev += $r['amount'];
-		// Increase over the selected months (see growth_table). Data is read from the month before the first selected month,
-		// so a single selected month can be compared with the month before.
 		$first = reset($months);
 		$ps0 = date('Y-m-01', strtotime($first['start'] . ' -1 month'));
 		$product = $this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months);
 		$vertical = $this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($this->nr->income($ps0, $e, 'vertical')), $months);
 		$vertical['grand'] = 0;
 		foreach($this->nr->income($s, $e, 'vertical') as $r) $vertical['grand'] += $r['amount'];
-		// Customer Amount Wise: Amount of the selected months + the same Increase.
 		$cust = array();
 		foreach($this->nr->income_customers_monthly($ps0, $e) as $r)
 		{
@@ -466,7 +431,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Rows (label, ym, amount) -> array(label => array('left' => array(label), 'ym' => array(ym => amount))).
 	private function keyed($rows)
 	{
 		$out = array();
@@ -479,9 +443,6 @@ class Notification extends CI_Controller
 		return $out;
 	}
 
-	// Increase table: left columns | (Amount) | Increase %, over the selected months:
-	// first selected month -> last selected month (one month selected: that month vs the month before).
-	// $amount: column name of the range amount (TRUE = 'Amount'). $signed: amounts can be negative (Profit), base taken as abs().
 	private function growth_table($title, $left_heads, $items, $months, $amount = FALSE, $signed = FALSE)
 	{
 		$cell = function ($cur, $prev) use ($signed) {
@@ -500,7 +461,7 @@ class Notification extends CI_Controller
 		{
 			$in_range = 0; $seen = FALSE;
 			foreach($months as $m) if(isset($it['ym'][$m['ym']])) { $in_range += $it['ym'][$m['ym']]; $seen = TRUE; }
-			if($signed ? !$seen : ($in_range <= 0)) continue; // only what has entries in the selected months
+			if($signed ? !$seen : ($in_range <= 0)) continue;
 			$row = $it['left'];
 			if($amount) { $row[] = $this->n($in_range, 2); $grand += $in_range; }
 			$f = isset($it['ym'][$from]) ? $it['ym'][$from] : 0;
@@ -515,7 +476,6 @@ class Notification extends CI_Controller
 		return array('title' => $title, 'head' => $head, 'rows' => $rows, 'foot' => $foot, 'left' => count($left_heads));
 	}
 
-	// Q12 - Profit: "Product Wise - Vertical Wise - Increase - One Month".
 	private function r_profit($months, $s, $e)
 	{
 		$sum = function ($rows) {
@@ -536,7 +496,6 @@ class Notification extends CI_Controller
 		foreach($sum($this->nr->profit_verticals($ls, $le)) as $r) $tl += $r[0] - $r[1] - $r[2];
 		foreach($sum($this->nr->profit_verticals($ps, $pe)) as $r) $tp += $r[0] - $r[1] - $r[2];
 		$profit = $t[0] - $t[1] - $t[2];
-		// Vertical / Product Wise: Profit of the selected months + Increase (same rule as Income: first -> last selected month).
 		$first = reset($months);
 		$ps0 = date('Y-m-01', strtotime($first['start'] . ' -1 month'));
 		$vert = array();
@@ -556,7 +515,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Q14 - Inventory I: "Product Wise - Three Month".
 	private function r_inventory_i($months, $s, $e)
 	{
 		$rows = $this->nr->inventory($s, $e);
@@ -587,7 +545,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Q16 - Feedback: "Vertical Wise - Average - Three Month".
 	private function r_feedback($months, $s, $e)
 	{
 		$rows = $this->nr->feedback($s, $e);
@@ -622,15 +579,11 @@ class Notification extends CI_Controller
 				$this->card('Verticals', count($by), 'with feedback'),
 				$this->card('Months', count($months), ''),
 			),
-			'tables' => array(array('title' => 'Vertical Wise – Average', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE, 'drop' => array('Feedbacks'))), // Vertical | Average only
+			'tables' => array(array('title' => 'Vertical Wise – Average', 'head' => $head, 'rows' => $out, 'foot' => NULL, 'left' => 1, 'months' => TRUE, 'drop' => array('Feedbacks'))),
 			'note' => 'Same feedback the Feedback module averages, month by feedback date.',
 		);
 	}
 
-	// QA1 - Patient Appointment: share of the patients each Doctor saw, against the Doctors present that day.
-	// Every day: present = 7 Doctors − Doctors on leave (Leave, published). One Doctor should see
-	// that day's patients ÷ present. Expected = sum of that over the days the Doctor was not on leave.
-	// % = patients seen ÷ expected × 100 (e.g. 100 patients, 2 on leave -> 5 present -> 20 each; saw 10 -> 50 %).
 	const DOCTOR_STAFF = 7;
 
 	private function r_patient_appointment($months, $s, $e)
@@ -669,7 +622,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA6 - Dilation: "Dilation - Time - Exceed Limit - Number - Three Month".
 	private function r_dilation($months, $s, $e)
 	{
 		$limit = (int) $this->input->get('limit');
@@ -701,13 +653,11 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA10 - Diagnostic Test: "Diagnostic Test Wise - Six Month".
 	private function r_diagnostic_test($months, $s, $e)
 	{
 		return $this->test_report('Diagnostic Test', $this->nr->tests('diagnostic', $s, $e), $months);
 	}
 
-	// QA11 - Blood Collection: "Number - Four Month".
 	private function r_blood_collection($months, $s, $e)
 	{
 		return $this->test_report('Blood Collection', $this->nr->tests('blood', $s, $e), $months);
@@ -731,7 +681,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA12 - Diagnosis - Referral: "Diagnosis Wise - Six Month".
 	private function r_diagnosis_referral($months, $s, $e)
 	{
 		$t = $this->pivot('Diagnosis Wise – Number', 'Diagnosis', $this->nr->referrals($s, $e), $months, 'number');
@@ -747,7 +696,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA13 - Optical Lens / QA14 - Optical Frame: "Product Wise".
 	private function r_optical_lens($months, $s, $e) { return $this->product_wise('Optical Lens', $this->nr->pa_products('lens', $s, $e), $months); }
 	private function r_optical_frame($months, $s, $e) { return $this->product_wise('Optical Frame', $this->nr->pa_products('frame', $s, $e), $months); }
 
@@ -778,7 +726,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA15 - Optical Delivery: "Delivery - Days - Average - Three Month - Conversion - One Month".
 	private function r_optical_delivery($months, $s, $e)
 	{
 		$by = $this->by_month($this->nr->deliveries($s, $e), $months);
@@ -804,7 +751,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA16 - Counselling: "Product Wise - Doctor Wise - Surgery Wise - Three Month - Conversion - One Month".
 	private function r_counselling($months, $s, $e)
 	{
 		$product = $this->pivot('Product Wise', 'Product', $this->nr->counselling($s, $e, 'product'), $months, 'number');
@@ -824,7 +770,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QA18 - Pharmacy: "Product Wise - Four Month - Conversion - One Month".
 	private function r_pharmacy($months, $s, $e)
 	{
 		$rows = $this->nr->pa_products('pharmacy', $s, $e);
@@ -845,7 +790,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QB1 - Order: "Product Wise - Subscription Percentage - Retail Percentage - Three Month".
 	private function r_order($months, $s, $e)
 	{
 		$out = array(); $n = 0; $sub = 0; $q = 0; $a = 0;
@@ -868,7 +812,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QC1 - Profit: "Company Wise - Engagement Days - Total Profit - Six Month".
 	private function r_space_profit($months, $s, $e)
 	{
 		$out = array(); $n = 0; $p = 0; $inv = 0; $days = 0;
@@ -890,7 +833,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// QD1 - Preference: "Location Wise - Six Month".
 	private function r_preference($months, $s, $e)
 	{
 		$rows = $this->nr->preferences($s, $e);
@@ -912,7 +854,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Master 1 - Product: "Order Levels Hit Vertical Wise - One Month".
 	private function r_product($months, $s, $e)
 	{
 		$hit = array(); $by = array(); $all = 0;
@@ -947,7 +888,6 @@ class Notification extends CI_Controller
 		);
 	}
 
-	// Old address /new-customers?report=... (before the page was renamed): send to the new address.
 	public function legacy()
 	{
 		$old = array('new-customers' => 'stakeholder', 'leave-average' => 'leave');
@@ -964,7 +904,6 @@ class Notification extends CI_Controller
 		redirect(base_url('notification/' . $report) . ($query ? '?' . http_build_query($query) : ''), 'location', 301);
 	}
 
-	// "YYYY-MM" or NULL.
 	private function valid_month($value)
 	{
 		return (is_string($value) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $value)) ? $value : NULL;

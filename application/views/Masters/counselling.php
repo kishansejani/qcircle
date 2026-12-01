@@ -199,11 +199,11 @@
                                                     <th>Date II</th>   
                                                     <th>Time</th>   
                                                     <th>Doctor</th> 
-                                                    <?php if(rule_can_view('7')) { // Conversion: View "7" (QA16 - Counselling) ?><th>Conversion</th><?php } ?>
+                                                    <?php if(rule_can_view('7')) { ?><th>Conversion</th><?php } ?>
                                                     <th>Rate</th> 
                                                     <th>Accept</th>  
                                                     <th>Edit</th>  
-                                                    <?php if(rule_can_view('Administrator')) { // Delete: View "Administrator" (QA16 - Counselling) ?><th>Delete</th><?php } ?>
+                                                    <?php if(rule_can_view('Administrator')) { ?><th>Delete</th><?php } ?>
                                                     <!-- <th>Remarks</th> -->
                                                     <!-- <th>Status</th> -->
                                                     <!-- <th class="text-center">Action</th> -->

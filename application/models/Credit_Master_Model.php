@@ -70,7 +70,6 @@ class Credit_Master_Model extends CI_Model {
 		return $this->db->count_all_results();
 	}
 
-	// Q2 - Credit: the Administrator and the Credit employees see every credit, everyone else only their own.
 	private function scope($prefix)
 	{
 		if( ! can_see_all_credits())
@@ -79,7 +78,6 @@ class Credit_Master_Model extends CI_Model {
 		}
 	}
 
-	// Sortable database column for each list column, in the order the list shows them (see Credit_Master::ajax_list).
 	private function sort_columns()
 	{
 		$column = array('s.s_name','s.s_code','v.v_name','c.cm_amount','c.cm_p_mode','c.add_date');

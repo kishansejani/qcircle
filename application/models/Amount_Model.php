@@ -15,7 +15,6 @@ class Amount_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 		 
-		// Same order as the list columns (QC1 - Profit); Feedback is a column for the Administrator only.
 		$column = array('t.add_date','sh.s_name','sh.s_code','l.p_name','t.s_amount_1_cust','t.s_amount_1_comp','t.s_id','t.s_id','t.s_amount_2_comp','t.s_id','t.s_date_2','t.s_presentation');
 		if(rule_can_view('Administrator')) $column[] = 't.s_feedback';
 		$column[] = 't.s_id';	
@@ -109,7 +108,6 @@ class Amount_Model extends CI_Model {
 		return $this->db->insert_id();
 	}
 
-	// Income entry written by Amount::ajax_add for this record (vertical SE).
 	public function update_income($s_id, $data)
 	{
 		$this->db->where('im_vertical_short_code', "SE");

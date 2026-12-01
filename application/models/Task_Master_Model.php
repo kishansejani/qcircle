@@ -116,7 +116,6 @@ class Task_Master_Model extends CI_Model {
 		return $this->db->count_all_results(); 
 		
 	}
-	// Sort column of every visible list column, same order as Task_Master::ajax_list (Q5 - Task).
 	private function sort_columns()
 	{
 		$column = array();

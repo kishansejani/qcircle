@@ -59,7 +59,6 @@ function add_data()
     $('#p_img').attr('disabled', false);
 }
 
-// QC1 - Profit, Edit: own record (Amount I [Customer], Date II); the Administrator also Amount I [Company], Amount II [Company], Company, Presentation.
 function edit_data(id)
 {
     save_method = 'update';

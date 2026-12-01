@@ -38,7 +38,6 @@ class Optical_Lens extends CI_Controller
             $row[] = date("d-m-Y", strtotime($category->pa_date));   
             $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';
             $row[] = html_escape($category->s_code);
-            // Contact: View "5" (QA13 - Optical Lens).
             if(rule_can_view('5'))
             {
                 $row[] = "+".html_escape($category->phonecode)." ".html_escape($category->s_mobile1);
@@ -48,7 +47,6 @@ class Optical_Lens extends CI_Controller
             $row[] = html_escape($category->p_ol_lens_kind);
             $row[] = html_escape($category->p_ol_p_amount);
 
-            // Edit: only when the user may change at least one field (QA13 - Optical Lens).
             $row[] = in_array(TRUE, $this->lens_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
 
             $data[] = $row;
@@ -70,14 +68,6 @@ class Optical_Lens extends CI_Controller
         echo json_encode($data);
     } 
 
-    /*
-    | QA13 - Optical Lens: what the logged-in user may change on one appointment's lens entry.
-    | The entry is "added" once somebody saved it (p_ol_id = that user, its owner); before that the Add row applies.
-    |   Product      : Add "5", Edit "5"
-    |   Quantity     : Add "User", Edit "All" (own entry; the Administrator any)
-    |   Presentation : Add "Administrator", Edit "Administrator"
-    | Date, Name, Identification, Contact, Lens [Manufacturer], Lens [Kind], Rate, Amount: "Application".
-    */
     private function lens_access($pa)
     {
         $added = !empty($pa->p_ol_id);
@@ -115,7 +105,6 @@ class Optical_Lens extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        // QA13 - Optical Lens: checked on the server; fields the user may not change keep their saved value.
         $pa = $this->category->get_by_id((int) $this->input->post('pa_id'));
         if(!$pa || !in_array(TRUE, $this->lens_access($pa), TRUE))
         {
@@ -160,19 +149,15 @@ class Optical_Lens extends CI_Controller
             $presentation_get = $presentation;
         } 
 
-        // Product "5"; Lens [Manufacturer] / [Kind] go with the Product (the products table holds no lens details).
         $p_ol_p_id = $access['product'] ? $this->input->post('p_ol_p_id') : $pa->p_ol_p_id;
         $p_ol_lens_manu = $access['product'] ? $this->input->post('p_ol_lens_manu') : $pa->p_ol_lens_manu;
         $p_ol_lens_kind = $access['product'] ? $this->input->post('p_ol_lens_kind') : $pa->p_ol_lens_kind;
-        // Quantity: Add "User", Edit "All".
         $p_ol_p_qty = $access['qty'] ? $this->input->post('p_ol_p_qty') : $pa->p_ol_p_qty;
-        // Rate: "Application [Optical - Lens: Product]"; Amount: "Application" (Quantity x Rate, as the form works it out).
         $product = $this->category->get_product_data((int) $p_ol_p_id);
         $p_ol_p_rate = $product ? $product->p_price : $pa->p_ol_p_rate;
         $p_ol_p_gst = $product ? $product->p_gst : $pa->p_ol_p_gst;
         $p_ol_p_amount = number_format((float) $p_ol_p_qty * (float) $p_ol_p_rate, 2, '.', '');
 
-        // Lock (client's "Application - Lock"): all data must be pinned - every field this user fills is required.
         $final_presentation = $access['presentation'] ? $presentation_get : $pa->p_ol_presentation;
         $pinned = array();
         if($access['product'])
@@ -193,7 +178,7 @@ class Optical_Lens extends CI_Controller
         }
 
         $data = array(
-            'p_ol_presentation' => $final_presentation, // Presentation: "Administrator"
+            'p_ol_presentation' => $final_presentation,
             // 'p_ol_contact_i' => $this->input->post('p_ol_contact_i'),
             'p_ol_p_id' => $p_ol_p_id,
             'p_ol_lens_manu' => $p_ol_lens_manu,
@@ -202,7 +187,7 @@ class Optical_Lens extends CI_Controller
             'p_ol_p_gst' => $p_ol_p_gst,
             'p_ol_p_qty' => $p_ol_p_qty,
             'p_ol_p_amount' => $p_ol_p_amount,
-            'p_ol_id' => !empty($pa->p_ol_id) ? $pa->p_ol_id : $this->session->userdata('user_id'), // the user who added the entry stays its owner
+            'p_ol_id' => !empty($pa->p_ol_id) ? $pa->p_ol_id : $this->session->userdata('user_id'),
             'p_ol_date' => date("Y-m-d H:i:s"),
         );
         $this->category->update(array('pa_id' => (int) $pa->pa_id), $data);
@@ -310,7 +295,6 @@ class Optical_Lens extends CI_Controller
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">';
             $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . html_escape($quality_services_info->s_code) . '</td></tr>';
 
-            // Contact: View "5" (QA13 - Optical Lens).
             if(rule_can_view('5'))
                 $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->s_name) . '</td><th>Contact</th><td>:</td><td>' . $contact_1 . '</td></tr>';
             else

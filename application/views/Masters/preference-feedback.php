@@ -63,7 +63,7 @@
             <?php //echo form_input(array("name"=>"t_personnel", "id"=>"t_personnel", "class"=>"form-control", "required"=>"required", "tabindex"=>"8"));?>
             <?php echo form_dropdown('t_personnel', array('' => 'Select', '0' => '0', '1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5', '6' => '6', '7' => '7', '8' => '8', '9' => '9', '10' => '10', '11' => '11', '12' => '12', '13' => '13', '14' => '14', '15' => '15', '16' => '16', '17' => '17', '18' => '18', '19' => '19', '20' => '20'), '', 'class="form-control" required id="t_personnel" tabindex="8"'); ?>
         </div>   
-<?php if(rule_can_change('Administrator')) { /* QD1 - Preference: Amount, Presentation - Add / Edit "Administrator" */ ?>
+<?php if(rule_can_change('Administrator')) { ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-1 mr-1">
             <?php echo form_label('Amount', 't_amount'); ?>
             <?php echo form_input(array("name"=>"t_amount", "id"=>"t_amount", "class"=>"form-control", "required"=>"required", "tabindex"=>"9", "data-parsley-type"=>"digits"))?> 
@@ -155,7 +155,7 @@
                                                     <th>Presentation</th>  
                                                     <th>Personnel</th>  
                                                     <th>Amount</th>   
-<?php if(rule_can_view('Administrator')) { /* QD1 - Preference: Feedback - View "Administrator" */ ?>
+<?php if(rule_can_view('Administrator')) { ?>
                                                     <th>Feedback</th>   
 <?php } ?>
                                                     <th>Action</th>  

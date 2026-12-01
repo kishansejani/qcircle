@@ -155,8 +155,8 @@
                                                     <th>Amount</th>  
                                                     <th>Accept</th>  
                                                     <th>Delivery II</th>  
-                                                    <?php if(rule_can_view('Administrator')) { // Feedback: View "Administrator" (QA18 - Pharmacy) ?><th>Feedback</th><?php } ?>
-                                                    <?php if(rule_can_view('5')) { // Conversion: View "5" (QA18 - Pharmacy) ?><th>Conversion</th><?php } ?>
+                                                    <?php if(rule_can_view('Administrator')) { ?><th>Feedback</th><?php } ?>
+                                                    <?php if(rule_can_view('5')) { ?><th>Conversion</th><?php } ?>
                                                     <th>Edit</th>  
                                                 </tr>
                                             </thead>

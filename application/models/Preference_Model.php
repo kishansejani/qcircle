@@ -17,7 +17,6 @@ class Preference_Model extends CI_Model {
 
 		 
 			// $column = array('t.add_date','sh.s_name','l.l_name','t.t_date_1','t.t_date_2','f.f_name','d.d_name','c.c_name', 's.s_name', 't.t_present','t.t_personnel','t.t_amount','t.t_quantity','t.t_id');	
-			// Same order as the list columns (QD1 - Preference); Feedback is a column for the Administrator only.
 			$column = array('t.add_date','sh.s_name','sh.s_code','l.p_name','t.t_date_1','t.t_date_2','t.t_present','t.t_personnel','t.t_amount');
 			if(rule_can_view('Administrator')) $column[] = 't.t_feedback';
 			$column[] = 't.t_id';	
@@ -126,7 +125,6 @@ class Preference_Model extends CI_Model {
 		$this->db->where('t_id', $id);
 		$this->db->delete($this->table);
 	}
-	// Income entry written by Preference::ajax_add for this record (vertical TL).
 	public function update_income($t_id, $data)
 	{
 		$this->db->where('im_vertical_short_code', "TL");

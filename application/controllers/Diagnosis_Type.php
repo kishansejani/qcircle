@@ -55,7 +55,7 @@ class Diagnosis_Type extends CI_Controller
 
     public function ajax_add()
     {        
-        require_fields(array('d_name' => 'Name')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('d_name' => 'Name'));
         date_default_timezone_set('Asia/Calcutta');
         $d_name = ucwords(strtolower($this->input->post('d_name')));
         $fetch_details = "";
@@ -95,7 +95,7 @@ class Diagnosis_Type extends CI_Controller
 
     public function ajax_update()
     {
-        require_fields(array('name' => 'Name')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('name' => 'Name'));
         $user_id = $this->session->userdata('user_id');
         $id = $this->input->post('d_id');
         $d_name = ucwords(strtolower($this->input->post('name')));

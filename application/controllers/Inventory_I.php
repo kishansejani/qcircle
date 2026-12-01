@@ -12,7 +12,6 @@ class Inventory_I extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Inventory_I_Model');
         $this->load->model('Inventory_I_Model','inventory_i'); 
-        // Q14 - Inventory I: every column is viewed by employees 5, 6, 7 (and the Administrator); nobody else opens it.
         if(!rule_can_view('5 - 6 - 7'))
         {
             show_error('You are not allowed to open Inventory I.', 403, 'Access denied');

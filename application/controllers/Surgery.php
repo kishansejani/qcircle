@@ -12,22 +12,14 @@ class Surgery extends CI_Controller
         $this->load->helper('url'); 
         $this->load->model('Surgery_Model');
         $this->load->model('Surgery_Model','category');
-        // QA17 - Surgery: every View cell is "7" (the Administrator views everything).
-        // The patient's surgery feedback (also sent from the Counselling page) is not in the sheet and stays open.
         if($this->router->fetch_method() !== 'feedback' && !rule_can_view('7'))
         {
             show_error('You are not allowed to open Surgery.', 403, 'Access denied');
         }
     }
 
-    /*
-    | QA17 - Surgery: Accessory, Washroom, Gown, Cap, Sock, Verification are added by "2" (before the surgery
-    | checklist is first saved, sy_update_date empty) and edited by "7" afterwards.
-    | Date ... Arthritis (incl. Consent): "Application [Counselling: ...]", never changed here.
-    */
     private function sy_access($cg)
     {
-        // Client answer (Access Control Q1): only 0007 (and the Administrator, view) opens Surgery, so 0007 also adds.
         $rule = '7';
         $access = array();
         foreach(array('sy_accessory','sy_washroom','sy_gown','sy_cap','sy_sock','sy_verification') as $field)
@@ -98,7 +90,6 @@ class Surgery extends CI_Controller
             } 
 
 
-            // Edit: on the surgery date, only for a user who may change the checklist (QA17 - Surgery).
             $row[] = in_array(TRUE, $this->sy_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->cg_id."'".')" class="'.$div_status_sub.' edit_btn"><i class="bx bx-edit"></i></a>' : '';
 
             $data[] = $row;
@@ -123,18 +114,15 @@ class Surgery extends CI_Controller
     {        
         date_default_timezone_set('Asia/Calcutta');
 
-        // QA17 - Surgery: checklist fields per their Add "2" / Edit "7" rule; Consent is "Application" (never from the form).
         $cg = $this->category->get_by_id((int) $this->input->post('cg_id'));
         if(!$cg || !in_array(TRUE, $this->sy_access($cg), TRUE))
         {
             deny_json('You are not allowed to change this surgery.');
         }
-        // Lock: only an accepted counselling is transferred to Surgery.
         if($cg->cg_accept != 'Yes')
         {
             deny_json('This counselling is not accepted yet.');
         }
-        // Lock (client's "Application - Lock"): all data must be pinned - every checklist field this user fills is required.
         $labels = array('sy_accessory' => 'Accessory', 'sy_washroom' => 'Washroom', 'sy_gown' => 'Gown', 'sy_cap' => 'Cap', 'sy_sock' => 'Sock', 'sy_verification' => 'Verification');
         $data = array();
         foreach($this->sy_access($cg) as $field => $allowed)
@@ -163,12 +151,11 @@ class Surgery extends CI_Controller
         {
             deny_json('You are not allowed to change this surgery.');
         }
-        // Lock: only an accepted counselling is transferred to Surgery.
         if($data['cg_data']->cg_accept != 'Yes')
         {
             deny_json('This counselling is not accepted yet.');
         }
-        $data['access'] = $this->sy_access($data['cg_data']); // QA17 - Surgery
+        $data['access'] = $this->sy_access($data['cg_data']);
         $data['cg_id'] =  $data['cg_data']->cg_id;
         $data['cg_qp_id'] =  $data['cg_data']->cg_qp_id;   
 

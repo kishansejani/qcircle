@@ -273,14 +273,12 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
     }
 </style>
 
-<!-- Floating Theme Settings Button -->
 <button type="button" id="qc-theme-fab" class="qc-ts-ignore" title="Theme & Color Settings" aria-label="Theme Settings">
     <i class="bx bx-cog qc-ts-ignore"></i>
 </button>
 
 <div id="qc-theme-backdrop"></div>
 
-<!-- Slide-Out Theme Settings Drawer -->
 <aside id="qc-theme-drawer" data-initial="<?php echo $ts_json; ?>">
     <div class="qc-ts-header">
         <h5 class="qc-ts-ignore"><i class="bx bx-palette mr-1"></i> System Theme Settings</h5>
@@ -294,7 +292,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             <button type="button" class="qc-ts-preset-btn qc-ts-ignore" data-preset="classic">Classic Blue</button>
         </div>
 
-        <!-- 1. Typography & Font -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">1. Font &amp; Typography <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -359,7 +356,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             </div>
         </div>
 
-        <!-- 2. Background & Card Colors -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">2. Background &amp; Card Colors <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -401,7 +397,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             </div>
         </div>
 
-        <!-- 3. Navbar & Dropdown Colors -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">3. Navbar &amp; Dropdown Colors <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -478,7 +473,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             </div>
         </div>
 
-        <!-- 4. Heading Colors -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">4. Page &amp; Card Headings <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -499,7 +493,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             </div>
         </div>
 
-        <!-- 5. Table Colors -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">5. Table Colors <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -562,7 +555,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             </div>
         </div>
 
-        <!-- 6. Buttons, Switches & Accents -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">6. Buttons, Switches &amp; Accents <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -604,7 +596,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             </div>
         </div>
 
-        <!-- 7. Modal Colors -->
         <div class="qc-ts-section">
             <div class="qc-ts-section-title">7. Modal Colors <span>&#9662;</span></div>
             <div class="qc-ts-section-content">
@@ -899,7 +890,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
 
     syncInputs(current);
 
-    // Restore saved FAB position if user dragged it previously
     (function () {
         try {
             var savedPos = JSON.parse(localStorage.getItem('qc_theme_fab_pos') || 'null');
@@ -914,7 +904,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         } catch (e) {}
     })();
 
-    // Draggable FAB (mouse + touch) while preserving click to open drawer
     var isDragging = false;
     var hasDragged = false;
     var dragStartX = 0, dragStartY = 0, fabStartLeft = 0, fabStartTop = 0;
@@ -995,7 +984,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
     closeBtn.addEventListener('click', closeDrawer);
     backdrop.addEventListener('click', closeDrawer);
 
-    // Collapsible sections
     drawer.querySelectorAll('.qc-ts-section-title').forEach(function (title) {
         title.addEventListener('click', function () {
             var content = title.nextElementSibling;
@@ -1003,7 +991,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         });
     });
 
-    // Live preview on any input change
     drawer.querySelectorAll('[data-key]').forEach(function (el) {
         var evt = (el.tagName === 'SELECT' || el.type === 'number') ? 'change' : 'input';
         el.addEventListener(evt, function () {
@@ -1017,7 +1004,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         });
     });
 
-    // Presets
     drawer.querySelectorAll('[data-preset]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var name = btn.getAttribute('data-preset');
@@ -1029,7 +1015,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         });
     });
 
-    // Save to server
     saveBtn.addEventListener('click', function () {
         saveBtn.disabled = true;
         saveBtn.textContent = 'Saving...';
@@ -1059,7 +1044,6 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         });
     });
 
-    // Reset to default
     resetBtn.addEventListener('click', function () {
         resetBtn.disabled = true;
         current = Object.assign({}, presets.luxury);

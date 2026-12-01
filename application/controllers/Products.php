@@ -12,8 +12,6 @@ class Products extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Products_Model');
         $this->load->model('Products_Model','category'); 
-        // Master 1 - Product: every field (Name, Unit, Rate, Delete, Status, Vertical, Good Service Tax, Order) is Add / Edit / View "Administrator".
-        // Nobody else opens the page or calls its endpoints (product dropdowns elsewhere come from the Common model).
         if(!is_admin_user())
         {
             show_error('You are not allowed to open Product.', 403, 'Access denied');
@@ -68,7 +66,7 @@ class Products extends CI_Controller
 
     public function ajax_add()
     {        
-        require_fields(array('v_id' => 'Vertical', 'p_name' => 'Name', 'p_price' => 'Rate', 'p_gst' => 'GST', 'p_unit' => 'Unit', 'p_qty' => 'Order', 'p_price2' => 'Personnel Rate')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('v_id' => 'Vertical', 'p_name' => 'Name', 'p_price' => 'Rate', 'p_gst' => 'GST', 'p_unit' => 'Unit', 'p_qty' => 'Order', 'p_price2' => 'Personnel Rate'));
         date_default_timezone_set('Asia/Calcutta');
         $p_name = ucwords(strtolower($this->input->post('p_name')));
         $v_id =  $this->input->post('v_id');
@@ -122,7 +120,7 @@ class Products extends CI_Controller
 
     public function ajax_update()
     {
-        require_fields(array('v_id' => 'Vertical', 'p_name' => 'Name', 'p_price' => 'Rate', 'p_gst' => 'GST', 'p_unit' => 'Unit', 'p_qty' => 'Order', 'p_price2' => 'Personnel Rate')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('v_id' => 'Vertical', 'p_name' => 'Name', 'p_price' => 'Rate', 'p_gst' => 'GST', 'p_unit' => 'Unit', 'p_qty' => 'Order', 'p_price2' => 'Personnel Rate'));
         $user_id = $this->session->userdata('user_id');
         $id = $this->input->post('p_id');
         $v_id = $this->input->post('v_id');

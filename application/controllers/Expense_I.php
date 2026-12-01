@@ -12,7 +12,6 @@ class Expense_I extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Expense_I_Model');
         $this->load->model('Expense_I_Model','category');
-        // Q9 - Expense I: every field is viewed by "6 - 7" (and the Administrator).
         if(!rule_can_view('6 - 7'))
         {
             show_error('You are not allowed to open Expense I.', 403, 'Access denied');
@@ -30,7 +29,6 @@ class Expense_I extends CI_Controller
         $data["vertical_array"] = $this->Common->vertical_array(1, 'array'); 
         $data["exp_head_array"] = $this->Common->exp_head_array(1, 'array'); 
         $data["supplier_array"] = $this->Common->supplier_array(1, 'array');
-        // Q9 - Expense I: Vertical ... Amount Add / Edit: 7, Verification Add / Edit: 6, Paid and Delete: Administrator.
         $data['can_edit_record'] = rule_can_change('7 - Administrator');
         $data['can_edit_verification'] = rule_can_change('6 - Administrator');
         $data['can_delete'] = rule_can_change('Administrator');
@@ -48,7 +46,6 @@ class Expense_I extends CI_Controller
             // $row[] = date("d-m-Y", strtotime($category->add_date));   
 
             $em1_id = (int) $category->em1_id;
-            // Q9 - Expense I: Date ... Paid - View: 6 - 7 (checked in the constructor).
             $row[] = '<a type="button" data-id="'.$em1_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.date("d-m-Y", strtotime($category->add_date)).'</a> ';
             $row[] = html_escape($category->v_name);
             $row[] = html_escape($category->eh_name);
@@ -66,7 +63,6 @@ class Expense_I extends CI_Controller
 
             $row[] = html_escape($category->em1_amount);
             $row[] = html_escape($category->em1_verification);
-            // Paid - Add / Edit: Administrator (switch); others see the value.
             if(!rule_can_change('Administrator'))
                 $row[] = html_escape($category->em1_paid);
             elseif($category->em1_paid == 'Yes')
@@ -77,7 +73,6 @@ class Expense_I extends CI_Controller
                 </div>
             </div>';
             elseif($category->em1_verification !== 'Yes')
-            // Lock - Expense I step 3: Paid only after Verification.
             $row[] = '<div class=" disable_div" title="Paid is possible only after Verification.">
                 <div class="square-switch">
                     <input type="checkbox" id="square-switch1'.$em1_id.'" switch="bool" disabled />
@@ -91,7 +86,6 @@ class Expense_I extends CI_Controller
                     <label for="square-switch1'.$em1_id.'" data-off-label="No"></label>
                 </div>
             </div>';
-            // Last column: Edit (7: record fields, 6: Verification), Delete - View / Edit: Administrator.
             if(rule_can_change('7 - Administrator') || rule_can_change('6 - Administrator') || rule_can_change('Administrator'))
             {
                 $action = '';
@@ -148,7 +142,6 @@ class Expense_I extends CI_Controller
         echo json_encode($data);
     }
 
-    // Lock - Expense I step 1: all data except Paid and Verification must be pinned.
     private function step_1_fields()
     {
         return array('em1_p_id' => 'Vertical', 'em1_eh_id' => 'Head I', 'em1_esh_id' => 'Head II', 'em1_s_id' => 'Supplier',
@@ -156,7 +149,6 @@ class Expense_I extends CI_Controller
             'em1_p_mode' => 'Mode', 'em1_exp_date' => 'Expiry', 'em1_bill' => 'Bill');
     }
 
-    // First step-1 field that is empty in $values (form post or saved row), or '' when step 1 is complete.
     private function missing_step_1($values, $skip = array())
     {
         foreach($this->step_1_fields() as $field => $label)
@@ -170,7 +162,6 @@ class Expense_I extends CI_Controller
         return '';
     }
 
-    // Step-1 values posted by the form (Bill is a file, checked separately).
     private function posted_step_1()
     {
         $values = array();
@@ -189,7 +180,6 @@ class Expense_I extends CI_Controller
 
     public function ajax_add()
     {
-        // Q9 - Expense I: Vertical, Head I, Mode, Supplier, Bill, Product, Expiry, Quantity, Rate, Amount - Add: 7.
         if(!rule_can_change('7 - Administrator'))
         {
             deny_json('Only employee 0007 can add Expense I.');
@@ -233,7 +223,6 @@ class Expense_I extends CI_Controller
             'date' => date("Y-m-d"),
             'time' => date("H:i:s"),
         );
-        // Verification - Add: 6 (otherwise the table default "No").
         if(rule_can_change('6 - Administrator') && in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
         {
             $data['em1_verification'] = $this->input->post('em1_verification');
@@ -244,7 +233,6 @@ class Expense_I extends CI_Controller
         die;
     }
 
-    // Q9 - Expense I: values for the Edit form (7: Vertical ... Amount, 6: Verification).
     public function ajax_edit($id)
     {
         if(!rule_can_change('7 - Administrator') && !rule_can_change('6 - Administrator'))
@@ -293,9 +281,7 @@ class Expense_I extends CI_Controller
         {
             deny_json('Record not found.');
         }
-        // Date - Edit: Application (never changed); Paid - Edit: Administrator (paid switch only).
         $data = array();
-        // Lock - Expense I step 1: employee 7 must fill every step-1 field (Bill: a saved Bill or a new file).
         if(rule_can_change('7 - Administrator'))
         {
             $missing = $this->missing_step_1($this->posted_step_1(), array('em1_bill'));
@@ -308,7 +294,6 @@ class Expense_I extends CI_Controller
                 deny_json($missing.' is required.');
             }
         }
-        // Lock - Expense I step 2: Verification is required for employee 6, and only after step 1 is complete.
         if(rule_can_change('6 - Administrator'))
         {
             if(!in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
@@ -327,7 +312,6 @@ class Expense_I extends CI_Controller
                 deny_json('Verification is possible only after all data is filled ('.$missing.' is missing).');
             }
         }
-        // Vertical, Head I, Head II, Mode, Supplier, Bill, Product, Expiry, Quantity, Rate, Amount - Edit: 7.
         if(rule_can_change('7 - Administrator'))
         {
             $data['em1_p_id'] = $this->input->post('em1_p_id');
@@ -346,14 +330,12 @@ class Expense_I extends CI_Controller
             {
                 $data['em1_exp_date'] = $exp_date->format('Y-m-d');
             }
-            // Bill: a new file replaces the old one; no file keeps the old one.
             $em1_bill = $this->upload_bill();
             if($em1_bill != '')
             {
                 $data['em1_bill'] = $em1_bill;
             }
         }
-        // Verification - Edit: 6.
         if(rule_can_change('6 - Administrator') && in_array($this->input->post('em1_verification'), array('Yes', 'No'), TRUE))
         {
             $data['em1_verification'] = $this->input->post('em1_verification');
@@ -366,7 +348,6 @@ class Expense_I extends CI_Controller
         die;
     }
 
-    // Uploads the Bill file(s) of the form; returns the stored file name or "".
     private function upload_bill()
     {
         $this->load->library('upload');
@@ -404,14 +385,12 @@ class Expense_I extends CI_Controller
         return $config;
     }
 
-    // Q9 - Expense I: Paid - Add / Edit: Administrator.
     public function paid($id)
     {
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can mark Expense I as paid.');
         }
-        // Lock - Expense I step 3: Paid only after Verification = Yes.
         $row = $this->category->get_by_id((int) $id);
         if(!$row)
         {
@@ -431,7 +410,6 @@ class Expense_I extends CI_Controller
         die;
     }
 
-    // Q9 - Expense I: Delete - Edit / View: Administrator.
     public function ajax_delete($id)
     {
         if(!rule_can_change('Administrator'))

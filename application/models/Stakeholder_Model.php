@@ -50,7 +50,6 @@ class Stakeholder_Model extends CI_Model {
 		 
 		->or_where('s.s_type !=', "Admin")
 		->like('s.s_pincode', $term)  ;
-		// Good Service Tax is not searchable here: it is visible to Suppliers only (Q1 - Stakeholder).
 		
 		if(isset($_REQUEST['order'])) // here order processing
 		{
@@ -121,7 +120,6 @@ class Stakeholder_Model extends CI_Model {
 		return $this->db->affected_rows();
 	}
 
-	// Next Identification in the numeric sequence (0001, 0002, ...). Non-numeric codes such as "Qcircle" are ignored.
 	public function next_s_code()
 	{
 		$row = $this->db->query("SELECT MAX(CAST(s_code AS UNSIGNED)) AS last_code FROM ". TBL_STAKEHOLDER ." WHERE s_code REGEXP '^[0-9]+$'")->row();

@@ -24,7 +24,7 @@ $(document).ready(function ()
         },
         //Set column definition initialisation properties.
         "columnDefs": [{
-            "targets": [3, -1], // Notes and (Administrator) Delete
+            "targets": [3, -1],
             "orderable": false, //set not orderable            
         }, ],
 
@@ -87,7 +87,6 @@ function edit_data(id)
 
 $('#form').submit(function (e)
 {
-    // Lock - Diagnosis II: all data must be pinned - the Note is required.
     if ($('#pa_d2_details').summernote('isEmpty') || $.trim($('<div>').html($('#pa_d2_details').summernote('code')).text()) === '')
     {
         e.preventDefault();
@@ -153,7 +152,6 @@ $('#form').submit(function (e)
     }
 });
   
-// QA9 - Diagnosis II: Delete (Administrator) clears the Note.
 $(document).on("click", ".delete_btn", function (event) 
 {
     var id = $(this).attr('data-id');

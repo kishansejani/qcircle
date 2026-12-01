@@ -23,6 +23,7 @@
     <link href="<?php echo base_url(); ?>assets/libs/select2/css/select2.min.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/libs/magnific-popup/magnific-popup.css" rel="stylesheet" type="text/css">
     <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css?v=<?php echo @filemtime(FCPATH.'assets/css/themes/quiet-luxury.css'); ?>" id="theme-style" rel="stylesheet" type="text/css" />
+    <link href="<?php echo base_url(); ?>assets/css/responsive.css?v=<?php echo @filemtime(FCPATH.'assets/css/responsive.css'); ?>" rel="stylesheet" type="text/css" />
     <?php $this->load->helper('theme'); echo render_theme_css_vars(); ?>
     <script type="text/javascript">
         var BASEURL = "<?php echo base_url(); ?>";
@@ -39,11 +40,8 @@
                     <span class="logo-lg">
                     <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="54">
                     </span>
-                    </a> 
+                    </a>
                 </div>
-                <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item waves-effect waves-light" data-toggle="collapse" data-target="#topnav-menu-content">
-                <i class="fa fa-fw fa-bars"></i>
-                </button>  
             </div>
             <div class="d-flex">  
                 <div class="dropdown d-inline-block">
@@ -149,6 +147,9 @@
                         <a class="dropdown-item text-danger" href="<?php echo base_url('logout')?>"><i class="bx bx-power-off font-size-16 align-middle mr-1 text-danger"></i> <span key="t-logout">Logout</span></a>
                     </div>
                 </div>
+                <button type="button" class="btn btn-sm px-3 font-size-16 d-lg-none header-item waves-effect waves-light" data-toggle="collapse" data-target="#topnav-menu-content">
+                <i class="fa fa-fw fa-bars"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -298,17 +299,17 @@
 
 
                         <?php } else { ?>                      
-<?php if(can_access_leave()) { /* Q4 - Leave: Personnel and Doctor */ ?>
+<?php if(can_access_leave()) { ?>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('leave-master'); ?>"><i class="bx bx-file mr-2"></i><span key="t-layouts">Leave</span></a>  
                         </li>
 <?php } ?>                    
-<?php if(rule_can_view('Personnel')) { /* Q5 Task / Q6 Schedule: Personnel (Administrator views everything) */ ?>
+<?php if(rule_can_view('Personnel')) { ?>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('task-master'); ?>"><i class="bx bx-file mr-2"></i><span key="t-layouts">Task</span></a>  
                         </li>
 <?php } ?>                   
-<?php if(rule_can_view('Personnel')) { /* Q5 Task / Q6 Schedule: Personnel (Administrator views everything) */ ?>
+<?php if(rule_can_view('Personnel')) { ?>
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('employee-schedule'); ?>"><i class="bx bx-file mr-2"></i><span key="t-layouts">Schedule</span></a>  
                         </li>
@@ -342,7 +343,7 @@
                                         <a href="<?php echo base_url('counselling'); ?>" class="dropdown-item">Counselling</a>
                                     </div>
                                 </div> 
-<?php if(rule_can_view('7')) { /* QA17 Surgery: View 7 */ ?>
+<?php if(rule_can_view('7')) { ?>
                                 <a href="<?php echo base_url('surgery'); ?>" class="dropdown-item">Surgery</a>  
 <?php } ?>
                             </div>

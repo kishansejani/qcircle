@@ -30,7 +30,7 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
-            if ($('#data_info').data('can-add') == 1) // QA11 - Blood Collection: Add
+            if ($('#data_info').data('can-add') == 1)
             $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-md" onclick="add_data()">+ Add New</button>');
         },
 
@@ -44,7 +44,6 @@ function reload_table()
 } 
 
 var save_method;  
-// QA11 - Blood Collection: disabled fields are not sent and not validated (the server enforces the rules too).
 function apply_editable(editable)
 {
     $.each(editable, function (name, ok) {
@@ -54,8 +53,6 @@ function apply_editable(editable)
     });
 }
 
-// Lock - Blood Collection: the Report can be uploaded only after the customer accepts (Accept = Yes).
-// While it can be uploaded it is required, unless a report is already saved.
 var bt_report_allowed = true, bt_report_saved = false;
 function sync_bt_report()
 {
@@ -196,7 +193,6 @@ $('#form').submit(function (e)
 
 $('#form1').submit(function (e)
 {
-    // Lock - Blood Collection: all data must be pinned - the feedback rating is required.
     if ($.trim($('#bt_feedback').val()) === '') {
         e.preventDefault();
         alert('Please give your feedback.');

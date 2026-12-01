@@ -12,7 +12,6 @@ class Leave_Master extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Leave_Master_Model');
         $this->load->model('Leave_Master_Model','category'); 
-        // Q4 - Leave: Personnel and Doctor (and the Administrator, who sets the warnings).
         if(!can_access_leave())
         {
             show_error('You are not allowed to open Leave.', 403, 'Access denied');
@@ -164,7 +163,6 @@ class Leave_Master extends CI_Controller
             </div>'; 
 
             
-            // Edit Date / Delete: Personnel or Doctor, own upcoming leave (Q4 - Leave).
             $action = '';
             if (can_change_own_leave($category))
             {
@@ -255,7 +253,6 @@ class Leave_Master extends CI_Controller
         $formatOutput = 'Y-m-d'; 
         $l_dt = DateTime::createFromFormat($formatInput, $this->input->post('l_dt'))->format($formatOutput);
 
-        // Edit Date: Personnel or Doctor, own upcoming leave (Q4 - Leave).
         $leave = $this->category->get_by_id((int) $this->input->post('l_id'));
         if(!can_change_own_leave($leave))
         {
@@ -290,7 +287,6 @@ class Leave_Master extends CI_Controller
     {
         $user_id = $this->session->userdata('user_id');
         $data = array();
-        // Substitute: another user, on an upcoming leave that has no substitute yet (Q4 - Leave).
         $leave = $this->category->get_by_id((int) $id);
         if(!$leave || (int) $leave->add_uid === (int) $user_id || $leave->l_substitute_status !== 'Not Coming' || !is_upcoming_leave($leave))
         {
@@ -304,7 +300,6 @@ class Leave_Master extends CI_Controller
  
     public function l_warning_1_active($id)
     {
-        // Warning I: Administrator only (Q4 - Leave).
         if(!is_admin_user())
         {
             $this->output->set_status_header(403);
@@ -318,7 +313,6 @@ class Leave_Master extends CI_Controller
 
     public function l_warning_1_deactive($id)
     {
-        // Warning I: Administrator only (Q4 - Leave).
         if(!is_admin_user())
         {
             $this->output->set_status_header(403);
@@ -332,7 +326,6 @@ class Leave_Master extends CI_Controller
 
     public function l_warning_2_active($id)
     {
-        // Warning II: Administrator only (Q4 - Leave).
         if(!is_admin_user())
         {
             $this->output->set_status_header(403);
@@ -346,7 +339,6 @@ class Leave_Master extends CI_Controller
 
     public function l_warning_2_deactive($id)
     {
-        // Warning II: Administrator only (Q4 - Leave).
         if(!is_admin_user())
         {
             $this->output->set_status_header(403);
@@ -360,7 +352,6 @@ class Leave_Master extends CI_Controller
 
     public function l_warning_3_active($id)
     {
-        // Warning III: Administrator only (Q4 - Leave).
         if(!is_admin_user())
         {
             $this->output->set_status_header(403);
@@ -374,7 +365,6 @@ class Leave_Master extends CI_Controller
 
     public function l_warning_3_deactive($id)
     {
-        // Warning III: Administrator only (Q4 - Leave).
         if(!is_admin_user())
         {
             $this->output->set_status_header(403);
@@ -388,7 +378,6 @@ class Leave_Master extends CI_Controller
 
     public function ajax_delete($id)
     {     
-        // Delete: Personnel or Doctor, own upcoming leave (Q4 - Leave).
         if(!can_change_own_leave($this->category->get_by_id((int) $id)))
         {
             echo json_encode(array("status" => "not", "tbl_name" => "", "message" => "You can only delete your own upcoming leave."));

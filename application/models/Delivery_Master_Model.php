@@ -16,7 +16,6 @@ class Delivery_Master_Model extends CI_Model {
 		$u_type = $this->session->userdata('u_type'); 
 
 		 
-			// Sortable column for each list column, in the order Delivery_Master::ajax_list shows them (QB4 - Delivery).
 			$column = array('t.add_date','sh.s_name','sh.s_code','s.p_name','t.o_p_qty','t.o_p_delivered_accept','t.o_p_delivered');	
 			$this->db->select('t.*, sh.s_name, sh.s_code, s.p_name, s.p_unit') 
 			->from(TBL_AGRI_ORDER . ' t')     

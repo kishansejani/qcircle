@@ -100,7 +100,6 @@ function edit_data(id)
             $('[name="p_od_feedback"]').val(data.p_od_feedback); 
             $('[name="p_od_id"]').val(data.p_od_id);  
             $('[name="p_od_date"]').val(data.p_od_date);
-            // QA15 - Optical Delivery: only the fields this user may change are open (the server checks again).
             var access = data.access || {};
             $.each(access, function (field, allowed) {
                 var $f = $('#' + field);
@@ -109,7 +108,6 @@ function edit_data(id)
                 if (!allowed) { $f.prop('required', false); }
                 else if ($.inArray(field, ['p_od_mail2', 'p_od_logistic']) < 0) { $f.prop('required', $f.data('req0')); }
             });
-            // Lock: later steps stay closed until the earlier step is done; the fields to fill now are required.
             od_access = access;
             od_required = data.required || {};
             od_apply_locks();
@@ -306,7 +304,7 @@ $('#p_od_mail1').on('change',function()
     {
       $('.mail_div').fadeIn(500);
       $("#p_od_mail2").val('').trigger('change');
-      $('#p_od_mail2').attr("required", !$('#p_od_mail2').prop('disabled')); // not for a field the user may not change (QA15)
+      $('#p_od_mail2').attr("required", !$('#p_od_mail2').prop('disabled'));
 
       $("#p_od_logistic").val('').trigger('change');
       $('#p_od_logistic').attr("required", !$('#p_od_logistic').prop('disabled'));
@@ -322,9 +320,6 @@ $('#p_od_mail1').on('change',function()
     }
 });
 
-// Lock (client's "Application - Lock"): the customer accepts first, after the logistic preferences
-// (Mail I, and Logistic when Mail I is Yes); then Frame, and Lens I, Lens II, Fitting, Quality each only
-// when the step before is "Yes". The server checks again.
 var od_access = {}, od_required = {};
 var od_chain = {p_od_frame: 'p_od_accept', p_od_lens1: 'p_od_frame', p_od_lens2: 'p_od_lens1', p_od_fitting: 'p_od_lens2', p_od_quality: 'p_od_fitting'};
 function od_val(field) { return $.trim($('#' + field).val() || ''); }

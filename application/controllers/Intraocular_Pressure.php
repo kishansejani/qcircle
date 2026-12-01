@@ -23,7 +23,6 @@ class Intraocular_Pressure extends CI_Controller
         $data['heading'] = "Intraocular Pressure";
         $data['button_title'] = "Add New";
         $data["intraocular_pressure_array"] = $this->Common->intraocular_pressure_array(1, 'array'); 
-        // QA2 - Intraocular Pressure: Left / Right are added and edited by employee 0002 only.
         $data["can_edit_ip"] = rule_can_change('2');
         $data['main_content'] = 'Masters/intraocular-pressure';
         $this->load->view('main_content', $data); 
@@ -121,7 +120,6 @@ class Intraocular_Pressure extends CI_Controller
                 'update_uid' => $this->session->userdata('user_id'),
                 'update_date' => date("Y-m-d H:i:s"),  
             );
-        // QA2 - Intraocular Pressure: Left / Right are taken only from employee 0002 (Add / Edit: 2).
         if(rule_can_change('2'))
         {
             $data['pa_ip_left'] = $this->input->post('pa_ip_left');

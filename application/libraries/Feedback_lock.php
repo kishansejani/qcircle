@@ -1,10 +1,5 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 
-/*
-| Lock (client answer, Feedback): while a feedback is due, the user cannot go ahead anywhere in the app.
-| Autoloaded, so it runs before every page. Open while blocked: the modules where a feedback is due (to give it),
-| the Pending Feedback page, and login / logout. The Administrator is never blocked.
-*/
 class Feedback_lock
 {
     public function __construct()

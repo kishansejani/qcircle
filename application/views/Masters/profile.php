@@ -51,13 +51,13 @@
         </div>   
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1">
             <label for="s_type">Designation</label>
-<?php if(can_change_designation($u_data[0]["s_type"])) { /* Designation: editable by everyone (Q1 - Stakeholder) */ ?>
+<?php if(can_change_designation($u_data[0]["s_type"])) { ?>
             <?php echo form_dropdown('s_type', designation_options() + array($u_data[0]["s_type"] => $u_data[0]["s_type"]), $u_data[0]["s_type"], 'class="form-control" required tabindex="1" id="s_type"'); ?>
 <?php } else { ?>
             <input type="text" class="form-control" readonly value="<?php echo html_escape($u_data[0]["s_type"]); ?>" tabindex="1">
 <?php } ?>
         </div>
-<?php if(can_change_designation($u_data[0]["s_type"])) { /* Good Service Tax: Supplier only (Q1 - Stakeholder); profile.js shows it when Supplier is chosen */ ?>
+<?php if(can_change_designation($u_data[0]["s_type"])) { ?>
 
         <div class="form-group row col-sm-12 col-md-6 col-lg-4 col-xl-4 ml-1 s_gst_div"<?php echo is_supplier_type($u_data[0]["s_type"]) ? '' : ' style="display: none;"'; ?>>
             <label for="s_gst">Good Service Tax</label>

@@ -77,7 +77,7 @@
             <?php echo form_label('Expiry', 'em1_exp_date'); ?>
             <?php echo form_input(array("name"=>"em1_exp_date", "id"=>"em1_exp_date", "class"=>"form-control", "required"=>"required", "data-date-format"=>"dd M, yyyy", "data-provide"=>"datepicker", "data-date-autoclose"=>"true", "autocomplete"=>"none", "onfocus"=>"this.setAttribute('autocomplete', 'none');", "tabindex"=>"9") + ($rec_dis ? array("disabled"=>"disabled") : array()));?> 
         </div>            
-<?php if(!empty($can_edit_verification)) { /* Q9 - Expense I: Verification - Add / Edit: 6 */ ?>
+<?php if(!empty($can_edit_verification)) { ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1">
             <?php echo form_label('Verification', 'em1_verification'); ?>
             <?php echo form_dropdown('em1_verification', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" tabindex="10" required id="em1_verification"'); ?> 
@@ -133,7 +133,7 @@
                                                     <th>Amount</th>  
                                                     <th>Verification</th> 
                                                     <th>Paid</th>  
-<?php $last_col = array(); if(!empty($can_edit_record) || !empty($can_edit_verification)) $last_col[] = 'Edit'; if(!empty($can_delete)) $last_col[] = 'Delete'; /* Q9 - Expense I: Delete - View: Administrator */ ?>
+<?php $last_col = array(); if(!empty($can_edit_record) || !empty($can_edit_verification)) $last_col[] = 'Edit'; if(!empty($can_delete)) $last_col[] = 'Delete'; ?>
 <?php if($last_col) { ?>
                                                     <th><?php echo implode(' / ', $last_col); ?></th>
 <?php } ?>

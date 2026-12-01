@@ -45,7 +45,6 @@ class Diagnosis_I extends CI_Controller
             $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.$category->s_name.'</a> ';   
             $row[] = $category->s_code; 
             $row[] = html_escape($category->d_name); 
-            // QA8 - Diagnosis I: Treatment is viewed by 21 only (the Administrator views everything).
             if(rule_can_view('21')) $row[] = html_escape($category->pa_d1_treatment); 
             if($category->pa_d1_const_date_2 == "")
                 $row[] = "";
@@ -57,7 +56,6 @@ class Diagnosis_I extends CI_Controller
             else
                 $row[] = date("d-m-Y", strtotime($category->pa_d1_const_date_3));
 
-            // QA8 - Diagnosis I: Add by Doctor, Edit by 21.
             $row[] = $this->_can_change($category) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit" title="Edit"></i></a>' : '';   
 
             $data[] = $row;
@@ -71,8 +69,6 @@ class Diagnosis_I extends CI_Controller
         echo json_encode($output);
     }  
 
-    // QA8 - Diagnosis I: Diagnosis, Treatment, Product, Frequency, Day, Product - Eye - Instil, Eye, Quantity,
-    // Consultation 2 and 3: Add by Doctor (Diagnosis I not saved yet), Edit by 21. Rate and Amount are Application.
     private function _can_change($pa)
     {
         if(!$pa) return FALSE;
@@ -88,7 +84,6 @@ class Diagnosis_I extends CI_Controller
             deny_json('You are not allowed to change Diagnosis I.');
         }
         $_POST['pa_id'] = $pa->pa_id;
-        // QA8 - Diagnosis I: Rate / Amount (Application) are worked out from the product, never taken from the form.
         $product = $this->db->query('SELECT p_price, p_gst FROM ' . TBL_PRODUCTS . ' WHERE p_id = ?', array((int) $this->input->post('pa_d1_p_id')))->row();
         $_POST['pa_d1_p_rate'] = $product ? $product->p_price : '';
         $_POST['pa_d1_p_gst'] = $product ? $product->p_gst : '';
@@ -100,7 +95,6 @@ class Diagnosis_I extends CI_Controller
         // $pa_d1_const_date_2 = DateTime::createFromFormat($formatInput, $this->input->post('pa_d1_const_date_2'))->format($formatOutput);
         // $pa_d1_const_date_3 = DateTime::createFromFormat($formatInput, $this->input->post('pa_d1_const_date_3'))->format($formatOutput);
 
-        // A date that cannot be read is refused instead of failing.
         $consult = array();
         foreach (array(2, 3) as $n)
         {
@@ -115,13 +109,11 @@ class Diagnosis_I extends CI_Controller
         }
         $pa_d1_const_date_2 = $consult[2];
         $pa_d1_const_date_3 = $consult[3];
-        // With Treatment "Yes" the form requires both consultation dates; the server requires them too.
         if($this->input->post('pa_d1_treatment') == 'Yes' && ($pa_d1_const_date_2 === NULL || $pa_d1_const_date_3 === NULL))
         {
             echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please choose the Consultation 2 and Consultation 3 dates."));
             die;
         }
-        // Lock - Diagnosis I: Consultation 3 cannot happen on the same day as Consultation 2.
         if($pa_d1_const_date_2 !== NULL && $pa_d1_const_date_2 === $pa_d1_const_date_3)
         {
             echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Consultation 3 cannot be on the same day as Consultation 2."));
@@ -208,7 +200,6 @@ class Diagnosis_I extends CI_Controller
     public function ajax_edit($id)
     {
         $data['get_data'] = $this->category->get_by_id((int) $id); 
-        // QA8 - Diagnosis I: Add by Doctor, Edit by 21.
         if(!$this->_can_change($data['get_data']))
         {
             deny_json('You are not allowed to change Diagnosis I.');
@@ -235,7 +226,7 @@ class Diagnosis_I extends CI_Controller
         $data['pa_d1_p_eye'] =  $data['get_data']->pa_d1_p_eye; 
 
         
-        unset($data['get_data']); // the whole appointment row is not sent to the browser
+        unset($data['get_data']);
         echo json_encode($data);
     } 
 
@@ -263,7 +254,6 @@ class Diagnosis_I extends CI_Controller
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">'; 
             $html .= '<tr><th>Date</th><td>:</td><td>' . $pa_d1_date . '</td><th>Identification</th><td>:</td><td>' . $quality_services_info->s_code . '</td></tr>';   
 
-            // QA8 - Diagnosis I: Treatment, Product, Rate, Quantity, Amount, Frequency, Day, Product - Eye - Instil and Eye are viewed by 21 only.
             $q = $quality_services_info;
             $cells = array(array('Name', $q->s_name), array('Diagnosis', $q->d_name));
             if(rule_can_view('21'))

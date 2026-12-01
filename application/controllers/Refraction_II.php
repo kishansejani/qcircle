@@ -49,7 +49,6 @@ class Refraction_II extends CI_Controller
             // $row[] = $category->p_r2_bifocal; 
             // $row[] = $category->p_r2_progressive;  
 
-            // QA7 - Refraction II: Edit only for users who may change at least one field.
             $edit_btn = in_array(TRUE, $this->_editable_fields($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit" title="Edit"></i></a> ' : '';
             $row[] = $edit_btn.'
 
@@ -68,9 +67,6 @@ class Refraction_II extends CI_Controller
         echo json_encode($output);
     }  
 
-    // QA7 - Refraction II: which fields the logged-in user may change on this appointment.
-    // Edit: 21 for every field (Prescription is Application). Add (Refraction II not saved yet = no Suggestion):
-    // Suggestion, Pupillary Distance and the four BCVA fields by Doctor; the eye values come from Refraction I (Application).
     private function _editable_fields($pa)
     {
         $not_added = $pa && ($pa->p_r2_suggestion === NULL || $pa->p_r2_suggestion === '');
@@ -79,11 +75,11 @@ class Refraction_II extends CI_Controller
         $fields = array();
         foreach (array('p_r2_leds','p_r2_ledc','p_r2_leda','p_r2_lea','p_r2_lens','p_r2_lenc','p_r2_lena','p_r2_reds','p_r2_redc','p_r2_reda','p_r2_rea','p_r2_rens','p_r2_renc','p_r2_rena') as $f)
         {
-            $fields[$f] = $pa && $edit; // Add: Application [Refraction I]
+            $fields[$f] = $pa && $edit;
         }
         foreach (array('p_r2_suggestion','p_r2_pd','p_r2_lbcvad','p_r2_lbcvan','p_r2_rbcvad','p_r2_rbcvan') as $f)
         {
-            $fields[$f] = $pa && ($edit || $doctor_add); // Add: Doctor, Edit: 21
+            $fields[$f] = $pa && ($edit || $doctor_add);
         }
         return $fields;
     }
@@ -97,7 +93,6 @@ class Refraction_II extends CI_Controller
         {
             deny_json('You are not allowed to change Refraction II.');
         }
-        // Lock - Refraction II: all data must be pinned. Every field this user may set is required.
         $missing = array();
         foreach ($editable as $f => $ok)
         {
@@ -140,7 +135,6 @@ class Refraction_II extends CI_Controller
             'p_r2_id' => $this->session->userdata('user_id'),
             'p_r2_date' => date("Y-m-d H:i:s"),  
         );
-        // QA7 - Refraction II: keep only the fields this user may change.
         foreach ($editable as $f => $ok)
         {
             if(!$ok) unset($data[$f]);
@@ -156,7 +150,6 @@ class Refraction_II extends CI_Controller
     public function ajax_edit($id)
     {
         $data['get_data'] = $this->category->get_by_id((int) $id); 
-        // QA7 - Refraction II: refuse users who may not change any field; tell the form which fields are editable.
         $data['editable'] = $this->_editable_fields($data['get_data']);
         if(!in_array(TRUE, $data['editable'], TRUE))
         {
@@ -189,7 +182,7 @@ class Refraction_II extends CI_Controller
 
         // $data['p_r2_bifocal'] =  $data['get_data']->p_r2_bifocal;  
         // $data['p_r2_progressive'] =  $data['get_data']->p_r2_progressive;  
-        unset($data['get_data']); // the whole appointment row is not sent to the browser
+        unset($data['get_data']);
         echo json_encode($data);
     } 
 

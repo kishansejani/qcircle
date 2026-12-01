@@ -30,7 +30,6 @@ $(document).ready(function ()
 
         "fnInitComplete": function () 
         { 
-            // Q9 - Expense I: Add - 7.
             if (typeof EXPENSE_I_ACCESS !== 'undefined' && EXPENSE_I_ACCESS.add)
             $(".dataTables_wrapper .dataTables_filter").append('<button type="button" id="cb-add" class="btn btn-secondary waves-effect waves-light" data-toggle="modal" data-target=".bs-example-modal-lg" onclick="add_data()">+ Add New</button>');
         },
@@ -61,7 +60,6 @@ function add_data()
     $("#em1_p_id").val('').trigger('change');
 }
 
-// Q9 - Expense I: Edit - 7 (Vertical ... Amount), 6 (Verification). Fields the user may not edit stay disabled.
 function fill_options($select, list, valueKey, textKey, firstText, selected)
 {
     $select.html('<option value="">' + firstText + '</option>');

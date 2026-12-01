@@ -12,8 +12,6 @@ class Schedule_Master extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Schedule_Master_Model');
         $this->load->model('Schedule_Master_Model','category');
-        // Q6 - Schedule: this is where the Administrator adds the schedules (Add - Task, Time I, Time II: Administrator);
-        // Personnel see their schedule on the Schedule page (employee-schedule).
         if(!rule_can_change('Administrator'))
         {
             show_error('You are not allowed to open Schedule.', 403, 'Access denied');
@@ -68,12 +66,11 @@ class Schedule_Master extends CI_Controller
 
     public function ajax_add()
     {
-        // Q6 - Schedule: Add - Task, Time I, Time II: Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can add a schedule.');
         }
-        require_fields(array('t_s_id' => 'Personnel', 't_type' => 'Type', 't_name' => 'Task', 't_time_start' => 'Time I', 't_time_end' => 'Time II')); // Lock (client answer): every Master field is mandatory
+        require_fields(array('t_s_id' => 'Personnel', 't_type' => 'Type', 't_name' => 'Task', 't_time_start' => 'Time I', 't_time_end' => 'Time II'));
         date_default_timezone_set('Asia/Calcutta');
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
@@ -100,7 +97,6 @@ class Schedule_Master extends CI_Controller
 
     public function ajax_edit($id)
     {
-        // Q6 - Schedule: Edit - Task, Time I, Time II, Personnel: Application (nobody edits).
         deny_json('A schedule cannot be edited.');
         $data['t_data'] = $this->category->get_by_id($id);
         if(!empty($data['t_data']->t_start_dt))  { $t_start_dt = date("d M, Y", strtotime($data['t_data']->t_start_dt));  }
@@ -116,7 +112,6 @@ class Schedule_Master extends CI_Controller
 
     public function ajax_update()
     {
-        // Q6 - Schedule: Edit - Task, Time I, Time II, Personnel: Application (nobody edits).
         deny_json('A schedule cannot be edited.');
         $formatInput = 'd M, Y';
         $formatOutput = 'Y-m-d';
@@ -158,7 +153,6 @@ class Schedule_Master extends CI_Controller
 
     public function ajax_delete($id)
     {
-        // Q6 - Schedule: Delete - Administrator.
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can delete a schedule.');

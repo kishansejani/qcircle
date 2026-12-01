@@ -12,7 +12,6 @@ class System_Verification_Model extends CI_Model {
 	private function _get_datatables_query($term='')
 	{  
 		 
-			// Q13 - System Verification: same order as the list (Verification I is calculated, not sortable).
 			$column = array('t.sv_date_1','t.sv_date_2','t.sv_credit_1','t.sv_amount','t.sv_id','t.sv_verification','t.sv_id');	
 			$this->db->select('t.*') 
 			->from(TBL_SYSTEM_VERIFY . ' t')      

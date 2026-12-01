@@ -14,7 +14,6 @@ class Milk_Quality_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 		 
-			// Sortable column for each list column, in the order the list shows them (QB3 - Milk - Quality).
 			$column = array('t.add_date','t.mq_fat','t.mq_taste','t.mq_smell','t.mq_colour','t.mq_viscosity','t.mq_clean','t.mq_seal');
 			if(rule_can_view('4')) $column[] = 't.mq_verification';	
 			$this->db->select('t.*') 

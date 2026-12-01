@@ -17,7 +17,6 @@ class Counselling_Model extends CI_Model {
 		$user_id = $this->session->userdata('user_id'); 
 		$u_type = $this->session->userdata('u_type'); 
 
-		// Same order as the list columns (QA16 - Counselling): Conversion View "7", Delete View "Administrator".
 		$column = array('c.update_date', 'sh.s_name','sh.s_code','qp.p_name','c.cg_date_2','c.cg_time','d.s_name');
 		if(rule_can_view('7')) { $column[] = 'c.cg_id'; }
 		$column = array_merge($column, array('qp.p_price','c.cg_accept','c.cg_id'));

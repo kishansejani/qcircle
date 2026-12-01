@@ -57,7 +57,7 @@
             <?php echo form_label('Mode', 'em2_p_mode'); ?>
             <?php echo form_dropdown('em2_p_mode', array('Cash' => 'Cash', 'Unified Payments Interface' => 'Unified Payments Interface'), '', 'class="form-control" tabindex="8" required id="em2_p_mode"'.$rec_dis); ?> 
         </div>            
-<?php if(!empty($can_edit_verification)) { /* Q10 - Expense II: Verification - Add / Edit: 6 */ ?>
+<?php if(!empty($can_edit_verification)) { ?>
         <div class="form-group row col-sm-12 col-md-4 col-lg-4 col-xl-4 ml-0 mr-1 pr-0">
             <?php echo form_label('Verification', 'em2_verification'); ?>
             <?php echo form_dropdown('em2_verification', array('Yes' => 'Yes', 'No' => 'No'), '', 'class="form-control" tabindex="10" required id="em2_verification"'); ?>
@@ -108,7 +108,7 @@
                                                     <th>Mode</th>  
                                                     <th>Verification</th> 
                                                     <th>Paid</th>  
-<?php $last_col = array(); if(!empty($can_edit_record) || !empty($can_edit_verification)) $last_col[] = 'Edit'; if(!empty($can_delete)) $last_col[] = 'Delete'; /* Q10 - Expense II: Delete - View: Administrator */ ?>
+<?php $last_col = array(); if(!empty($can_edit_record) || !empty($can_edit_verification)) $last_col[] = 'Edit'; if(!empty($can_delete)) $last_col[] = 'Delete'; ?>
 <?php if($last_col) { ?>
                                                     <th><?php echo implode(' / ', $last_col); ?></th>
 <?php } ?>  

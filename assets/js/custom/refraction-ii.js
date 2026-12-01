@@ -85,7 +85,6 @@ function edit_data(id)
             $('[name="p_r2_lbcvan"]').val(data.p_r2_lbcvan);    
             $('[name="p_r2_rbcvad"]').val(data.p_r2_rbcvad);    
             $('[name="p_r2_rbcvan"]').val(data.p_r2_rbcvan);        
-            // QA7 - Refraction II: lock the fields this user may not change (the server enforces it too).
             apply_editable(data.editable);
 
             
@@ -99,8 +98,6 @@ function edit_data(id)
     });
 }
 
-// QA7 - Refraction II: disabled fields are not sent and not validated.
-// Lock - Refraction II: all data must be pinned, so every field this user may set is required.
 function apply_editable(editable) 
 {
     $.each(editable || {}, function (name, ok) {

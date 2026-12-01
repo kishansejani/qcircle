@@ -38,7 +38,6 @@ class Optical_Frame extends CI_Controller
             $row[] = date("d-m-Y", strtotime($category->pa_date));   
             $row[] = '<a type="button" data-id="'.$category->pa_id.'" class="view_details" class="btn btn-primary waves-effect waves-light" data-toggle="modal" data-target="#viewDetails">'.html_escape($category->s_name).'</a> ';
             $row[] = html_escape($category->s_code);
-            // Contact: View "5" (QA14 - Optical Frame).
             if(rule_can_view('5'))
             {
                 $row[] = "+".html_escape($category->phonecode)." ".html_escape($category->s_mobile1);
@@ -47,7 +46,6 @@ class Optical_Frame extends CI_Controller
             $row[] = html_escape($category->p_of_frame);
             $row[] = html_escape($category->p_of_p_amount);
 
-            // Edit: only when the user may change at least one field (QA14 - Optical Frame).
             $row[] = in_array(TRUE, $this->frame_access($category), TRUE) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
 
             $data[] = $row;
@@ -69,14 +67,6 @@ class Optical_Frame extends CI_Controller
         echo json_encode($data);
     } 
 
-    /*
-    | QA14 - Optical Frame: what the logged-in user may change on one appointment's frame entry.
-    | The entry is "added" once somebody saved it (p_of_id = that user, its owner); before that the Add row applies.
-    |   Product  : Add "5", Edit "5"
-    |   Image    : Add "Application [Optical - Frame: Product]" (goes with the Product, so "5"), Edit "5"
-    |   Quantity : Add "User", Edit "All" (own entry; the Administrator any)
-    | Date, Name, Identification, Contact, Frame [Kind], Rate, Amount: "Application".
-    */
     private function frame_access($pa)
     {
         $added = !empty($pa->p_of_id);
@@ -113,7 +103,6 @@ class Optical_Frame extends CI_Controller
     public function ajax_update()
     {
         date_default_timezone_set('Asia/Calcutta');
-        // QA14 - Optical Frame: checked on the server; fields the user may not change keep their saved value.
         $pa = $this->category->get_by_id((int) $this->input->post('pa_id'));
         if(!$pa || !in_array(TRUE, $this->frame_access($pa), TRUE))
         {
@@ -148,18 +137,14 @@ class Optical_Frame extends CI_Controller
             $presentation = $get_p_of_image; 
         } 
 
-        // Product "5"; Frame [Kind] goes with the Product (the products table holds no frame details).
         $p_of_p_id = $access['product'] ? $this->input->post('p_of_p_id') : $pa->p_of_p_id;
         $p_of_frame = $access['product'] ? $this->input->post('p_of_frame') : $pa->p_of_frame;
-        // Quantity: Add "User", Edit "All".
         $p_of_p_qty = $access['qty'] ? $this->input->post('p_of_p_qty') : $pa->p_of_p_qty;
-        // Rate: "Application [Optical - Frame: Product]"; Amount: "Application" (Quantity x Rate, as the form works it out).
         $product = $this->category->get_product_data((int) $p_of_p_id);
         $p_of_p_rate = $product ? $product->p_price : $pa->p_of_p_rate;
         $p_of_p_gst = $product ? $product->p_gst : $pa->p_of_p_gst;
         $p_of_p_amount = number_format((float) $p_of_p_qty * (float) $p_of_p_rate, 2, '.', '');
 
-        // Lock (client's "Application - Lock"): all data must be pinned - every field this user fills is required.
         $pinned = array();
         if($access['product'])
         {
@@ -178,7 +163,7 @@ class Optical_Frame extends CI_Controller
         }
 
         $data = array(
-            'p_of_image' => $presentation, // Image: "5" (unchanged for others, see the upload check above)
+            'p_of_image' => $presentation,
             // 'p_of_contact_i' => $this->input->post('p_of_contact_i'),
             'p_of_p_id' => $p_of_p_id,
             'p_of_p_rate' => $p_of_p_rate,
@@ -186,7 +171,7 @@ class Optical_Frame extends CI_Controller
             'p_of_p_qty' => $p_of_p_qty,
             'p_of_p_amount' => $p_of_p_amount,
             'p_of_frame' => $p_of_frame,
-            'p_of_id' => !empty($pa->p_of_id) ? $pa->p_of_id : $this->session->userdata('user_id'), // the user who added the entry stays its owner
+            'p_of_id' => !empty($pa->p_of_id) ? $pa->p_of_id : $this->session->userdata('user_id'),
             'p_of_date' => date("Y-m-d H:i:s"),
         );
         $this->category->update(array('pa_id' => (int) $pa->pa_id), $data);
@@ -265,7 +250,6 @@ class Optical_Frame extends CI_Controller
             $html .= '<table id="view-details-table" width="100%" style="vertical-align:text-top;">';
             $html .= '<tr><th>Date</th><td>:</td><td>' . $f_date . '</td><th>Identification</th><td>:</td><td>' . html_escape($quality_services_info->s_code) . '</td></tr>';
 
-            // Contact: View "5" (QA14 - Optical Frame).
             if(rule_can_view('5'))
                 $html .= '<tr><th>Name</th><td>:</td><td>' . html_escape($quality_services_info->s_name) . '</td><th>Contact</th><td>:</td><td>' . $contact_1 . '</td></tr>';
             else

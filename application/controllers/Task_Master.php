@@ -12,7 +12,6 @@ class Task_Master extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Task_Master_Model');
         $this->load->model('Task_Master_Model','category');
-        // Q5 - Task: every field is viewed by Personnel (and the Administrator).
         if(!rule_can_view('Personnel'))
         {
             show_error('You are not allowed to open Task.', 403, 'Access denied');
@@ -38,7 +37,6 @@ class Task_Master extends CI_Controller
         $data = array();
         foreach ($list as $category) {
             $row = array();
-            // Q5 - Task: View row - Task, Personnel, Frequency, Date I, Date II, Status, Verified: Personnel; Delete: Administrator.
             if(rule_can_view('Personnel')) $row[] = html_escape($category->t_name);
             if(rule_can_view('Personnel')) $row[] = html_escape($category->s_name);
             if(rule_can_view('Personnel')) $row[] = html_escape($category->frequency);
@@ -51,7 +49,6 @@ class Task_Master extends CI_Controller
                     $row[] = date("d-m-Y", strtotime($category->t_end_dt));
             }
 
-            // Status - Edit: Personnel (their own task).
             if(rule_can_view('Personnel'))
             {
                 $can_status = $this->can_change_status($category);
@@ -65,7 +62,6 @@ class Task_Master extends CI_Controller
                         : '<span class="badge badge-danger">Pending</span>';
             }
 
-            // Verified - Edit: Administrator.
             if(rule_can_view('Personnel'))
             {
                 if($category->verified == 'Yes')
@@ -91,7 +87,6 @@ class Task_Master extends CI_Controller
             </div>';
             }
 
-            // Action - Edit (Task, Frequency, Date I, Personnel): Administrator; Delete: Administrator (seen by the Administrator).
             if(rule_can_view('Administrator'))
             {
                 $action = '';
@@ -117,13 +112,11 @@ class Task_Master extends CI_Controller
         echo json_encode($output);
     }
 
-    // Q5 - Task: Status - Edit: Personnel; a Personnel user changes the status of a task given to them.
     private function can_change_status($task)
     {
         return $task && rule_can_change('Personnel') && (int) $task->t_s_id === (int) $this->session->userdata('user_id');
     }
 
-    // Lock - Task: "All data must be pinned" - Task, Frequency, Date I and Personnel are required on add / edit.
     private function require_task_fields()
     {
         foreach(array('t_name' => 'Task', 'frequency' => 'Frequency', 't_start_dt' => 'Date I', 't_s_id' => 'Personnel') as $field => $label)
@@ -141,7 +134,6 @@ class Task_Master extends CI_Controller
 
     public function ajax_add()
     {
-        // Q5 - Task: Add - Task, Date I, Personnel: Administrator (Status starts Pending, Verified No, Date II is set on verification).
         if(!rule_can_change('Administrator'))
         {
             deny_json('Only the Administrator can add a task.');
@@ -170,7 +162,6 @@ class Task_Master extends CI_Controller
         die;
     }
 
-    // Q5 - Task: Edit - Task, Frequency, Date I, Personnel: Administrator.
     public function ajax_edit($id)
     {
         if(!rule_can_change('Administrator'))
@@ -205,7 +196,6 @@ class Task_Master extends CI_Controller
             deny_json('Task not found.');
         }
         $this->require_task_fields();
-        // Date II (Application [Task: Verified]), Status and Verified are not taken from the form.
         $data = array(
             't_s_id' => $this->input->post('t_s_id'),
             't_name' => ucwords(strtolower($this->input->post('t_name'))),
@@ -221,7 +211,6 @@ class Task_Master extends CI_Controller
         die;
     }
 
-    // Status -> Complete (Q5 - Task: Edit Personnel, own task).
     public function status_pending($id)
     {
         $task = $this->category->get_by_id((int) $id);
@@ -233,7 +222,6 @@ class Task_Master extends CI_Controller
         die(json_encode(array("sucess")));
     }
 
-    // Status -> Pending (Q5 - Task: Edit Personnel, own task).
     public function status_complete($id)
     {
         $task = $this->category->get_by_id((int) $id);
@@ -245,7 +233,6 @@ class Task_Master extends CI_Controller
         die(json_encode(array("sucess")));
     }
 
-    // Verified: Administrator; Date II - Application [Task: Verified] (set to the verification day).
     public function t_verified_yes($id)
     {
         if(!rule_can_change('Administrator'))
@@ -256,7 +243,6 @@ class Task_Master extends CI_Controller
         die(json_encode(array("sucess")));
     }
 
-    // Delete: Administrator (Q5 - Task).
     public function ajax_delete($id)
     {
         if(!rule_can_change('Administrator'))

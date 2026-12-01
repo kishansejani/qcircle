@@ -12,7 +12,6 @@ class Income extends CI_Controller
 		$this->load->helper('url'); 
 		$this->load->model('Income_Master_Model');
         $this->load->model('Income_Master_Model','category');
-        // Q11 - Income: Date ... Amount, Verification - View: Administrator; Bill - View: 3 - 5 - 6 - 7.
         if(!rule_can_view('Administrator') && !rule_can_view('3 - 5 - 6 - 7'))
         {
             show_error('You are not allowed to open Income.', 403, 'Access denied');
@@ -40,7 +39,6 @@ class Income extends CI_Controller
         foreach ($list as $category) {
             $row = array();
             $im_id = (int) $category->im_id;
-            // Q11 - Income: Date, Name, Identification, Vertical, Product, Amount - View: Administrator.
             if(rule_can_view('Administrator'))
             {
                 $date = date("d-m-Y", strtotime($category->add_date));
@@ -51,15 +49,12 @@ class Income extends CI_Controller
                 $row[] = html_escape($category->p_name);
                 $row[] = html_escape($category->im_pa_amount);
             }
-            // Bill - View: 3 - 5 - 6 - 7.
             if(rule_can_view('3 - 5 - 6 - 7'))
             {
                 $row[] = "---";
             }
-            // Verification - View / Add / Edit: Administrator.
             if(!rule_can_view('Administrator'))
             {
-                // not shown
             }
             elseif(!rule_can_change('Administrator'))
                 $row[] = html_escape($category->im_verification);
@@ -88,7 +83,6 @@ class Income extends CI_Controller
         echo json_encode($output);
     } 
 
-    // Q11 - Income: Verification - Add / Edit: Administrator.
     public function verification($id)
     {
         if(!rule_can_change('Administrator'))
@@ -107,7 +101,6 @@ class Income extends CI_Controller
 
     function get_details()
     {
-        // Q11 - Income: every detail shown here is View: Administrator.
         if(!rule_can_view('Administrator'))
         {
             deny_json('You are not allowed to view Income details.');

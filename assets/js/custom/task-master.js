@@ -73,7 +73,6 @@ function edit_data(id)
         type: "GET",
         dataType: "JSON",
         success: function (data) {
-            // Q5 - Task: the Administrator edits Task, Frequency, Date I and Personnel.
             $('[name="t_id"]').val(data.t_id);
             $('[name="t_s_id"]').val(data.t_s_id).trigger('change');
             $('[name="t_name"]').val(data.t_name);
@@ -143,7 +142,6 @@ $('#form').submit(function (e)
                 }
             },
             error: function (jqXHR) {
-                // Refused by the server (Q5 - Task access rules).
                 var msg = (jqXHR.responseJSON && jqXHR.responseJSON.message) ? jqXHR.responseJSON.message : 'Not allowed.';
                 $('.modal').modal('hide');
                 $('#submit').text('Save');

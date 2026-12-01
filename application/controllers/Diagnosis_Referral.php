@@ -43,7 +43,6 @@ class Diagnosis_Referral extends CI_Controller
             
             $row[] = $category->shname; 
             $row[] = $category->s_code; 
-            // QA12 - Diagnosis - Referral: Diagnosis viewed by 21 only (the Administrator views everything).
             if(rule_can_view('21')) $row[] = html_escape($category->d_name);
             $row[] = html_escape($category->doctor_name);   
             $url = base_url();  
@@ -52,7 +51,6 @@ class Diagnosis_Referral extends CI_Controller
             // else
             //     $row[] = '<a class="deactive-btn" href="javascript:void(0)" onclick="status_active('."'".$category->dr_id."'".')"><span class="badge badge-danger">Deactive</span></a>';
           
-            // QA12 - Diagnosis - Referral: Edit column - 21 only (client answer).
             if($this->_show_edit_column())
                 $row[] = $this->_can_change($category->dr_personnel) ? '<a href="javascript:void(0);" onclick="edit_data('."'".$category->pa_id."'".')" class="edit_btn"><i class="bx bx-edit"></i></a>' : '';
             // $row[] = '<a class="delete_btn" data-id="'.$category->cg_id.'"><i class="bx bx-trash"></i></a>';  
@@ -67,10 +65,8 @@ class Diagnosis_Referral extends CI_Controller
         echo json_encode($output);
     } 
 
-    // QA12 - Diagnosis - Referral: Personnel - Add by Doctor (not chosen yet), Edit by 21. Diagnosis - Application on edit.
     private function _can_change($personnel)
     {
-        // Client answer: 21 is the Doctor's id and only 21 edits (also the first Personnel).
         return rule_can_change('21');
     }
 
@@ -79,7 +75,6 @@ class Diagnosis_Referral extends CI_Controller
         return rule_can_view('21');
     }
 
-    // Personnel currently saved for an appointment (diagnosis_referral row), FALSE when there is no referral row.
     private function _personnel($pa_id)
     {
         $ref = $this->db->query('SELECT pa_dr_d_r_id FROM ' . TBL_DIAGNOSIS_REFERRAL . ' WHERE pa_id = ?', array((int) $pa_id))->row();
@@ -88,13 +83,11 @@ class Diagnosis_Referral extends CI_Controller
 
     public function ajax_add()
     {
-        // QA12 - Diagnosis - Referral: Diagnosis / Personnel - Add by Doctor.
         if(!rule_can_change('Doctor'))
         {
             deny_json('You are not allowed to add a Diagnosis - Referral.');
         }
         date_default_timezone_set('Asia/Calcutta');
-        // Lock - Diagnosis - Referral: all data must be pinned (Diagnosis and Personnel).
         if(trim((string) $this->input->post('dr_d_id')) === '' || trim((string) $this->input->post('dr_d_r_id')) === '')
         {
             echo json_encode(array("status" => "not", "heading" => "Not Add", "message" => "Please fill all fields: Diagnosis and Personnel."));
@@ -140,22 +133,19 @@ class Diagnosis_Referral extends CI_Controller
             deny_json('You are not allowed to change this Diagnosis - Referral.');
         }
         $data['cg_id'] =  $data['cg_data']->pa_id;
-        // QA12 - Diagnosis - Referral: Diagnosis viewed by 21 only.
         $data['dr_d_id'] =  rule_can_view('21') ? $data['cg_data']->pa_dr_d_id : '';
         $data['dr_d_r_id'] =  $data['cg_data']->pa_dr_d_r_id;
-        unset($data['cg_data']); // the whole appointment row is not sent to the browser
+        unset($data['cg_data']);
         echo json_encode($data);
     }
 
     public function ajax_update()
     {
-        // QA12 - Diagnosis - Referral: Personnel - Add by Doctor, Edit by 21 (Diagnosis is never taken from the form).
         $personnel = $this->_personnel($this->input->post('cg_id'));
         if($personnel === FALSE || !$this->_can_change($personnel))
         {
             deny_json('You are not allowed to change this Diagnosis - Referral.');
         }
-        // Lock - Diagnosis - Referral: all data must be pinned (Personnel; Diagnosis is Application on edit).
         if(trim((string) $this->input->post('dr_d_r_id')) === '')
         {
             echo json_encode(array("status" => "not", "heading" => "Not Update", "message" => "Please choose the Personnel."));

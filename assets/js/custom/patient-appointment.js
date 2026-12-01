@@ -58,14 +58,12 @@ function add_data()
     $('#pa_time').attr("disabled", true);
     $("#pa_time").val('').trigger('change');
     $('#pa_time option:contains("Select Date First")').text('Select Time');
-    // QA1: the Add form shows the appointment fields only (In / Out are edited by 6 in the Edit form).
     $('#edit_pa_id').val('').prop('disabled', true);
     show_pa_group('.pa_main', true);
     show_pa_group('.pa_inout', false);
     $('#pa_time').attr("disabled", true);
 }
 
-// Shows / hides a group of the appointment form; hidden fields are disabled so they are neither validated nor sent.
 function show_pa_group(selector, show)
 {
     $(selector).toggle(show);
@@ -77,7 +75,6 @@ function show_pa_group(selector, show)
     else { $('#presentation').prop('disabled', true); }
 }
 
-// QA1 - Patient Appointment: Edit (own appointment / Administrator: Date, Time, Doctor, Product; 6: In / Out).
 function edit_data(id)
 {
     save_method = 'update';
@@ -172,7 +169,6 @@ $('#form').submit(function (e)
                 }
             },
             error: function (xhr) {
-                // Refused by the server (QA1 access rules).
                 $('.modal').modal('hide');
                 $('#submit').text('Save');
                 $('#submit').attr('disabled', false);
@@ -371,7 +367,6 @@ function patient_out(id)
 
 $('#form1').submit(function (e)
 {
-    // Lock - all data must be pinned: the feedback rating is required.
     if ($.trim($('#pa_feedback').val()) === '') {
         e.preventDefault();
         alert('Please give your feedback.');
@@ -497,8 +492,6 @@ $('#pa_date').on('change',function()
   }  
 });
 
-// Lock (client answer): appointment slots update in real time. While the form is open, booked slots are
-// fetched again every 10 seconds and closed without reloading the page; the list refreshes every 30 seconds.
 function refresh_booked_slots()
 {
     var pa_date = $("#pa_date").val();
