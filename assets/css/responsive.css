@@ -89,6 +89,42 @@ img {
 }
 
 @media (max-width: 991.98px) {
+    .account-pages .bg-soft-primary .p-4 {
+        text-align: center;
+        padding-bottom: 8px !important;
+    }
+
+    .account-pages .bg-soft-primary img {
+        float: none !important;
+        display: block;
+        height: 75px !important;
+        margin: 0 auto;
+        padding: 0 0 18px 0 !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .auth-full-page-content {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    .auth-full-page-content > .w-100 > .d-flex {
+        min-height: calc(100vh - 48px);
+        min-height: calc(100dvh - 48px);
+    }
+
+    .auth-full-page-content .auth-logo img {
+        height: 80px;
+    }
+
+    .auth-full-page-content .mt-5.pt-3 {
+        margin-top: 8px !important;
+        padding-top: 0 !important;
+    }
+}
+
+@media (max-width: 991.98px) {
     .navbar-brand-box {
         display: block !important;
         padding: 0 .5rem 0 .75rem !important;
