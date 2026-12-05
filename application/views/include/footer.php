@@ -1,31 +1,12 @@
-<footer class="footer">
-            <div class="container-fluid">
-                <div class="row">
-                    <div class="col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                        Copyright © <script>document.write(new Date().getFullYear())</script> | All Rights Reserved.
-                    </div>
-                    <div class="col-sm-12 col-md-4 col-lg-4 col-xl-4 developed_by">
-                        <div class="text-sm-center">
-                            Design & Developed By : <a target="_blank" href="http://vinayakwebtech.com/"> Vinayak Webtech</a> 
-                        </div>
-                    </div>
-                    <div class="col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                        <div class="text-sm-right">
-                            Contact Us : <a href="tel:+91 90336 22526"> +91 90336 22526</a> 
-                        </div>
-                        <div style="display: none;">
-                            <div id="google_translate_element"></div> 
-                            <script type="text/javascript">
-                            function googleTranslateElementInit() {
-                              new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'gu', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false}, 'google_translate_element');
-                            } 
-                            </script> 
-                            <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </footer>
+<div class="d-none">
+            <div id="google_translate_element"></div>
+            <script type="text/javascript">
+            function googleTranslateElementInit() {
+              new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'gu', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false}, 'google_translate_element');
+            }
+            </script>
+            <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        </div>
     </div> 
 </div>
 <a id="backtoTop"></a>
