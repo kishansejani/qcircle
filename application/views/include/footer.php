@@ -31,6 +31,12 @@
 <script src="<?php echo base_url(); ?>assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js"></script>
 <script>
 if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.dataTable) {
+    jQuery.extend(true, jQuery.fn.dataTable.defaults, {
+        lengthChange: false,
+        pageLength: 10,
+        info: false,
+        pagingType: 'numbers'
+    });
     jQuery.fn.dataTable.ext.errMode = 'none';
     jQuery(document).on('error.dt', function (e, settings, techNote, message) {
         if (window.console && console.warn) {
@@ -43,6 +49,7 @@ if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.dataTable) {
 if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.dataTable) {
     jQuery(document.body).on('preInit.dt', function (e, settings) {
         if (settings && settings.oInit) { settings.oInit.responsive = false; }
+        if (settings) { settings.sPaginationType = 'numbers'; }
     });
     jQuery(document.body).on('init.dt', function (e, settings) {
         var wrap = jQuery(settings.nTable).closest('.dataTables_wrapper');

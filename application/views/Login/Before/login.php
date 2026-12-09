@@ -22,22 +22,17 @@
 <div>
     <div class="container-fluid p-0">
         <div class="row no-gutters">
-            <div class="col-xl-9 bg-1"></div>
-            <div class="col-xl-3">
-                <div class="auth-full-page-content p-md-5 p-4">
+            <div class="col-12">
+                <div class="auth-full-page-content qc-login p-md-5 p-4">
                     <div class="w-100">
                         <div class="d-flex flex-column h-100">
                             <div class="mt-5 pt-3 mb-2">
                                 <a href="<?php echo base_url(''); ?>" class="d-block auth-logo">
                                 <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="95" class="auth-logo-dark">
-                                <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="95" class="auth-logo-light">
                                 </a>
                             </div>
                             <div class="my-auto">
-                                <div> 
-                                    <h5 class="text-primary">Welcome Back!</h5>
-                                    <p class="text-muted">Sign in to your account to continue.</p>
-                                </div>
+                                <div>
                                 <div class="mt-4">
                                     <form class="custom-validation" action="" method="post" id="login_form">
                                         <div class="form-group">
@@ -77,23 +72,11 @@
                                     </div>
                                     <div class="mt-3 text-center">
                                         <p>Don't have an account ? <a href="<?php echo base_url('sign-up'); ?>" class="font-weight-medium text-primary"> Signup Now </a> </p> 
-                                        <style type="text/css">
-                                            .indicator {display: none;}
-                                        </style>
-                                        <div id="google_translate_element"></div> 
-                                        <script type="text/javascript">
-                                        function googleTranslateElementInit() {
-                                          new google.translate.TranslateElement({pageLanguage: 'en', includedLanguages: 'gu', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false}, 'google_translate_element');
-                                        } 
-                                        </script> 
-                                        <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script> 
                                     </div>
                                 </div>
                             </div>
                             <div class="mt-2 mt-md-2 text-center">
-                                <p class="mb-0">
-                                    Copyright © <script>document.write(new Date().getFullYear())</script>. All rights reserved by Vinayak Webtech
-                                </p>
+                                <p class="mb-0"><a href="tel:+919081877771">+91 90818 77771</a></p>
                             </div>
                         </div>
                     </div>

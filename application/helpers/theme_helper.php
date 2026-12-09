@@ -54,6 +54,11 @@ if (!function_exists('get_default_theme_settings')) {
             'modal_body_bg'        => '#FCFBF8',
             'modal_text'           => '#1E1A14',
             'modal_border'         => '#D6C9B8',
+
+            'fab_bg'               => '#7A634D',
+            'fab_icon'             => '#F5F0E8',
+            'panel_bg'             => '#7A634D',
+            'panel_text'           => '#F5F0E8',
         );
     }
 }
@@ -136,6 +141,11 @@ if (!function_exists('render_theme_css_vars')) {
         $css .= "  --theme-modal-body-bg: " . $s['modal_body_bg'] . ";\n";
         $css .= "  --theme-modal-text: " . $s['modal_text'] . ";\n";
         $css .= "  --theme-modal-border: " . $s['modal_border'] . ";\n";
+
+        $css .= "  --theme-fab-bg: " . $s['fab_bg'] . ";\n";
+        $css .= "  --theme-fab-icon: " . $s['fab_icon'] . ";\n";
+        $css .= "  --theme-panel-bg: " . $s['panel_bg'] . ";\n";
+        $css .= "  --theme-panel-text: " . $s['panel_text'] . ";\n";
         $css .= "}\n</style>\n";
         return $css;
     }

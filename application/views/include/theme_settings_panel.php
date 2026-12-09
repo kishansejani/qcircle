@@ -40,8 +40,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         width: 52px;
         height: 52px;
         border-radius: 50%;
-        background-color: #13213C;
-        color: #FFFFFF;
+        background-color: var(--theme-fab-bg, #7A634D);
+        color: var(--theme-fab-icon, #F5F0E8);
         border: 2px solid rgba(255, 255, 255, 0.18);
         box-shadow: 0 6px 20px rgba(19, 33, 60, 0.35);
         display: flex;
@@ -73,7 +73,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
     }
     #qc-theme-fab i {
         font-size: 24px;
-        color: #FFFFFF !important;
+        color: var(--theme-fab-icon, #F5F0E8) !important;
         display: inline-block;
     }
     #qc-theme-fab:hover i {
@@ -109,8 +109,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
     }
     .qc-ts-header {
         padding: 14px 18px;
-        background: #13213C;
-        color: #FFFFFF;
+        background: var(--theme-panel-bg, #7A634D);
+        color: var(--theme-panel-text, #F5F0E8);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -119,12 +119,12 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         margin: 0;
         font-size: 15px;
         font-weight: 600;
-        color: #FFFFFF;
+        color: var(--theme-panel-text, #F5F0E8);
     }
     .qc-ts-close {
         background: transparent;
         border: none;
-        color: #FFFFFF;
+        color: var(--theme-panel-text, #F5F0E8);
         font-size: 22px;
         line-height: 1;
         cursor: pointer;
@@ -237,8 +237,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
     }
     .qc-ts-btn-save {
         flex: 1;
-        background: #13213C;
-        color: #FFFFFF;
+        background: var(--theme-panel-bg, #7A634D);
+        color: var(--theme-panel-text, #F5F0E8);
         border: none;
         padding: 8px 12px;
         border-radius: 6px;
@@ -247,7 +247,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         cursor: pointer;
     }
     .qc-ts-btn-save:hover {
-        background: #1E335C;
+        filter: brightness(1.15);
     }
     .qc-ts-btn-reset {
         background: #F3F4F6;
@@ -636,6 +636,40 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                 </div>
             </div>
         </div>
+
+        <div class="qc-ts-section">
+            <div class="qc-ts-section-title">8. Settings Button &amp; Panel <span>&#9662;</span></div>
+            <div class="qc-ts-section-content">
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Settings Button BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="fab_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Settings Button Icon</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="fab_icon">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Panel Header &amp; Save BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="panel_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Panel Header &amp; Save Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="panel_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="qc-ts-status" class="qc-ts-ignore"></div>
@@ -698,7 +732,11 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         modal_header_text: '--theme-modal-header-text',
         modal_body_bg: '--theme-modal-body-bg',
         modal_text: '--theme-modal-text',
-        modal_border: '--theme-modal-border'
+        modal_border: '--theme-modal-border',
+        fab_bg: '--theme-fab-bg',
+        fab_icon: '--theme-fab-icon',
+        panel_bg: '--theme-panel-bg',
+        panel_text: '--theme-panel-text'
     };
 
     var presets = {
@@ -745,7 +783,11 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             modal_header_text: '#1E1A14',
             modal_body_bg: '#FCFBF8',
             modal_text: '#1E1A14',
-            modal_border: '#D6C9B8'
+            modal_border: '#D6C9B8',
+            fab_bg: '#7A634D',
+            fab_icon: '#F5F0E8',
+            panel_bg: '#7A634D',
+            panel_text: '#F5F0E8'
         },
         beige: {
             font_family: '"Times New Roman", Times, serif',
@@ -790,7 +832,11 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             modal_header_text: '#3B2E23',
             modal_body_bg: '#FAF6F0',
             modal_text: '#3B2E23',
-            modal_border: '#CBBBA6'
+            modal_border: '#CBBBA6',
+            fab_bg: '#7A634D',
+            fab_icon: '#F5F0E8',
+            panel_bg: '#7A634D',
+            panel_text: '#F5F0E8'
         },
         classic: {
             font_family: '"Poppins", sans-serif',
@@ -835,7 +881,11 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             modal_header_text: '#002B80',
             modal_body_bg: '#FFFFFF',
             modal_text: '#495057',
-            modal_border: '#EFF2F7'
+            modal_border: '#EFF2F7',
+            fab_bg: '#002B80',
+            fab_icon: '#FFFFFF',
+            panel_bg: '#002B80',
+            panel_text: '#FFFFFF'
         }
     };
 

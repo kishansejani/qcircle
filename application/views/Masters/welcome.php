@@ -10,8 +10,7 @@
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body" style="min-height: 380px;">
-                                        <h5 class="title text-primary">Hi, <?php echo $this->session->userdata('username'); ?></h5>
-                                        <h5 class="title text-secondary">Welcome to Q-Circle</h5>  
+                                        <div class="qc-home-empty"></div>
 
 <?php  
 /***** OPD/Surgery Schedule Start *****/   
