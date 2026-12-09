@@ -85,6 +85,11 @@ class Theme_Settings extends CI_Controller
         }
 
         $file = get_theme_settings_file();
+        $prev_file = get_theme_settings_prev_file();
+        $before = get_theme_settings();
+        if ($before != $clean) {
+            @file_put_contents($prev_file, json_encode($before, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        }
         $written = @file_put_contents($file, json_encode($clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         if ($written === false) {
@@ -106,13 +111,27 @@ class Theme_Settings extends CI_Controller
 
         $defaults = get_default_theme_settings();
         $file = get_theme_settings_file();
-        $written = @file_put_contents($file, json_encode($defaults, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-        if ($written === false && file_exists($file)) {
-            @unlink($file);
+        $prev_file = get_theme_settings_prev_file();
+
+        $restore = $defaults;
+        if (file_exists($prev_file)) {
+            $decoded = json_decode(@file_get_contents($prev_file), true);
+            if (is_array($decoded)) {
+                $restore = array_merge($defaults, array_intersect_key($decoded, $defaults));
+            }
+        }
+
+        $written = @file_put_contents($file, json_encode($restore, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        if ($written === false) {
+            $this->output
+                ->set_status_header(500)
+                ->set_content_type('application/json')
+                ->set_output(json_encode(array('status' => false, 'message' => 'Could not write theme settings file.')));
+            return;
         }
 
         $this->output
             ->set_content_type('application/json')
-            ->set_output(json_encode(array('status' => true, 'data' => $defaults)));
+            ->set_output(json_encode(array('status' => true, 'data' => $restore)));
     }
 }

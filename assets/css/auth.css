@@ -1,0 +1,50 @@
+html:has(body.qc-auth-fixed),
+body.qc-auth-fixed {
+    --theme-font-family: "Times New Roman", Times, serif;
+    --theme-font-weight: 400;
+    --theme-font-style: normal;
+    --theme-font-size: 14px;
+    --theme-heading-size: 18px;
+    --theme-font-color: #1E1A14;
+    --theme-link-color: #1E1A14;
+    --theme-link-hover-color: #C5A059;
+    --theme-page-bg: #F5F0E8;
+    --theme-topbar-bg: #FCFBF8;
+    --theme-card-bg: #FCFBF8;
+    --theme-card-border: #D6C9B8;
+    --theme-footer-bg: #FCFBF8;
+    --theme-navbar-bg: #7A634D;
+    --theme-navbar-text: #F5F0E8;
+    --theme-navbar-icon: #E7D3A8;
+    --theme-navbar-hover-bg: #8D745B;
+    --theme-navbar-hover-text: #FFFFFF;
+    --theme-dropdown-bg: #FCFBF8;
+    --theme-dropdown-text: #1E1A14;
+    --theme-dropdown-hover-bg: #F5F0E8;
+    --theme-dropdown-hover-text: #C5A059;
+    --theme-dropdown-border: #D6C9B8;
+    --theme-heading-color: #1E1A14;
+    --theme-heading-hover-color: #C5A059;
+    --theme-table-header-bg: #E8DFD1;
+    --theme-table-header-text: #1E1A14;
+    --theme-table-header-border: #C5A059;
+    --theme-table-border: #D6C9B8;
+    --theme-table-row-odd: #FCFBF8;
+    --theme-table-row-even: #F8F4ED;
+    --theme-table-row-hover: #EFE8DC;
+    --theme-table-text: #1E1A14;
+    --theme-accent-color: #C5A059;
+    --theme-btn-primary-bg: #7A634D;
+    --theme-btn-primary-text: #F5F0E8;
+    --theme-switch-off-bg: #D6C5B2;
+    --theme-switch-on-bg: #7A634D;
+    --theme-modal-header-bg: #F5F0E8;
+    --theme-modal-header-text: #1E1A14;
+    --theme-modal-body-bg: #FCFBF8;
+    --theme-modal-text: #1E1A14;
+    --theme-modal-border: #D6C9B8;
+}
+
+body.qc-auth-fixed::before {
+    display: none;
+}

@@ -896,6 +896,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         current = presets.luxury;
     }
 
+    var savedTheme = Object.assign({}, current);
+
     function applyToRoot(settings) {
         var root = document.documentElement;
         Object.keys(varMap).forEach(function (key) {
@@ -1056,6 +1058,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             success: function (res) {
                 if (res && res.status) {
                     current = res.data;
+                    savedTheme = Object.assign({}, res.data);
                     syncInputs(current);
                     applyToRoot(current);
                     showStatus('Theme saved for entire system!');
@@ -1074,11 +1077,21 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         });
     });
 
+    function hasUnsavedChanges() {
+        return Object.keys(savedTheme).some(function (k) {
+            return String(current[k]) !== String(savedTheme[k]);
+        });
+    }
+
     resetBtn.addEventListener('click', function () {
+        if (hasUnsavedChanges()) {
+            current = Object.assign({}, savedTheme);
+            syncInputs(current);
+            applyToRoot(current);
+            showStatus('Unsaved changes removed. Back to your saved theme.');
+            return;
+        }
         resetBtn.disabled = true;
-        current = Object.assign({}, presets.luxury);
-        syncInputs(current);
-        applyToRoot(current);
         jQuery.ajax({
             url: BASEURL + 'theme_settings/reset',
             type: 'POST',
@@ -1086,9 +1099,10 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             success: function (res) {
                 if (res && res.status) {
                     current = res.data;
+                    savedTheme = Object.assign({}, res.data);
                     syncInputs(current);
                     applyToRoot(current);
-                    showStatus('Reset to default theme!');
+                    showStatus('Previous theme restored!');
                     setTimeout(closeDrawer, 350);
                 } else {
                     showStatus('Reset failed.', true);

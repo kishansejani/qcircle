@@ -13,13 +13,14 @@
     <link href="<?php echo base_url(); ?>assets/css/app.min.css" id="app-style" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/css/themes/quiet-luxury.css?v=<?php echo @filemtime(FCPATH.'assets/css/themes/quiet-luxury.css'); ?>" id="theme-style" rel="stylesheet" type="text/css" />
     <link href="<?php echo base_url(); ?>assets/css/responsive.css?v=<?php echo @filemtime(FCPATH.'assets/css/responsive.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="<?php echo base_url(); ?>assets/css/auth.css?v=<?php echo @filemtime(FCPATH.'assets/css/auth.css'); ?>" rel="stylesheet" type="text/css" />
     <?php $this->load->helper('theme'); echo render_theme_css_vars(); ?>
     <script type="text/javascript">
         var BASEURL = "<?php echo base_url(); ?>";
         var CONTROLLER = "<?php echo (isset($controller) ? $controller : ""); ?>";
     </script>
 </head>
-<body>
+<body class="qc-auth-fixed">
 <div class="account-pages my-2 pt-sm-4">
     <div class="container">
         <div class="row justify-content-center">
@@ -148,7 +149,6 @@
                 <div class="mt-3 text-center">
                     <div>
                         <p>Already have an account ? <a href="<?php echo base_url('login'); ?>" class="font-weight-medium text-primary"> Sign In here</a> </p>
-                        <p>Copyright © <script>document.write(new Date().getFullYear())</script>. All rights reserved by QCircle.</p>
                     </div>
                 </div>
             </div>

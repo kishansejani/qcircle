@@ -70,6 +70,13 @@ if (!function_exists('get_theme_settings_file')) {
     }
 }
 
+if (!function_exists('get_theme_settings_prev_file')) {
+    function get_theme_settings_prev_file()
+    {
+        return APPPATH . 'config/theme_settings_prev.json';
+    }
+}
+
 if (!function_exists('get_theme_settings')) {
     function get_theme_settings()
     {
