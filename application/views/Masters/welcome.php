@@ -10,7 +10,9 @@
                             <div class="col-12">
                                 <div class="card">
                                     <div class="card-body" style="min-height: 380px;">
-                                        <div class="qc-home-empty"></div>
+                                        <div class="qc-home-empty">
+                                            <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="Qcircle" class="qc-home-logo" id="qc_home_logo">
+                                        </div>
 
 <?php  
 /***** OPD/Surgery Schedule Start *****/   

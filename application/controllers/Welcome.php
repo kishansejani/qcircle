@@ -16,7 +16,7 @@ class Welcome extends CI_Controller
 	public function index()
 	{
         $this->load->helper('url');     
-        $data["extra_js"] = array("coming-soon");   
+        $data["extra_js"] = array("coming-soon", "welcome");
         $data['controller'] = base_url('welcome');
         $data['page_title'] = "Welcome - Q Circle";
         $data['main_content'] = 'Masters/welcome';

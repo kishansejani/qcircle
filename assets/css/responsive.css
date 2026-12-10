@@ -558,40 +558,48 @@ body[data-layout="horizontal"] .page-content {
 
 .qc-home-empty {
     min-height: 340px;
+    height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qc-home-logo {
+    width: min(70vw, 340px);
+    height: auto;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s ease;
+}
+
+.qc-home-logo:hover {
+    transform: scale(1.03);
+}
+
+body:has(.qc-home-empty):not(.qc-home-menu-open) .topnav {
+    display: none;
+}
+
+body.qc-home-menu-open .topnav {
+    animation: qcHomeMenuIn 0.25s ease;
+}
+
+@keyframes qcHomeMenuIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 
 .card:has(.qc-home-empty) {
     background-color: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 1;
-    pointer-events: none;
-    background-image: url("../images/qcircle-logo.png");
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: min(60vw, 520px) auto;
-    opacity: 0.07;
-}
-
-body:has(.qc-home-empty)::before {
-    opacity: 0.16;
-    background-size: min(60vw, 560px) auto;
-}
-
-@media print {
-    body::before {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
 }
 
 @media (min-width: 992px) {
@@ -621,8 +629,4 @@ body:has(.qc-home-empty)::before {
     .topnav .dropdown-menu .dropdown-item:focus {
         border-left-color: var(--theme-accent-color);
     }
-}
-
-body:has(.qc-login)::before {
-    display: none;
 }
