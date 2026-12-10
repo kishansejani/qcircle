@@ -228,6 +228,31 @@ a:not(.qc-ts-ignore):hover {
     color: var(--theme-font-color) !important;
 }
 
+.dataTables_wrapper .dataTables_filter input:-webkit-autofill,
+.form-control:not(.qc-ts-ignore):-webkit-autofill,
+.form-control:not(.qc-ts-ignore):-webkit-autofill:hover {
+    -webkit-box-shadow: 0 0 0 1000px var(--theme-page-bg) inset !important;
+    box-shadow: 0 0 0 1000px var(--theme-page-bg) inset !important;
+    -webkit-text-fill-color: var(--theme-font-color) !important;
+    caret-color: var(--theme-font-color);
+    transition: background-color 600000s 0s, color 600000s 0s;
+}
+
+.dataTables_wrapper .dataTables_filter input:-webkit-autofill:focus,
+.form-control:not(.qc-ts-ignore):-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset, 0 0 0 0.16rem rgba(197, 160, 89, 0.25) !important;
+    box-shadow: 0 0 0 1000px #FFFFFF inset, 0 0 0 0.16rem rgba(197, 160, 89, 0.25) !important;
+}
+
+.form-control:not(.qc-ts-ignore):autofill {
+    box-shadow: 0 0 0 1000px var(--theme-page-bg) inset !important;
+    filter: none !important;
+}
+
+.form-control:not(.qc-ts-ignore):autofill:focus {
+    box-shadow: 0 0 0 1000px #FFFFFF inset, 0 0 0 0.16rem rgba(197, 160, 89, 0.25) !important;
+}
+
 .table {
     color: var(--theme-table-text) !important;
     font-size: var(--theme-font-size) !important;
@@ -289,6 +314,11 @@ table.dataTable tbody tr:hover {
 .badge-primary {
     background-color: var(--theme-accent-color) !important;
     color: var(--theme-font-color) !important;
+}
+
+.badge-danger {
+    background-color: var(--theme-badge-danger-bg) !important;
+    color: var(--theme-badge-danger-text) !important;
 }
 
 .square-switch input[switch="bool"] + label {

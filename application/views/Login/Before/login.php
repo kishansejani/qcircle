@@ -20,71 +20,38 @@
     </script>
 </head>
 <body class="auth-body-bg qc-auth-fixed">
-<div>
-    <div class="container-fluid p-0">
-        <div class="row no-gutters">
-            <div class="col-12">
-                <div class="auth-full-page-content qc-login p-md-5 p-4">
-                    <div class="w-100">
-                        <div class="d-flex flex-column h-100">
-                            <div class="mt-5 pt-3 mb-2">
-                                <a href="<?php echo base_url(''); ?>" class="d-block auth-logo">
-                                <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="QCircle" height="95" class="auth-logo-dark">
-                                </a>
-                            </div>
-                            <div class="my-auto">
-                                <div>
-                                <div class="mt-4">
-                                    <form class="custom-validation" action="" method="post" id="login_form">
-                                        <div class="form-group">
-                                            <label for="username">Username</label>
-                                            <input type="text" class="form-control" name="username" placeholder="Enter username" tabindex="1" required style="text-transform: none !important;">        
-                                        </div>
-                                        <div class="form-group">
-                                            <!-- <div class="float-right">
-                                                <a href="<?php echo base_url('recover-password'); ?>" class="text-muted">Forgot Password?</a>
-                                            </div> -->
-                                            <label for="password">Password</label>
-                                            <input type="password" class="form-control" name="password" id="password" placeholder="Enter password" tabindex="2" required>  
-                                        </div>
-                                        <!-- <div class="custom-control custom-checkbox">
-                                            <input type="checkbox" class="custom-control-input" id="auth-remember-check">
-                                            <label class="custom-control-label" for="auth-remember-check">Remember me</label>
-                                        </div> -->
-                                        <div class="mt-3">
-                                            <button class="btn btn-primary  waves-effect waves-light" type="submit" id="submit" tabindex="3">Sign In</button>
-                                        </div> 
-                                    </form>
-                                    <div class="mt-2">
-                                        <div class="alert alert-success alert-dismissible fade show mt-1" role="alert">
-                                            <i class="mdi mdi-check-all mr-2"></i>
-                                            <span class="alert-success-msg"></span>
-                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                                <span aria-hidden="true">×</span>
-                                            </button>
-                                        </div>
-                                        <div class="alert alert-danger alert-dismissible fade show mt-1" role="alert">
-                                            <i class="mdi mdi-block-helper mr-2"></i>
-                                            <span class="alert-danger-msg"></span>
-                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                                <span aria-hidden="true">×</span>
-                                            </button>
-                                        </div> 
-                                    </div>
-                                    <div class="mt-3 text-center">
-                                        <p>Don't have an account ? <a href="<?php echo base_url('sign-up'); ?>" class="font-weight-medium text-primary"> Signup Now </a> </p> 
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="mt-2 mt-md-2 text-center">
-                                <p class="mb-0"><a href="tel:+919081877771">+91 90818 77771</a></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div class="qc-login-page">
+    <img src="<?php echo base_url(); ?>assets/images/qcircle-logo-icon.png?v=<?php echo @filemtime(FCPATH.'assets/images/qcircle-logo-icon.png'); ?>" alt="" class="qc-login-icon">
+    <img src="<?php echo base_url(); ?>assets/images/qcircle-logo-text.png?v=<?php echo @filemtime(FCPATH.'assets/images/qcircle-logo-text.png'); ?>" alt="Qcircle" class="qc-login-text">
+    <div class="qc-login-form-wrap">
+        <form class="custom-validation qc-login-row" action="" method="post" id="login_form">
+            <div class="qc-login-field">
+                <input type="text" class="form-control" name="username" placeholder="Username" aria-label="Username" tabindex="1" required style="text-transform: none !important;">
+            </div>
+            <div class="qc-login-field">
+                <input type="password" class="form-control" name="password" id="password" placeholder="Password" aria-label="Password" tabindex="2" required>
+            </div>
+            <button class="btn btn-primary waves-effect waves-light" type="submit" id="submit" tabindex="3">Enter Qcircle</button>
+            <p class="qc-login-signup"><a href="<?php echo base_url('sign-up'); ?>" class="font-weight-medium text-primary">New Member</a></p>
+        </form>
+        <div class="qc-login-alerts">
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="mdi mdi-check-all mr-2"></i>
+                <span class="alert-success-msg"></span>
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="mdi mdi-block-helper mr-2"></i>
+                <span class="alert-danger-msg"></span>
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
             </div>
         </div>
     </div>
+    <p class="qc-login-phone"><a href="tel:+919081877771">+91 90818 77771</a></p>
 </div>
 <script src="<?php echo base_url(); ?>assets/libs/jquery/jquery.min.js"></script>
 <script src="<?php echo base_url(); ?>assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>

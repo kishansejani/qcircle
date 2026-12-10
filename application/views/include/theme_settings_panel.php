@@ -593,6 +593,20 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                         <span class="qc-ts-hex qc-ts-ignore"></span>
                     </div>
                 </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Pending / Deactive Badge BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="badge_danger_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Pending / Deactive Badge Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="badge_danger_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -728,6 +742,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         btn_primary_text: '--theme-btn-primary-text',
         switch_off_bg: '--theme-switch-off-bg',
         switch_on_bg: '--theme-switch-on-bg',
+        badge_danger_bg: '--theme-badge-danger-bg',
+        badge_danger_text: '--theme-badge-danger-text',
         modal_header_bg: '--theme-modal-header-bg',
         modal_header_text: '--theme-modal-header-text',
         modal_body_bg: '--theme-modal-body-bg',
@@ -779,6 +795,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             btn_primary_text: '#F5F0E8',
             switch_off_bg: '#D6C5B2',
             switch_on_bg: '#7A634D',
+            badge_danger_bg: '#7A634D',
+            badge_danger_text: '#F5F0E8',
             modal_header_bg: '#F5F0E8',
             modal_header_text: '#1E1A14',
             modal_body_bg: '#FCFBF8',
@@ -828,6 +846,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             btn_primary_text: '#FAF6F0',
             switch_off_bg: '#C9B39C',
             switch_on_bg: '#7A634D',
+            badge_danger_bg: '#7A634D',
+            badge_danger_text: '#FAF6F0',
             modal_header_bg: '#E6D9C8',
             modal_header_text: '#3B2E23',
             modal_body_bg: '#FAF6F0',
@@ -877,6 +897,8 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             btn_primary_text: '#FFFFFF',
             switch_off_bg: '#F46A6A',
             switch_on_bg: '#34C38F',
+            badge_danger_bg: '#F46A6A',
+            badge_danger_text: '#FFFFFF',
             modal_header_bg: '#F8F9FA',
             modal_header_text: '#002B80',
             modal_body_bg: '#FFFFFF',

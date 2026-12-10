@@ -48,6 +48,8 @@ if (!function_exists('get_default_theme_settings')) {
             'btn_primary_text'     => '#F5F0E8',
             'switch_off_bg'        => '#D6C5B2',
             'switch_on_bg'         => '#7A634D',
+            'badge_danger_bg'      => '#7A634D',
+            'badge_danger_text'    => '#F5F0E8',
 
             'modal_header_bg'      => '#F5F0E8',
             'modal_header_text'    => '#1E1A14',
@@ -77,6 +79,19 @@ if (!function_exists('get_theme_settings_prev_file')) {
     }
 }
 
+if (!function_exists('theme_fill_badge_colors')) {
+    function theme_fill_badge_colors($settings, $saved)
+    {
+        if (!isset($saved['badge_danger_bg'])) {
+            $settings['badge_danger_bg'] = $settings['font_color'];
+        }
+        if (!isset($saved['badge_danger_text'])) {
+            $settings['badge_danger_text'] = $settings['card_bg'];
+        }
+        return $settings;
+    }
+}
+
 if (!function_exists('get_theme_settings')) {
     function get_theme_settings()
     {
@@ -86,7 +101,8 @@ if (!function_exists('get_theme_settings')) {
             $raw = @file_get_contents($file);
             $decoded = json_decode($raw, true);
             if (is_array($decoded)) {
-                return array_merge($defaults, array_intersect_key($decoded, $defaults));
+                $merged = array_merge($defaults, array_intersect_key($decoded, $defaults));
+                return theme_fill_badge_colors($merged, $decoded);
             }
         }
         return $defaults;
@@ -142,6 +158,8 @@ if (!function_exists('render_theme_css_vars')) {
         $css .= "  --theme-btn-primary-text: " . $s['btn_primary_text'] . ";\n";
         $css .= "  --theme-switch-off-bg: " . $s['switch_off_bg'] . ";\n";
         $css .= "  --theme-switch-on-bg: " . $s['switch_on_bg'] . ";\n";
+        $css .= "  --theme-badge-danger-bg: " . $s['badge_danger_bg'] . ";\n";
+        $css .= "  --theme-badge-danger-text: " . $s['badge_danger_text'] . ";\n";
 
         $css .= "  --theme-modal-header-bg: " . $s['modal_header_bg'] . ";\n";
         $css .= "  --theme-modal-header-text: " . $s['modal_header_text'] . ";\n";

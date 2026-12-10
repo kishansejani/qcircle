@@ -11,7 +11,13 @@
                                 <div class="card">
                                     <div class="card-body" style="min-height: 380px;">
                                         <div class="qc-home-empty">
-                                            <img src="<?php echo base_url(); ?>assets/images/qcircle-logo.png" alt="Qcircle" class="qc-home-logo" id="qc_home_logo">
+                                            <img src="<?php echo base_url(); ?>assets/images/qcircle-logo-icon.png?v=<?php echo @filemtime(FCPATH.'assets/images/qcircle-logo-icon.png'); ?>" alt="" class="qc-home-logo qc-home-logo-icon">
+                                            <img src="<?php echo base_url(); ?>assets/images/qcircle-logo-text.png?v=<?php echo @filemtime(FCPATH.'assets/images/qcircle-logo-text.png'); ?>" alt="Qcircle" class="qc-home-logo qc-home-logo-text">
+                                            <?php $qc_user_name = trim((string) $this->session->userdata('username')); ?>
+                                            <div class="qc-home-greeting">
+                                                <div class="qc-home-greeting-name">Welcome<?php echo ($qc_user_name !== '') ? ', ' . html_escape($qc_user_name) : ''; ?></div>
+                                                <div class="qc-home-greeting-date"><?php echo date('l, d F Y'); ?></div>
+                                            </div>
                                         </div>
 
 <?php  
