@@ -13,7 +13,7 @@
                                         <div class="qc-home-empty">
                                             <?php $qc_user_name = trim((string) $this->session->userdata('username')); ?>
                                             <div class="qc-home-greeting qc-home-logo">
-                                                <div class="qc-home-greeting-name">Welcome<?php echo ($qc_user_name !== '') ? ', ' . html_escape($qc_user_name) : ''; ?></div>
+                                                <div class="qc-home-greeting-name">Welcome<?php echo ($qc_user_name !== '') ? ' ' . html_escape($qc_user_name) : ''; ?></div>
                                             </div>
                                         </div>
 

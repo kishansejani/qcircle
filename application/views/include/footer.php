@@ -81,7 +81,7 @@ jQuery(document).ajaxError(function () {
 <script src="<?php echo base_url(); ?>assets/js/pages/form-advanced.init.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/app.js"></script>
 <script src="<?php echo base_url(); ?>assets/js/theme-select.js?v=<?php echo @filemtime(FCPATH.'assets/js/theme-select.js'); ?>"></script>
-<?php $this->load->view('include/theme_settings_panel'); ?>
+<?php /* $this->load->view('include/theme_settings_panel'); */ ?>
 <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-bs4.min.js"></script> -->
 <?php
 if (isset($extra_js) && is_array($extra_js) && count($extra_js) > 0) {
