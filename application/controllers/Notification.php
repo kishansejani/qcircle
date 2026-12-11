@@ -395,6 +395,14 @@ class Notification extends CI_Controller
 		);
 	}
 
+	private function drop_increase($t)
+	{
+		$t['head'] = array_slice($t['head'], 0, -2);
+		$t['foot'] = array_slice($t['foot'], 0, -2);
+		foreach($t['rows'] as $i => $r) $t['rows'][$i] = array_slice($r, 0, -2);
+		return $t;
+	}
+
 	private function compare_range($months)
 	{
 		$first = reset($months);
@@ -407,7 +415,7 @@ class Notification extends CI_Controller
 	private function increase_table($what, $fl, $f, $tl, $t)
 	{
 		$pct = ($f != 0) ? number_format(($t - $f) / abs($f) * 100, 2) . ' %' : (($t != 0) ? 'New' : '—');
-		return array('title' => 'Increase', 'head' => array($what, $fl, $tl, 'Increase Amount', 'Increase %'), 'rows' => array(array('Total', $this->n($f, 2), $this->n($t, 2), $this->n($t - $f, 2), $pct)), 'foot' => array(), 'left' => 1);
+		return array('title' => 'Increase', 'head' => array($what, 'Increase Amount', 'Increase %'), 'rows' => array(array('Total', $this->n($t - $f, 2), $pct)), 'foot' => array(), 'left' => 1);
 	}
 
 	private function r_income($months, $s, $e)
@@ -549,8 +557,8 @@ class Notification extends CI_Controller
 				$this->card('Increase – One Month', ($tp != 0) ? number_format(($tl - $tp) / abs($tp) * 100, 2) . ' %' : '—', "profit $llabel vs $plabel"),
 			),
 			'tables' => array(
-				$this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE, TRUE),
-				$this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE, TRUE),
+				$this->drop_increase($this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE, TRUE)),
+				$this->drop_increase($this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE, TRUE)),
 				$this->increase_table('Profit', $pfl, $pf, $ptl, $pt),
 			),
 			'note' => 'Profit = Income − Expense I − Expense II. Expense I / II have no product, so Product Wise profit is its income. Increase = last selected month vs first selected month (one month: vs the month before).',
