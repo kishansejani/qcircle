@@ -110,7 +110,7 @@
 <?php foreach($t['rows'] as $r) { $kids = isset($t['children'][$r[0]]) ? $t['children'][$r[0]] : NULL; ?>
                                                     <tr<?php if($kids) { ?> class="has-children" style="cursor:pointer" data-head="<?php echo html_escape(json_encode($t['child_head'])); ?>" data-children="<?php echo html_escape(json_encode($kids)); ?>"<?php } ?>>
 <?php foreach($r as $ci => $v) { ?>
-                                                        <td class="<?php echo ($ci < $t['left']) ? '' : 'text-right'; ?>"><?php if($ci == 0 && $kids) { ?><i class="bx bx-chevron-right mr-1 child-caret"></i><?php } ?><?php echo html_escape($v); ?></td>
+                                                        <td class="<?php echo ($ci < $t['left']) ? '' : 'text-right'; ?>"><?php echo html_escape($v); ?></td>
 <?php } ?>
                                                     </tr>
 <?php } ?>

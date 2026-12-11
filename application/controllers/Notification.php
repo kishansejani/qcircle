@@ -395,6 +395,21 @@ class Notification extends CI_Controller
 		);
 	}
 
+	private function compare_range($months)
+	{
+		$first = reset($months);
+		list($ts, $te, $tl) = $this->last_month($months);
+		if(count($months) > 1) return array(substr($first['start'], 0, 10), substr($first['end'], 0, 10), $first['label'], $ts, $te, $tl);
+		list($ps, $pe, $plabel) = $this->previous_month($months);
+		return array($ps, $pe, $plabel, $ts, $te, $tl);
+	}
+
+	private function increase_table($what, $fl, $f, $tl, $t)
+	{
+		$pct = ($f != 0) ? number_format(($t - $f) / abs($f) * 100, 2) . ' %' : (($t != 0) ? 'New' : '—');
+		return array('title' => 'Increase', 'head' => array($what, $fl, $tl, 'Increase Amount', 'Increase %'), 'rows' => array(array('Total', $this->n($f, 2), $this->n($t, 2), $this->n($t - $f, 2), $pct)), 'foot' => array(), 'left' => 1);
+	}
+
 	private function r_income($months, $s, $e)
 	{
 		list($ls, $le, $llabel) = $this->last_month($months);
@@ -420,6 +435,24 @@ class Notification extends CI_Controller
 		uasort($cust, function ($x, $y) { return $y['amount'] <=> $x['amount']; });
 		$customer_table = $this->growth_table('Customer Amount Wise', array('Identification', 'Name'), $cust, $months, TRUE);
 		$customers = $customer_table['rows'];
+		$customer_table['head'] = array_slice($customer_table['head'], 0, -1);
+		$customer_table['foot'] = array_slice($customer_table['foot'], 0, -1);
+		foreach($customer_table['rows'] as $ci => $cr) $customer_table['rows'][$ci] = array_slice($cr, 0, -1);
+		foreach(array(&$product, &$vertical) as &$tbl)
+		{
+			$tbl['head'] = array_slice($tbl['head'], 0, -2);
+			$tbl['foot'] = array_slice($tbl['foot'], 0, -2);
+			foreach($tbl['rows'] as $ri => $rr) $tbl['rows'][$ri] = array_slice($rr, 0, -2);
+		}
+		unset($tbl);
+		$by_amount = function ($x, $y) { return (float) str_replace(',', '', $y[1]) <=> (float) str_replace(',', '', $x[1]); };
+		usort($product['rows'], $by_amount);
+		usort($vertical['rows'], $by_amount);
+		list($fs, $fe, $fl, $ts, $te, $tl2) = $this->compare_range($months);
+		$fi = 0; $ti = 0;
+		foreach($this->nr->income($fs, $fe, 'vertical') as $r) $fi += $r['amount'];
+		foreach($this->nr->income($ts, $te, 'vertical') as $r) $ti += $r['amount'];
+		$increase_table = $this->increase_table('Income', $fl, $fi, $tl2, $ti);
 		return array(
 			'cards' => array(
 				$this->card('Income', $this->n($vertical['grand'], 2), 'in the selected months'),
@@ -427,7 +460,7 @@ class Notification extends CI_Controller
 				$this->card('Increase – One Month', ($prev > 0) ? number_format(($last - $prev) / $prev * 100, 2) . ' %' : '—', "$llabel vs $plabel (" . $this->n($prev, 2) . ')'),
 				$this->card('Customers', count($customers), 'who paid in the selected months'),
 			),
-			'tables' => array($product, $vertical, $customer_table),
+			'tables' => array($product, $vertical, $customer_table, $increase_table),
 			'note' => 'Increase = (last selected month − first selected month) ÷ first selected month × 100 (one month selected: vs the month before). New = nothing in the first month.',
 		);
 	}
@@ -504,6 +537,10 @@ class Notification extends CI_Controller
 		$ps0 = date('Y-m-01', strtotime($first['start'] . ' -1 month'));
 		$vert = array();
 		foreach($this->nr->profit_verticals($ps0, $e) as $r) $vert[] = array('label' => $r['label'], 'ym' => $r['ym'], 'amount' => $r['income'] - $r['exp1'] - $r['exp2']);
+		list($pfs, $pfe, $pfl, $pts, $pte, $ptl) = $this->compare_range($months);
+		$pf = 0; $pt = 0;
+		foreach($sum($this->nr->profit_verticals($pfs, $pfe)) as $r) $pf += $r[0] - $r[1] - $r[2];
+		foreach($sum($this->nr->profit_verticals($pts, $pte)) as $r) $pt += $r[0] - $r[1] - $r[2];
 		return array(
 			'cards' => array(
 				$this->card('Income', $this->n($t[0], 2), ''),
@@ -514,6 +551,7 @@ class Notification extends CI_Controller
 			'tables' => array(
 				$this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE, TRUE),
 				$this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE, TRUE),
+				$this->increase_table('Profit', $pfl, $pf, $ptl, $pt),
 			),
 			'note' => 'Profit = Income − Expense I − Expense II. Expense I / II have no product, so Product Wise profit is its income. Increase = last selected month vs first selected month (one month: vs the month before).',
 		);
