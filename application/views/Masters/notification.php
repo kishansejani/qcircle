@@ -166,13 +166,13 @@
                 </div>
     <?php $this->load->view('include/footer'); ?>
     <script>
-    $('#data_info').DataTable({ paging: false, searching: false, info: false, order: [] });
-    $('.report-table').DataTable({ paging: false, searching: false, info: false, order: [] });
+    $('#data_info').DataTable({ paging: false, searching: false, info: false, ordering: false });
+    $('.report-table').DataTable({ paging: false, searching: false, info: false, ordering: false });
     $('.report-table').on('click', 'tr.has-children', function () {
         var tr = $(this), row = $(this).closest('table').DataTable().row(this);
         if (row.child.isShown()) { row.child.hide(); tr.find('.child-caret').removeClass('bx-chevron-down').addClass('bx-chevron-right'); return; }
         var head = tr.data('head'), kids = tr.data('children'), esc = function (v) { return $('<div>').text(v).html(); };
-        var html = '<table class="table table-sm table-bordered mb-0"><thead><tr><th>' + esc(head[0]) + '</th><th class="text-right">' + esc(head[1]) + '</th></tr></thead><tbody>';
+        var html = '<table class="table table-sm table-bordered mb-0 child-table"><tbody>';
         $.each(kids, function (i, k) { html += '<tr><td>' + esc(k[0]) + '</td><td class="text-right">' + esc(k[1]) + '</td></tr>'; });
         row.child(html + '</tbody></table>').show();
         tr.find('.child-caret').removeClass('bx-chevron-right').addClass('bx-chevron-down');

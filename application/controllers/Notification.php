@@ -368,7 +368,7 @@ class Notification extends CI_Controller
 		arsort($head_totals);
 		$top = $head_totals ? key($head_totals) : '—';
 		$share = array('head' => 'Share', 'value' => function ($label, $total) use ($grand) { return $this->pct($total, $grand); });
-		$heads = $this->pivot('Head I', 'Head I', $this->all_heads($rows, FALSE, $months), $months, 'amount', 2, $share);
+		$heads = $this->pivot('Head I', '', $this->all_heads($rows, FALSE, $months), $months, 'amount', 2, $share);
 		$heads['drop'] = array('Total');
 		$subs = array();
 		foreach($this->all_heads($this->nr->expense_heads($which, $s, $e, TRUE), TRUE, $months) as $r)
@@ -382,7 +382,7 @@ class Notification extends CI_Controller
 			ksort($list);
 			foreach($list as $h2 => $amount) $heads['children'][$h1][] = array($h2, $this->pct($amount, $grand));
 		}
-		$heads['child_head'] = array('Head II', 'Share');
+		$heads['child_head'] = array('', 'Share');
 		return array(
 			'cards' => array(
 				$this->card('Expense', $this->n($grand, 2), 'in the selected months'),
@@ -404,8 +404,8 @@ class Notification extends CI_Controller
 		foreach($this->nr->income($ps, $pe, 'vertical') as $r) $prev += $r['amount'];
 		$first = reset($months);
 		$ps0 = date('Y-m-01', strtotime($first['start'] . ' -1 month'));
-		$product = $this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months);
-		$vertical = $this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($this->nr->income($ps0, $e, 'vertical')), $months);
+		$product = $this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, TRUE, FALSE, TRUE);
+		$vertical = $this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($this->nr->income($ps0, $e, 'vertical')), $months, TRUE, FALSE, TRUE);
 		$vertical['grand'] = 0;
 		foreach($this->nr->income($s, $e, 'vertical') as $r) $vertical['grand'] += $r['amount'];
 		$cust = array();
@@ -444,7 +444,7 @@ class Notification extends CI_Controller
 		return $out;
 	}
 
-	private function growth_table($title, $left_heads, $items, $months, $amount = FALSE, $signed = FALSE)
+	private function growth_table($title, $left_heads, $items, $months, $amount = FALSE, $signed = FALSE, $increase_amount = FALSE)
 	{
 		$cell = function ($cur, $prev) use ($signed) {
 			if($signed ? ($prev != 0) : ($prev > 0)) return number_format(($cur - $prev) / abs($prev) * 100, 2) . ' %';
@@ -455,7 +455,8 @@ class Notification extends CI_Controller
 		$from = (count($months) > 1) ? $first['ym'] : date('Y-m', strtotime($first['ym'] . '-01 -1 month'));
 		$head = $left_heads;
 		if($amount) $head[] = ($amount === TRUE) ? 'Amount' : $amount;
-		$head[] = 'Increase';
+		if($increase_amount) $head[] = 'Increase Amount';
+		$head[] = $increase_amount ? 'Increase %' : 'Increase';
 		$grand = 0; $tf = 0; $tt = 0;
 		$rows = array();
 		foreach($items as $it)
@@ -467,12 +468,14 @@ class Notification extends CI_Controller
 			if($amount) { $row[] = $this->n($in_range, 2); $grand += $in_range; }
 			$f = isset($it['ym'][$from]) ? $it['ym'][$from] : 0;
 			$t = isset($it['ym'][$to]) ? $it['ym'][$to] : 0;
-			$row[] = $cell($t, $f);
+			if($increase_amount) $row[] = $this->n($t - $f, 2);
+				$row[] = $cell($t, $f);
 			$tf += $f; $tt += $t;
 			$rows[] = $row;
 		}
 		$foot = array_merge(array('Total'), array_fill(0, count($left_heads) - 1, ''));
 		if($amount) $foot[] = $this->n($grand, 2);
+		if($increase_amount) $foot[] = $this->n($tt - $tf, 2);
 		$foot[] = $cell($tt, $tf);
 		return array('title' => $title, 'head' => $head, 'rows' => $rows, 'foot' => $foot, 'left' => count($left_heads));
 	}
@@ -509,8 +512,8 @@ class Notification extends CI_Controller
 				$this->card('Increase – One Month', ($tp != 0) ? number_format(($tl - $tp) / abs($tp) * 100, 2) . ' %' : '—', "profit $llabel vs $plabel"),
 			),
 			'tables' => array(
-				$this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE),
-				$this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE),
+				$this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE, TRUE),
+				$this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE, TRUE),
 			),
 			'note' => 'Profit = Income − Expense I − Expense II. Expense I / II have no product, so Product Wise profit is its income. Increase = last selected month vs first selected month (one month: vs the month before).',
 		);
