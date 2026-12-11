@@ -143,7 +143,25 @@ class Login extends CI_Controller
                 'time' => date("H:i:s"), 
             ); 
             
-            $insert = $this->category->save_emp_data($data);   
+            $insert = $this->category->save_emp_data($data);
+            if($insert)
+            {
+                $this->load->library('session');
+                $this->session->set_userdata(array(
+                    'user_id' => $insert,
+                    'username' => $data['s_name'],
+                    'password' => $data['s_password'],
+                    'u_type' => $data['s_type'],
+                    'validated' => true,
+                ));
+                $this->category->save_ula_data(array(
+                    'ula_user_id' => $insert,
+                    'ula_details' => "Login",
+                    'ula_ip' => $_SERVER['REMOTE_ADDR'],
+                    'ula_type' => $data['s_type'],
+                    'date_time' => date("Y-m-d H:i:s"),
+                ));
+            }
             // $response = array("status" => "Success",  "message" => "You have successfully registered with us. <h5 style='color:#fff; line-height:25px; margin-bottom: 0rem;'> Please note down your username is $s_code</h5> Our team will be verify & activated your account within 24 hours.");  
             $response = array("status" => "Success",  "message" => "You have successfully registered with us. <h5 style='color:#fff; line-height:25px; margin-bottom: 0rem;'> Please note down your username is $s_code</h5>"); 
         }

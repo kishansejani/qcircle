@@ -150,7 +150,7 @@
 <?php
 if (isset($extra_js) && is_array($extra_js) && count($extra_js) > 0) {
     foreach ($extra_js as $js) {
-        echo '<script src="' . base_url() . 'assets/js/custom/' . $js . '.js" ></script>';
+        echo '<script src="' . base_url() . 'assets/js/custom/' . $js . '.js?v=' . @filemtime(FCPATH . 'assets/js/custom/' . $js . '.js') . '" ></script>';
     }
 }
 ?>  

@@ -68,13 +68,6 @@
                                                     </tr>
 <?php } ?>
                                                 </tbody>
-                                                <tfoot>
-                                                    <tr>
-                                                        <td><strong>Total</strong></td>
-                                                        <td></td>
-                                                        <td class="text-right"><strong><?php echo number_format($leave_average, 2); ?></strong></td>
-                                                    </tr>
-                                                </tfoot>
                                             </table>
                                         </div>
                                     </div>

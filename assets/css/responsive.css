@@ -935,7 +935,7 @@ body:has(.qc-register-page),
 }
 
 .qc-profile-password .qc-profile-actions {
-    grid-column: span 2;
+    grid-column: auto;
     align-self: end;
 }
 
@@ -954,10 +954,6 @@ body:has(.qc-register-page),
     .qc-profile-actions .btn:focus,
     .qc-profile-actions .btn:active {
         width: calc((100% - var(--qc-profile-gap)) / 2);
-    }
-
-    .qc-profile-password .qc-profile-actions {
-        grid-column: auto;
     }
 }
 
@@ -979,6 +975,10 @@ body:has(.qc-register-page),
         flex: 1 1 0;
         width: auto;
     }
+}
+
+.qc-order-modal {
+    max-width: min(640px, calc(100% - 2rem));
 }
 
 .qc-home-empty {

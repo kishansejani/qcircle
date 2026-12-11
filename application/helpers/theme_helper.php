@@ -42,6 +42,7 @@ if (!function_exists('get_default_theme_settings')) {
             'table_row_even'       => '#F8F4ED',
             'table_row_hover'      => '#EFE8DC',
             'table_text'           => '#1E1A14',
+            'search_box_border'    => '#D6C9B8',
 
             'accent_color'         => '#C5A059',
             'btn_primary_bg'       => '#7A634D',
@@ -50,12 +51,32 @@ if (!function_exists('get_default_theme_settings')) {
             'switch_on_bg'         => '#7A634D',
             'badge_danger_bg'      => '#7A634D',
             'badge_danger_text'    => '#F5F0E8',
+            'search_btn_bg'        => '#7A634D',
+            'search_btn_text'      => '#F5F0E8',
+            'search_btn_border'    => '#7A634D',
+            'clear_btn_bg'         => '#D6C5B2',
+            'clear_btn_text'       => '#1E1A14',
+            'clear_btn_border'     => '#D6C9B8',
+            'add_btn_bg'           => '#E8DFD1',
+            'add_btn_text'         => '#1E1A14',
+            'add_btn_border'       => '#D6C9B8',
+            'edit_icon_color'      => '#1E1A14',
+            'edit_icon_hover'      => '#C5A059',
+            'delete_icon_color'    => '#1E1A14',
+            'delete_icon_hover'    => '#C5A059',
 
             'modal_header_bg'      => '#F5F0E8',
             'modal_header_text'    => '#1E1A14',
             'modal_body_bg'        => '#FCFBF8',
             'modal_text'           => '#1E1A14',
             'modal_border'         => '#D6C9B8',
+            'modal_field_border'   => '#D6C9B8',
+            'modal_save_bg'        => '#7A634D',
+            'modal_save_text'      => '#F5F0E8',
+            'modal_save_border'    => '#7A634D',
+            'modal_cancel_bg'      => '#D6C5B2',
+            'modal_cancel_text'    => '#1E1A14',
+            'modal_cancel_border'  => '#D6C9B8',
 
             'fab_bg'               => '#7A634D',
             'fab_icon'             => '#F5F0E8',
@@ -92,6 +113,54 @@ if (!function_exists('theme_fill_badge_colors')) {
     }
 }
 
+if (!function_exists('theme_readable_color')) {
+    function theme_readable_color($color, $bg, $fallback)
+    {
+        if (strcasecmp($color, $bg) !== 0) {
+            return $color;
+        }
+        if (strcasecmp($fallback, $bg) !== 0) {
+            return $fallback;
+        }
+        return '#1E1A14';
+    }
+}
+
+if (!function_exists('theme_fill_button_colors')) {
+    function theme_fill_button_colors($settings, $saved)
+    {
+        $from = array(
+            'search_btn_bg'       => 'btn_primary_bg',
+            'search_btn_text'     => 'btn_primary_text',
+            'search_btn_border'   => 'btn_primary_bg',
+            'clear_btn_bg'        => 'switch_off_bg',
+            'clear_btn_text'      => 'font_color',
+            'clear_btn_border'    => 'card_border',
+            'add_btn_bg'          => 'table_header_bg',
+            'add_btn_text'        => 'font_color',
+            'add_btn_border'      => 'table_border',
+            'edit_icon_color'     => 'link_color',
+            'edit_icon_hover'     => 'link_hover_color',
+            'delete_icon_color'   => 'font_color',
+            'delete_icon_hover'   => 'link_hover_color',
+            'search_box_border'   => 'font_color',
+            'modal_field_border'  => 'font_color',
+            'modal_save_bg'       => 'btn_primary_bg',
+            'modal_save_text'     => 'btn_primary_text',
+            'modal_save_border'   => 'btn_primary_bg',
+            'modal_cancel_bg'     => 'switch_off_bg',
+            'modal_cancel_text'   => 'font_color',
+            'modal_cancel_border' => 'card_border',
+        );
+        foreach ($from as $key => $source) {
+            if (!isset($saved[$key])) {
+                $settings[$key] = $settings[$source];
+            }
+        }
+        return $settings;
+    }
+}
+
 if (!function_exists('get_theme_settings')) {
     function get_theme_settings()
     {
@@ -102,7 +171,7 @@ if (!function_exists('get_theme_settings')) {
             $decoded = json_decode($raw, true);
             if (is_array($decoded)) {
                 $merged = array_merge($defaults, array_intersect_key($decoded, $defaults));
-                return theme_fill_badge_colors($merged, $decoded);
+                return theme_fill_button_colors(theme_fill_badge_colors($merged, $decoded), $decoded);
             }
         }
         return $defaults;
@@ -152,6 +221,7 @@ if (!function_exists('render_theme_css_vars')) {
         $css .= "  --theme-table-row-even: " . $s['table_row_even'] . ";\n";
         $css .= "  --theme-table-row-hover: " . $s['table_row_hover'] . ";\n";
         $css .= "  --theme-table-text: " . $s['table_text'] . ";\n";
+        $css .= "  --theme-search-box-border: " . $s['search_box_border'] . ";\n";
 
         $css .= "  --theme-accent-color: " . $s['accent_color'] . ";\n";
         $css .= "  --theme-btn-primary-bg: " . $s['btn_primary_bg'] . ";\n";
@@ -160,12 +230,32 @@ if (!function_exists('render_theme_css_vars')) {
         $css .= "  --theme-switch-on-bg: " . $s['switch_on_bg'] . ";\n";
         $css .= "  --theme-badge-danger-bg: " . $s['badge_danger_bg'] . ";\n";
         $css .= "  --theme-badge-danger-text: " . $s['badge_danger_text'] . ";\n";
+        $css .= "  --theme-search-btn-bg: " . $s['search_btn_bg'] . ";\n";
+        $css .= "  --theme-search-btn-text: " . $s['search_btn_text'] . ";\n";
+        $css .= "  --theme-search-btn-border: " . $s['search_btn_border'] . ";\n";
+        $css .= "  --theme-clear-btn-bg: " . $s['clear_btn_bg'] . ";\n";
+        $css .= "  --theme-clear-btn-text: " . $s['clear_btn_text'] . ";\n";
+        $css .= "  --theme-clear-btn-border: " . $s['clear_btn_border'] . ";\n";
+        $css .= "  --theme-add-btn-bg: " . $s['add_btn_bg'] . ";\n";
+        $css .= "  --theme-add-btn-text: " . $s['add_btn_text'] . ";\n";
+        $css .= "  --theme-add-btn-border: " . $s['add_btn_border'] . ";\n";
+        $css .= "  --theme-edit-icon-color: " . $s['edit_icon_color'] . ";\n";
+        $css .= "  --theme-edit-icon-hover: " . $s['edit_icon_hover'] . ";\n";
+        $css .= "  --theme-delete-icon-color: " . $s['delete_icon_color'] . ";\n";
+        $css .= "  --theme-delete-icon-hover: " . $s['delete_icon_hover'] . ";\n";
 
         $css .= "  --theme-modal-header-bg: " . $s['modal_header_bg'] . ";\n";
-        $css .= "  --theme-modal-header-text: " . $s['modal_header_text'] . ";\n";
+        $css .= "  --theme-modal-header-text: " . theme_readable_color($s['modal_header_text'], $s['modal_header_bg'], $s['font_color']) . ";\n";
         $css .= "  --theme-modal-body-bg: " . $s['modal_body_bg'] . ";\n";
-        $css .= "  --theme-modal-text: " . $s['modal_text'] . ";\n";
+        $css .= "  --theme-modal-text: " . theme_readable_color($s['modal_text'], $s['modal_body_bg'], $s['font_color']) . ";\n";
         $css .= "  --theme-modal-border: " . $s['modal_border'] . ";\n";
+        $css .= "  --theme-modal-field-border: " . theme_readable_color($s['modal_field_border'], $s['modal_body_bg'], $s['font_color']) . ";\n";
+        $css .= "  --theme-modal-save-bg: " . $s['modal_save_bg'] . ";\n";
+        $css .= "  --theme-modal-save-text: " . $s['modal_save_text'] . ";\n";
+        $css .= "  --theme-modal-save-border: " . $s['modal_save_border'] . ";\n";
+        $css .= "  --theme-modal-cancel-bg: " . $s['modal_cancel_bg'] . ";\n";
+        $css .= "  --theme-modal-cancel-text: " . $s['modal_cancel_text'] . ";\n";
+        $css .= "  --theme-modal-cancel-border: " . $s['modal_cancel_border'] . ";\n";
 
         $css .= "  --theme-fab-bg: " . $s['fab_bg'] . ";\n";
         $css .= "  --theme-fab-icon: " . $s['fab_icon'] . ";\n";

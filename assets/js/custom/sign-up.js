@@ -26,20 +26,9 @@ $('#register_form').submit(function(e)
         success: function(returnData)
         { 
             if(returnData.status  == 'Success')
-            {  
-              $('#register_form')[0].reset(); 
-              $('#submit').attr('disabled',false);
-              $('#submit').text('Register Now');
-              $('.address_div').fadeOut(0);
-              $(".alert-success").show(); 
-              $(".alert-success-msg").html(returnData.message);
-
-              // window.location.href = BASEURL + 'profile';  
-              setTimeout(function () 
-              { 
-                $(".alert-success").fadeOut(500); 
-              }, 10000);
-            } 
+            {
+              window.location.href = BASEURL + 'welcome';
+            }
             else
             { 
               $('#register_form')[0].reset();

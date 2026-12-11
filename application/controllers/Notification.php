@@ -278,7 +278,9 @@ class Notification extends CI_Controller
 
 	private function r_task($months, $s, $e)
 	{
-		return $this->completed_only($this->completed_report('Task', 'Personnel', $this->nr->task($s, $e), $months), $months);
+		$r = $this->completed_only($this->completed_report('Task', 'Personnel', $this->nr->task($s, $e), $months), $months);
+		$r['tables'][0]['foot'] = array();
+		return $r;
 	}
 
 	private function r_schedule($months, $s, $e)

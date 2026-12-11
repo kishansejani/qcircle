@@ -118,7 +118,7 @@ class Theme_Settings extends CI_Controller
             $decoded = json_decode(@file_get_contents($prev_file), true);
             if (is_array($decoded)) {
                 $restore = array_merge($defaults, array_intersect_key($decoded, $defaults));
-                $restore = theme_fill_badge_colors($restore, $decoded);
+                $restore = theme_fill_button_colors(theme_fill_badge_colors($restore, $decoded), $decoded);
             }
         }
 

@@ -76,7 +76,6 @@
         </div> 
         <div class="qc-profile-actions">
             <button class="btn btn-primary waves-effect waves-light" type="submit" id="submit" tabindex="8">Update</button>
-            <button class="btn btn-danger waves-effect waves-light" type="button" id="resetForm" tabindex="9">Cancel</button>
         </div>
     </form>
                                         </div>
@@ -103,7 +102,6 @@
                                                 </div> 
                                                 <div class="qc-profile-actions">
                                                     <button type="submit" class="btn btn-primary waves-effect waves-light" id="btn-submit3" tabindex="13">Change Password</button>
-                                                    <button class="btn btn-danger waves-effect" type="reset" tabindex="14">Cancel</button>
                                                 </div>
                                             </form>
                                         </div>

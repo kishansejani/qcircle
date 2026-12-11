@@ -20,7 +20,7 @@
                                 <div class="card">
                                     <div class="card-body">  
                                         <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="mySmallModalLabel" aria-hidden="true">
-                                            <div class="modal-dialog modal-lg modal-dialog-centered">
+                                            <div class="modal-dialog modal-lg modal-dialog-centered qc-order-modal">
                                                 <div class="modal-content">
                                                     <div class="modal-header">
                                                         <h5 class="modal-title mt-0 font-size-20">Order</h5>

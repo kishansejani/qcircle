@@ -552,6 +552,13 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                         <span class="qc-ts-hex qc-ts-ignore"></span>
                     </div>
                 </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Search Box Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="search_box_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -607,6 +614,97 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                         <span class="qc-ts-hex qc-ts-ignore"></span>
                     </div>
                 </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Search Button BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="search_btn_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Search Button Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="search_btn_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Search Button Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="search_btn_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Clear Button BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="clear_btn_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Clear Button Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="clear_btn_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Clear Button Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="clear_btn_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">+ Add New Button BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="add_btn_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">+ Add New Button Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="add_btn_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">+ Add New Button Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="add_btn_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Edit Icon Color</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="edit_icon_color">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Edit Icon Hover</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="edit_icon_hover">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Delete Icon Color</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="delete_icon_color">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Delete Icon Hover</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="delete_icon_hover">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -645,6 +743,55 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
                     <label class="qc-ts-ignore">Modal Border Color</label>
                     <div class="qc-ts-control">
                         <input type="color" class="qc-ts-ignore" data-key="modal_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Field Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_field_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Save Button BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_save_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Save Button Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_save_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Save Button Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_save_border">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Cancel Button BG</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_cancel_bg">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Cancel Button Text</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_cancel_text">
+                        <span class="qc-ts-hex qc-ts-ignore"></span>
+                    </div>
+                </div>
+                <div class="qc-ts-row">
+                    <label class="qc-ts-ignore">Modal Cancel Button Border</label>
+                    <div class="qc-ts-control">
+                        <input type="color" class="qc-ts-ignore" data-key="modal_cancel_border">
                         <span class="qc-ts-hex qc-ts-ignore"></span>
                     </div>
                 </div>
@@ -737,6 +884,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         table_row_even: '--theme-table-row-even',
         table_row_hover: '--theme-table-row-hover',
         table_text: '--theme-table-text',
+        search_box_border: '--theme-search-box-border',
         accent_color: '--theme-accent-color',
         btn_primary_bg: '--theme-btn-primary-bg',
         btn_primary_text: '--theme-btn-primary-text',
@@ -744,11 +892,31 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
         switch_on_bg: '--theme-switch-on-bg',
         badge_danger_bg: '--theme-badge-danger-bg',
         badge_danger_text: '--theme-badge-danger-text',
+        search_btn_bg: '--theme-search-btn-bg',
+        search_btn_text: '--theme-search-btn-text',
+        search_btn_border: '--theme-search-btn-border',
+        clear_btn_bg: '--theme-clear-btn-bg',
+        clear_btn_text: '--theme-clear-btn-text',
+        clear_btn_border: '--theme-clear-btn-border',
+        add_btn_bg: '--theme-add-btn-bg',
+        add_btn_text: '--theme-add-btn-text',
+        add_btn_border: '--theme-add-btn-border',
+        edit_icon_color: '--theme-edit-icon-color',
+        edit_icon_hover: '--theme-edit-icon-hover',
+        delete_icon_color: '--theme-delete-icon-color',
+        delete_icon_hover: '--theme-delete-icon-hover',
         modal_header_bg: '--theme-modal-header-bg',
         modal_header_text: '--theme-modal-header-text',
         modal_body_bg: '--theme-modal-body-bg',
         modal_text: '--theme-modal-text',
         modal_border: '--theme-modal-border',
+        modal_field_border: '--theme-modal-field-border',
+        modal_save_bg: '--theme-modal-save-bg',
+        modal_save_text: '--theme-modal-save-text',
+        modal_save_border: '--theme-modal-save-border',
+        modal_cancel_bg: '--theme-modal-cancel-bg',
+        modal_cancel_text: '--theme-modal-cancel-text',
+        modal_cancel_border: '--theme-modal-cancel-border',
         fab_bg: '--theme-fab-bg',
         fab_icon: '--theme-fab-icon',
         panel_bg: '--theme-panel-bg',
@@ -790,6 +958,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             table_row_even: '#F8F4ED',
             table_row_hover: '#EFE8DC',
             table_text: '#1E1A14',
+            search_box_border: '#D6C9B8',
             accent_color: '#C5A059',
             btn_primary_bg: '#7A634D',
             btn_primary_text: '#F5F0E8',
@@ -797,11 +966,31 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             switch_on_bg: '#7A634D',
             badge_danger_bg: '#7A634D',
             badge_danger_text: '#F5F0E8',
+            search_btn_bg: '#7A634D',
+            search_btn_text: '#F5F0E8',
+            search_btn_border: '#7A634D',
+            clear_btn_bg: '#D6C5B2',
+            clear_btn_text: '#1E1A14',
+            clear_btn_border: '#D6C9B8',
+            add_btn_bg: '#E8DFD1',
+            add_btn_text: '#1E1A14',
+            add_btn_border: '#D6C9B8',
+            edit_icon_color: '#1E1A14',
+            edit_icon_hover: '#C5A059',
+            delete_icon_color: '#1E1A14',
+            delete_icon_hover: '#C5A059',
             modal_header_bg: '#F5F0E8',
             modal_header_text: '#1E1A14',
             modal_body_bg: '#FCFBF8',
             modal_text: '#1E1A14',
             modal_border: '#D6C9B8',
+            modal_field_border: '#D6C9B8',
+            modal_save_bg: '#7A634D',
+            modal_save_text: '#F5F0E8',
+            modal_save_border: '#7A634D',
+            modal_cancel_bg: '#D6C5B2',
+            modal_cancel_text: '#1E1A14',
+            modal_cancel_border: '#D6C9B8',
             fab_bg: '#7A634D',
             fab_icon: '#F5F0E8',
             panel_bg: '#7A634D',
@@ -841,6 +1030,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             table_row_even: '#F3ECE2',
             table_row_hover: '#E7DCCE',
             table_text: '#3B2E23',
+            search_box_border: '#CBBBA6',
             accent_color: '#7A634D',
             btn_primary_bg: '#7A634D',
             btn_primary_text: '#FAF6F0',
@@ -848,11 +1038,31 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             switch_on_bg: '#7A634D',
             badge_danger_bg: '#7A634D',
             badge_danger_text: '#FAF6F0',
+            search_btn_bg: '#7A634D',
+            search_btn_text: '#FAF6F0',
+            search_btn_border: '#7A634D',
+            clear_btn_bg: '#C9B39C',
+            clear_btn_text: '#3B2E23',
+            clear_btn_border: '#CBBBA6',
+            add_btn_bg: '#D8C8B4',
+            add_btn_text: '#3B2E23',
+            add_btn_border: '#D8C8B4',
+            edit_icon_color: '#7A634D',
+            edit_icon_hover: '#3B2E23',
+            delete_icon_color: '#3B2E23',
+            delete_icon_hover: '#3B2E23',
             modal_header_bg: '#E6D9C8',
             modal_header_text: '#3B2E23',
             modal_body_bg: '#FAF6F0',
             modal_text: '#3B2E23',
             modal_border: '#CBBBA6',
+            modal_field_border: '#CBBBA6',
+            modal_save_bg: '#7A634D',
+            modal_save_text: '#FAF6F0',
+            modal_save_border: '#7A634D',
+            modal_cancel_bg: '#C9B39C',
+            modal_cancel_text: '#3B2E23',
+            modal_cancel_border: '#CBBBA6',
             fab_bg: '#7A634D',
             fab_icon: '#F5F0E8',
             panel_bg: '#7A634D',
@@ -892,6 +1102,7 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             table_row_even: '#FFFFFF',
             table_row_hover: '#F8F9FA',
             table_text: '#495057',
+            search_box_border: '#CED4DA',
             accent_color: '#556EE6',
             btn_primary_bg: '#556EE6',
             btn_primary_text: '#FFFFFF',
@@ -899,11 +1110,31 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             switch_on_bg: '#34C38F',
             badge_danger_bg: '#F46A6A',
             badge_danger_text: '#FFFFFF',
+            search_btn_bg: '#556EE6',
+            search_btn_text: '#FFFFFF',
+            search_btn_border: '#556EE6',
+            clear_btn_bg: '#F46A6A',
+            clear_btn_text: '#495057',
+            clear_btn_border: '#EFF2F7',
+            add_btn_bg: '#F8F9FA',
+            add_btn_text: '#495057',
+            add_btn_border: '#EFF2F7',
+            edit_icon_color: '#556EE6',
+            edit_icon_hover: '#3449B8',
+            delete_icon_color: '#495057',
+            delete_icon_hover: '#3449B8',
             modal_header_bg: '#F8F9FA',
             modal_header_text: '#002B80',
             modal_body_bg: '#FFFFFF',
             modal_text: '#495057',
             modal_border: '#EFF2F7',
+            modal_field_border: '#CED4DA',
+            modal_save_bg: '#556EE6',
+            modal_save_text: '#FFFFFF',
+            modal_save_border: '#556EE6',
+            modal_cancel_bg: '#F46A6A',
+            modal_cancel_text: '#495057',
+            modal_cancel_border: '#EFF2F7',
             fab_bg: '#002B80',
             fab_icon: '#FFFFFF',
             panel_bg: '#002B80',
@@ -920,6 +1151,22 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
 
     var savedTheme = Object.assign({}, current);
 
+    var readableOn = {
+        modal_header_text: 'modal_header_bg',
+        modal_text: 'modal_body_bg',
+        modal_field_border: 'modal_body_bg'
+    };
+
+    function sameColor(a, b) {
+        return String(a || '').toUpperCase() === String(b || '').toUpperCase();
+    }
+
+    function readableColor(color, bg, fallback) {
+        if (!sameColor(color, bg)) return color;
+        if (fallback && !sameColor(fallback, bg)) return fallback;
+        return '#1E1A14';
+    }
+
     function applyToRoot(settings) {
         var root = document.documentElement;
         Object.keys(varMap).forEach(function (key) {
@@ -927,6 +1174,9 @@ $ts_json = htmlspecialchars(json_encode($ts), ENT_QUOTES, 'UTF-8');
             var val = settings[key];
             if (key === 'font_size' || key === 'heading_size') {
                 val = parseInt(val, 10) + 'px';
+            }
+            if (readableOn[key]) {
+                val = readableColor(val, settings[readableOn[key]], settings.font_color);
             }
             root.style.setProperty(varMap[key], val);
         });
