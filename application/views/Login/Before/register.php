@@ -106,8 +106,8 @@
                                         </div>
                                     </div> 
                                     <div class="qc-register-actions">
-                                        <button class="btn btn-primary waves-effect waves-light" type="submit" id="submit" tabindex="12">Register Now</button>
-                                        <a href="<?php echo base_url('login'); ?>" class="btn waves-effect waves-light" tabindex="13">Sign In here</a>
+                                        <button class="btn btn-primary waves-effect waves-light" type="submit" id="submit" tabindex="12">Register</button>
+                                        <a href="<?php echo base_url('login'); ?>" class="btn waves-effect waves-light" tabindex="13">Enter Qcircle</a>
                                         <!-- <button class="btn btn-danger waves-effect waves-light" type="button" id="resetForm" tabindex="13">Reset</button>   -->
                                     </div>
                                 </div> 

@@ -33,7 +33,7 @@ $('#register_form').submit(function(e)
             { 
               $('#register_form')[0].reset();
               $('#submit').attr('disabled',false);
-              $('#submit').text('Register Now');
+              $('#submit').text('Register');
               $(".alert-danger").show(); 
               $(".alert-danger-msg").html(returnData.message);
               setTimeout(function () 

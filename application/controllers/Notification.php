@@ -302,11 +302,11 @@ class Notification extends CI_Controller
 		foreach($r['tables'] as $ti => $t)
 		{
 			$t['title'] = '';
+			$t['foot'] = NULL;
 			if(!empty($t['months']))
 			{
 				array_splice($t['head'], 1, $cut);
 				foreach($t['rows'] as $i => $row) array_splice($t['rows'][$i], 1, $cut);
-				if(!empty($t['foot'])) array_splice($t['foot'], 1, $cut);
 			}
 			if(!empty($t['drop']))
 			{
@@ -314,7 +314,6 @@ class Notification extends CI_Controller
 				{
 					array_splice($t['head'], $ci, 1);
 					foreach($t['rows'] as $i => $row) array_splice($t['rows'][$i], $ci, 1);
-					if(!empty($t['foot'])) array_splice($t['foot'], $ci, 1);
 				}
 			}
 			$r['tables'][$ti] = $t;

@@ -90,6 +90,13 @@ body[data-layout="horizontal"] .page-content {
     max-width: 320px;
 }
 
+#report_form .form-control,
+#report_form .qc-select-trigger,
+#report_form .btn,
+#limit {
+    border: 1px solid var(--theme-search-box-border, var(--theme-card-border)) !important;
+}
+
 @media (max-width: 1199.98px) {
     .auth-full-page-content {
         min-height: 100vh;
