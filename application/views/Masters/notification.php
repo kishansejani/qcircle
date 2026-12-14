@@ -98,7 +98,7 @@
 <?php } ?>
                                         <div class="table-responsive">
                                             <style type="text/css">#report_table_<?php echo $ti; ?> thead tr th:nth-child(-n+<?php echo (int) $t['left']; ?>), #report_table_<?php echo $ti; ?> tbody tr td:nth-child(-n+<?php echo (int) $t['left']; ?>), #report_table_<?php echo $ti; ?> tfoot tr td:nth-child(-n+<?php echo (int) $t['left']; ?>) { text-align: left; }</style>
-                                            <table id="report_table_<?php echo $ti; ?>" class="table table-bordered dt-responsive nowrap mb-0 report-table statutory-table" style="width:100%">
+                                            <table id="report_table_<?php echo $ti; ?>" class="table table-bordered dt-responsive nowrap mb-0 report-table statutory-table<?php echo isset($t['class']) ? ' ' . $t['class'] : ''; ?>" style="width:100%">
                                                 <thead>
                                                     <tr>
 <?php foreach($t['head'] as $hi => $h) { ?>

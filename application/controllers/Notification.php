@@ -412,10 +412,10 @@ class Notification extends CI_Controller
 		return array($ps, $pe, $plabel, $ts, $te, $tl);
 	}
 
-	private function increase_table($what, $fl, $f, $tl, $t)
+	private function increase_table($fl, $f, $tl, $t)
 	{
 		$pct = ($f != 0) ? number_format(($t - $f) / abs($f) * 100, 2) . ' %' : (($t != 0) ? 'New' : '—');
-		return array('title' => 'Increase', 'head' => array($what, 'Increase Amount', 'Increase %'), 'rows' => array(array('Total', $this->n($t - $f, 2), $pct)), 'foot' => array(), 'left' => 1);
+		return array('title' => 'Increase', 'head' => array('Increase Amount', 'Increase %', ''), 'rows' => array(array($this->n($t - $f, 2), $pct, '')), 'foot' => array(), 'left' => 1, 'class' => 'thirds-table');
 	}
 
 	private function r_income($months, $s, $e)
@@ -443,6 +443,7 @@ class Notification extends CI_Controller
 		uasort($cust, function ($x, $y) { return $y['amount'] <=> $x['amount']; });
 		$customer_table = $this->growth_table('Customer Amount Wise', array('Identification', 'Name'), $cust, $months, TRUE);
 		$customers = $customer_table['rows'];
+		$customer_table['class'] = 'thirds-table';
 		$customer_table['head'] = array_slice($customer_table['head'], 0, -1);
 		$customer_table['foot'] = array_slice($customer_table['foot'], 0, -1);
 		foreach($customer_table['rows'] as $ci => $cr) $customer_table['rows'][$ci] = array_slice($cr, 0, -1);
@@ -460,7 +461,7 @@ class Notification extends CI_Controller
 		$fi = 0; $ti = 0;
 		foreach($this->nr->income($fs, $fe, 'vertical') as $r) $fi += $r['amount'];
 		foreach($this->nr->income($ts, $te, 'vertical') as $r) $ti += $r['amount'];
-		$increase_table = $this->increase_table('Income', $fl, $fi, $tl2, $ti);
+		$increase_table = $this->increase_table($fl, $fi, $tl2, $ti);
 		return array(
 			'cards' => array(
 				$this->card('Income', $this->n($vertical['grand'], 2), 'in the selected months'),
@@ -559,7 +560,7 @@ class Notification extends CI_Controller
 			'tables' => array(
 				$this->drop_increase($this->growth_table('Vertical Wise', array('Vertical'), $this->keyed($vert), $months, 'Profit', TRUE, TRUE)),
 				$this->drop_increase($this->growth_table('Product Wise', array('Product'), $this->keyed($this->nr->income($ps0, $e, 'product')), $months, 'Profit', TRUE, TRUE)),
-				$this->increase_table('Profit', $pfl, $pf, $ptl, $pt),
+				$this->increase_table($pfl, $pf, $ptl, $pt),
 			),
 			'note' => 'Profit = Income − Expense I − Expense II. Expense I / II have no product, so Product Wise profit is its income. Increase = last selected month vs first selected month (one month: vs the month before).',
 		);
@@ -589,7 +590,7 @@ class Notification extends CI_Controller
 				$this->card('Net', $this->n($c - $d), 'credit − debit'),
 			),
 			'tables' => array(
-				array('title' => 'Product Wise', 'head' => array('Product', 'Vertical', 'Balance (stock now)'), 'rows' => $out, 'foot' => array('Total', '', $this->n($bal)), 'left' => 2),
+				array('title' => 'Product Wise', 'head' => array('Product', 'Vertical', 'Balance'), 'rows' => $out, 'foot' => array('Total', '', $this->n($bal)), 'left' => 2),
 			),
 			'note' => 'Balance = all Credit − all Debit up to the end of the last selected month.',
 		);

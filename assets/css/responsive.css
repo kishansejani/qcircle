@@ -1112,6 +1112,16 @@ body.qc-home-menu-open .topnav {
     display: none !important;
 }
 
+.thirds-table thead th,
+.thirds-table tbody td {
+    width: 33.333% !important;
+}
+
+.thirds-table thead th:nth-child(2),
+.thirds-table tbody td:nth-child(2) {
+    text-align: center !important;
+}
+
 .child-table tbody td:first-child,
 .child-table thead th:first-child {
     padding-left: 4rem;
