@@ -989,3 +989,12 @@ $route['expense-i/ajax_update'] = 'Expense_I/ajax_update';
 $route['theme_settings/get'] = 'Theme_Settings/get';
 $route['theme_settings/save'] = 'Theme_Settings/save';
 $route['theme_settings/reset'] = 'Theme_Settings/reset';
+$route['email-settings'] = 'Workflow_Mail/index';
+$route['email-settings/(:any)'] = 'Workflow_Mail/$1';
+
+foreach (array('RL' => 'retail-pack-local', 'BL' => 'bulk-pack-local', 'RE' => 'retail-pack-export', 'BE' => 'bulk-pack-export') as $wf_code => $wf_slug)
+{
+    $route[$wf_slug] = 'Workflow/index/' . $wf_code;
+    $route[$wf_slug . '/(:any)/(:num)'] = 'Workflow/$1/' . $wf_code . '/$2';
+    $route[$wf_slug . '/(:any)'] = 'Workflow/$1/' . $wf_code;
+}

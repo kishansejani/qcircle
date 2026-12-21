@@ -114,6 +114,10 @@
                                     <a href="<?php echo base_url('pulses-quality'); ?>" class="dropdown-item">Pulses - Quality</a>  
                                     <a href="<?php echo base_url('milk-quality'); ?>" class="dropdown-item">Milk - Quality</a>  
                                     <a href="<?php echo base_url('delivery-master'); ?>" class="dropdown-item">Delivery</a>    
+                                    <a href="<?php echo base_url('retail-pack-local'); ?>" class="dropdown-item">Retail Pack - Local</a>
+                                    <a href="<?php echo base_url('bulk-pack-local'); ?>" class="dropdown-item">Bulk Pack - Local</a>
+                                    <a href="<?php echo base_url('retail-pack-export'); ?>" class="dropdown-item">Retail Pack - Export</a>
+                                    <a href="<?php echo base_url('bulk-pack-export'); ?>" class="dropdown-item">Bulk Pack - Export</a>
                                 </div>  
                             </div>
                         </li> 
@@ -233,6 +237,21 @@
                         <li class="nav-item">
                             <a class="nav-link" href="<?php echo base_url('order-master'); ?>"><span key="t-layouts">Order</span></a>  
                         </li> 
+<?php if($this->session->userdata('u_type') == 'Personnel') { ?>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle arrow-none" href="#" id="topnav-agri" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span key="t-layouts">Agriculture</span>
+                                <div class="arrow-down"></div>
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="topnav-agri">
+                                <a href="<?php echo base_url('retail-pack-local'); ?>" class="dropdown-item">Retail Pack - Local</a>
+                                <a href="<?php echo base_url('bulk-pack-local'); ?>" class="dropdown-item">Bulk Pack - Local</a>
+                                <a href="<?php echo base_url('retail-pack-export'); ?>" class="dropdown-item">Retail Pack - Export</a>
+                                <a href="<?php echo base_url('bulk-pack-export'); ?>" class="dropdown-item">Bulk Pack - Export</a>
+                            </div>
+                        </li>
+<?php } ?>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle arrow-none" href="#" id="topnav-item" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -268,7 +287,9 @@
                             </a>
                             <div class="dropdown-menu" aria-labelledby="page-header-user-dropdown">
                                 <a class="dropdown-item" href="<?php echo base_url('profile'); ?>"><span key="t-profile">Profile</span></a>
-                                <div class="dropdown-divider"></div>
+<?php if(is_admin_user()) { ?>
+                                <a class="dropdown-item" href="<?php echo base_url('email-settings'); ?>"><span>Email Settings</span></a>
+<?php } ?>
                                 <a class="dropdown-item text-danger" href="<?php echo base_url('logout')?>"><span key="t-logout">Logout</span></a>
                             </div>
                         </li>

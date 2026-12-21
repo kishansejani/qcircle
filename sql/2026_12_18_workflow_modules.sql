@@ -1,0 +1,102 @@
+CREATE TABLE IF NOT EXISTS `wf_shipment` (
+  `ws_id` int NOT NULL AUTO_INCREMENT,
+  `ws_type` char(2) NOT NULL,
+  `ws_seq` int NOT NULL,
+  `ws_no` varchar(20) NOT NULL,
+  `ws_buyer` varchar(255) NOT NULL,
+  `ws_country` varchar(120) DEFAULT NULL,
+  `ws_product_id` int NOT NULL,
+  `ws_qty` decimal(12,2) NOT NULL,
+  `ws_unit` varchar(20) NOT NULL,
+  `ws_containers` tinyint DEFAULT NULL,
+  `ws_date` date NOT NULL,
+  `ws_start_step` tinyint NOT NULL DEFAULT 1,
+  `ws_status` enum('Running','Completed','Cancelled') NOT NULL DEFAULT 'Running',
+  `ws_completed_dt` datetime DEFAULT NULL,
+  `ws_cancel_reason` text,
+  `ws_cancel_uid` int DEFAULT NULL,
+  `ws_cancel_dt` datetime DEFAULT NULL,
+  `publish` enum('0','1') NOT NULL DEFAULT '1',
+  `add_uid` int DEFAULT NULL,
+  `add_date` datetime DEFAULT NULL,
+  `update_uid` int DEFAULT NULL,
+  `update_date` datetime DEFAULT NULL,
+  `del_uid` int DEFAULT NULL,
+  `del_date` datetime DEFAULT NULL,
+  PRIMARY KEY (`ws_id`),
+  UNIQUE KEY `uq_wf_shipment_no` (`ws_type`,`ws_seq`),
+  KEY `idx_wf_shipment_status` (`ws_type`,`ws_status`,`publish`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `wf_task` (
+  `wt_id` int NOT NULL AUTO_INCREMENT,
+  `ws_id` int NOT NULL,
+  `wt_no` tinyint NOT NULL,
+  `wt_phase` varchar(80) NOT NULL,
+  `wt_name` varchar(150) NOT NULL,
+  `wt_kind` enum('Physical','Document','Payment') NOT NULL DEFAULT 'Physical',
+  `wt_doc_label` varchar(120) DEFAULT NULL,
+  `wt_doc_required` enum('Yes','No') NOT NULL DEFAULT 'No',
+  `wt_person` varchar(40) NOT NULL,
+  `wt_s_id` int DEFAULT NULL,
+  `wt_status` enum('Locked','Pending','In Progress','Submitted','Completed','On Hold') NOT NULL DEFAULT 'Locked',
+  `wt_hold_prev` varchar(20) DEFAULT NULL,
+  `wt_unlocked_dt` datetime DEFAULT NULL,
+  `wt_start_dt` datetime DEFAULT NULL,
+  `wt_submit_dt` datetime DEFAULT NULL,
+  `wt_submit_uid` int DEFAULT NULL,
+  `wt_complete_dt` datetime DEFAULT NULL,
+  `wt_approve_uid` int DEFAULT NULL,
+  `wt_remarks` text,
+  `wt_reopen_count` int NOT NULL DEFAULT 0,
+  `update_uid` int DEFAULT NULL,
+  `update_date` datetime DEFAULT NULL,
+  PRIMARY KEY (`wt_id`),
+  UNIQUE KEY `uq_wf_task_step` (`ws_id`,`wt_no`),
+  KEY `idx_wf_task_person` (`wt_s_id`,`wt_status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `wf_task_file` (
+  `wf_id` int NOT NULL AUTO_INCREMENT,
+  `wt_id` int NOT NULL,
+  `ws_id` int NOT NULL,
+  `wf_name` varchar(255) NOT NULL,
+  `wf_file` varchar(255) NOT NULL,
+  `wf_size` int NOT NULL DEFAULT 0,
+  `publish` enum('0','1') NOT NULL DEFAULT '1',
+  `add_uid` int DEFAULT NULL,
+  `add_date` datetime DEFAULT NULL,
+  `del_uid` int DEFAULT NULL,
+  `del_date` datetime DEFAULT NULL,
+  PRIMARY KEY (`wf_id`),
+  KEY `idx_wf_file_task` (`wt_id`,`publish`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `wf_log` (
+  `wl_id` int NOT NULL AUTO_INCREMENT,
+  `ws_id` int NOT NULL,
+  `wt_id` int DEFAULT NULL,
+  `wl_action` varchar(30) NOT NULL,
+  `wl_from` varchar(20) DEFAULT NULL,
+  `wl_to` varchar(20) DEFAULT NULL,
+  `wl_reason` text,
+  `wl_uid` int DEFAULT NULL,
+  `wl_dt` datetime NOT NULL,
+  PRIMARY KEY (`wl_id`),
+  KEY `idx_wf_log_ship` (`ws_id`,`wl_id`),
+  KEY `idx_wf_log_task` (`wt_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `wf_alert` (
+  `wa_id` int NOT NULL AUTO_INCREMENT,
+  `wa_s_id` int NOT NULL,
+  `ws_id` int NOT NULL,
+  `wt_id` int DEFAULT NULL,
+  `wa_type` varchar(20) NOT NULL,
+  `wa_text` varchar(255) NOT NULL,
+  `wa_read` enum('0','1') NOT NULL DEFAULT '0',
+  `wa_mail` varchar(10) NOT NULL DEFAULT 'Off',
+  `wa_dt` datetime NOT NULL,
+  PRIMARY KEY (`wa_id`),
+  KEY `idx_wf_alert_user` (`wa_s_id`,`wa_read`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

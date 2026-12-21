@@ -141,3 +141,23 @@ _(Navo data umerish ke badlish tyare ahiya tarikh sathe nondh umerish.)_
 - During the tests (local qcircle.test): 1 order added (agri_order + income_master), counselling 6 Date II / Product / Time changed,
   blood test 8 income row deleted and added again, travel / space feedback of 0001 set to 5 (to open Pharmacy for 0001).
 - After: dump restored; CHECKSUM of all 54 tables identical to before. Live database not touched.
+
+## 18-12-2026 - SOP workflow modules (Retail/Bulk Pack - Local/Export) - local only
+- Navi SQL file: `sql/2026_12_18_workflow_modules.sql` - 5 navi table banave che: `wf_shipment`, `wf_task`, `wf_task_file`, `wf_log`, `wf_alert`. Local DB ma lagavi didhi che. **Live DB ma pan aa SQL chalavvi padse.** Juna koi table ma badlav nathi.
+- Navi file upload folder: `application/wf_files/` (PDF). Live par pan banse (controller khud banave che).
+- Test mate temporary badlav (badha paachha karya):
+  - `stakeholder` s_id 1, 54, 46, 55: `s_password` ane `s_p_v` thodi vaar mate test password kari hati. Backup thi **juni kimat paachhi muki** (verify karyu, sarkhi che).
+  - `stakeholder`: 2 test Personnel (s_id 59 WFT1 / 60 WFT2) umerya, test pachhi **kadhi nakhya**.
+  - `wf_*` table ma test shipments (BE-0001, BE-0002, RL-0001, BL-0001, RE-0001), steps, log, alerts, PDF files banya; test pachhi badha **TRUNCATE** karya (table khali, id 1 thi). `application/wf_files/` ni test PDF delete.
+  - `user_login_attempt`: test login ni 26 row umerai hati, badhi **kadhi nakhi**.
+- Email: `application/config/workflow_steps.php` ma `wf_mail_enabled=FALSE`, `wf_mail_to` / `wf_mail_from` khali. Koi email moklayo nathi.
+- 18-12-2026 (UI fix test): Admin s_id 1 password fari thodi vaar mate test kari, pachhi juni kimat restore karyu; `wf_*` table fari TRUNCATE; test login row kadhi nakhi.
+
+## 19-12-2026 - Email Settings (local only)
+- Koi navo SQL nathi. Setting `application/config/wf_mail.json` ma save thay che (page thi banse; `.git/info/exclude` ma nakhi che, live par local file upload na karvi).
+- Test: local fake mail server (127.0.0.1:2525) thi single ane multiple email check karya; koi bahar no email moklayo nathi. Test `wf_mail.json` delete karyu.
+- Temporary: Admin s_id 1 password test mate badli ne juni kimat restore kari; test shipment BL-0001 ane tena step/log/alert delete karya; test login row delete.
+- Nondh (18-12-2026): UI fix test pachhi `wf_*` table TRUNCATE karti vakhte user e banavelu test shipment RL-0001 (Buyer "Test") pan delete thayu hatu.
+- 19-12-2026 (design fix test): Admin s_id 1 password thodi vaar mate test kari, pachhi juni kimat restore karyu; test login row delete; wf data ma koi badlav nathi.
+- 19-12-2026 (demo, local only): My Tasks samjavva demo shipment RL-0002 (ws_id 4, Buyer 'Demo Buyer (test entry)') banavyu; Step 1 ma demo-invoice.pdf upload kari Done karyu (Verified baki). Aa entry rakhi che. Admin s_id 1 password thodi vaar mate badli ne juni kimat restore kari; test login row 2154 delete.
+- 19-12-2026 (image upload test, local only): RL-0002 Step 1 par receipt.png/receipt.jpg upload kari check karyu; te 2 file rows, 2 log rows, files ane test login row 2157 delete. Admin password restore.
