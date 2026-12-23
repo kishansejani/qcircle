@@ -303,11 +303,6 @@ class Workflow extends CI_Controller
             $this->out($err);
             return;
         }
-        if ($p['reason_needed'] && trim((string) $this->input->post('reason')) === '')
-        {
-            $this->out(array('status' => 'not', 'message' => 'Reason is required because this step belongs to ' . $t->wt_person . '.'));
-            return;
-        }
         $dir = APPPATH . 'wf_files/';
         if ( ! is_dir($dir)) @mkdir($dir, 0775, TRUE);
         $this->load->library('upload', array('upload_path' => $dir, 'allowed_types' => 'pdf|jpg|jpeg|png', 'max_size' => 0, 'encrypt_name' => TRUE));

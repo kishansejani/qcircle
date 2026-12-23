@@ -1,3 +1,4 @@
+<link href="<?php echo base_url(); ?>assets/css/workflow.css?v=<?php echo @filemtime(FCPATH.'assets/css/workflow.css'); ?>" rel="stylesheet" type="text/css" />
     <div class="main-content">
         <div class="page-content">
             <div class="container-fluid">
@@ -18,7 +19,6 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-body">
-                                <?php $this->load->view('Masters/workflow-tabs'); ?>
                                 <div class="modal fade bs-example-modal-lg" tabindex="-1" role="dialog" aria-hidden="true">
                                     <div class="modal-dialog modal-lg modal-dialog-centered">
                                         <div class="modal-content">

@@ -64,7 +64,9 @@ class Workflow_Model extends CI_Model
     public function tasks($ws_id)
     {
         return $this->db->query(
-            'SELECT t.*, s.s_name, s.s_code, (SELECT COUNT(*) FROM ' . TBL_WF_FILE . " f WHERE f.wt_id = t.wt_id AND f.publish = '1') AS files "
+            'SELECT t.*, s.s_name, s.s_code, '
+            . '(SELECT COUNT(*) FROM ' . TBL_WF_FILE . " f WHERE f.wt_id = t.wt_id AND f.publish = '1') AS files, "
+            . '(SELECT f.wf_id FROM ' . TBL_WF_FILE . " f WHERE f.wt_id = t.wt_id AND f.publish = '1' ORDER BY f.wf_id DESC LIMIT 1) AS first_file_id "
             . 'FROM ' . TBL_WF_TASK . ' t LEFT JOIN ' . TBL_STAKEHOLDER . ' s ON s.s_id = t.wt_s_id WHERE t.ws_id = ? ORDER BY t.wt_no',
             array((int) $ws_id)
         )->result();
@@ -72,17 +74,24 @@ class Workflow_Model extends CI_Model
 
     public function with_effective($tasks)
     {
-        $blocked = FALSE;
         foreach ($tasks as $t)
         {
-            $t->eff = $blocked ? 'Locked' : $t->wt_status;
-            if ($t->wt_status !== 'Completed') $blocked = TRUE;
+            $t->eff = $t->wt_status === 'Locked' ? 'Pending' : $t->wt_status;
         }
         return $tasks;
     }
 
     public function resolve_person($name)
     {
+        $code = wf_person_code($name);
+        if ($code !== '')
+        {
+            $by_code = $this->db->query(
+                'SELECT s_id FROM ' . TBL_STAKEHOLDER . " WHERE publish = '1' AND status = '1' AND s_code = ? ORDER BY s_id LIMIT 1",
+                array($code)
+            )->row();
+            if ($by_code) return (int) $by_code->s_id;
+        }
         $row = $this->db->query(
             'SELECT s_id FROM ' . TBL_STAKEHOLDER . " WHERE publish = '1' AND status = '1' AND s_type = 'Personnel' AND (s_name = ? OR s_name LIKE ? OR s_name LIKE ?) ORDER BY s_id LIMIT 1",
             array($name, $name . ' %', '% ' . $name)
@@ -246,17 +255,18 @@ class Workflow_Model extends CI_Model
 
     public function perms($t, $ws)
     {
-        $keys = array('start', 'done', 'approve', 'reject', 'hold', 'resume', 'reopen', 'assign', 'upload', 'remarks', 'reason_needed');
+        $keys = array('start', 'done', 'approve', 'reject', 'hold', 'resume', 'reopen', 'assign', 'upload', 'remarks', 'reason_needed', 'toggle');
         $p = array_fill_keys($keys, FALSE);
         if ( ! $ws || ! in_array($ws->ws_status, array('Running', 'Completed'), TRUE)) return $p;
         $admin = is_admin_user();
+        $mine = (int) $t->wt_s_id === $this->uid();
+        $staff = $mine || $admin;
+        $p['toggle'] = $staff;
         if ($ws->ws_status === 'Completed')
         {
             $p['reopen'] = $admin && $t->wt_status === 'Completed';
             return $p;
         }
-        $mine = (int) $t->wt_s_id === $this->uid();
-        $staff = $mine || $admin;
         $eff = $t->eff;
         $open = in_array($eff, array('Pending', 'In Progress'), TRUE);
         $p['start'] = $eff === 'Pending' && $staff;
@@ -301,13 +311,65 @@ class Workflow_Model extends CI_Model
         $alerts = array();
         $message = 'Saved.';
 
-        if ( ! in_array($action, array('start', 'done', 'approve', 'reject', 'hold', 'resume', 'reopen', 'assign'), TRUE)) return $this->fail('Unknown action.');
-        if ( ! $p[$action]) return $this->fail('You cannot do this on this step right now.');
-        if (in_array($action, array('start', 'done'), TRUE) && $p['reason_needed'] && $reason === '') return $this->fail('Reason is required because this step belongs to ' . $t->wt_person . '.');
-        if (in_array($action, array('reject', 'hold', 'reopen'), TRUE) && $reason === '') return $this->fail('Reason is required.');
+        if ( ! in_array($action, array('start', 'done', 'approve', 'reject', 'hold', 'resume', 'reopen', 'assign', 'toggle_complete', 'toggle_pending'), TRUE)) return $this->fail('Unknown action.');
+        if ($action === 'toggle_complete' || $action === 'toggle_pending')
+        {
+            if ( ! $p['toggle']) return $this->fail('You cannot change this step.');
+        }
+        else
+        {
+            if ( ! $p[$action]) return $this->fail('You cannot do this on this step right now.');
+            if (in_array($action, array('start', 'done'), TRUE) && $p['reason_needed'] && $reason === '') return $this->fail('Reason is required because this step belongs to ' . $t->wt_person . '.');
+            if (in_array($action, array('reject', 'hold', 'reopen'), TRUE) && $reason === '') return $this->fail('Reason is required.');
+        }
 
         $this->db->trans_start();
-        if ($action === 'start')
+        if ($action === 'toggle_complete')
+        {
+            if ($t->wt_doc_required === 'Yes' && (int) $t->files === 0)
+            {
+                $this->db->trans_complete();
+                return $this->fail('Upload ' . ($t->wt_doc_label ? $t->wt_doc_label : 'required document') . ' (PDF or image) first.');
+            }
+            $this->db->where('wt_id', $t->wt_id)->update(TBL_WF_TASK, array(
+                'wt_status' => 'Completed',
+                'wt_start_dt' => $t->wt_start_dt ? $t->wt_start_dt : $now,
+                'wt_submit_dt' => $t->wt_submit_dt ? $t->wt_submit_dt : $now,
+                'wt_submit_uid' => $t->wt_submit_uid ? $t->wt_submit_uid : $uid,
+                'wt_complete_dt' => $now,
+                'wt_approve_uid' => $uid,
+                'update_uid' => $uid,
+                'update_date' => $now,
+            ));
+            $this->add_log($ws->ws_id, $t->wt_id, 'Completed', $t->wt_status, 'Completed', $reason);
+            $message = 'Step marked Complete.';
+            $left = (int) $this->db->query('SELECT COUNT(*) AS n FROM ' . TBL_WF_TASK . " WHERE ws_id = ? AND wt_status <> 'Completed'", array((int) $ws->ws_id))->row()->n;
+            if ($left === 0)
+            {
+                $this->db->where('ws_id', $ws->ws_id)->update(TBL_WF_SHIPMENT, array('ws_status' => 'Completed', 'ws_completed_dt' => $now));
+                $this->add_log($ws->ws_id, NULL, 'Shipment Completed', 'Running', 'Completed', '');
+                $mod = wf_module($ws->ws_type);
+                $message = 'All steps completed. ' . $mod['done_label'] . '.';
+            }
+        }
+        elseif ($action === 'toggle_pending')
+        {
+            $this->db->where('wt_id', $t->wt_id)->update(TBL_WF_TASK, array(
+                'wt_status' => 'Pending',
+                'wt_complete_dt' => NULL,
+                'wt_approve_uid' => NULL,
+                'update_uid' => $uid,
+                'update_date' => $now,
+            ));
+            $this->add_log($ws->ws_id, $t->wt_id, 'Pending', $t->wt_status, 'Pending', $reason);
+            if ($ws->ws_status === 'Completed')
+            {
+                $this->db->where('ws_id', $ws->ws_id)->update(TBL_WF_SHIPMENT, array('ws_status' => 'Running', 'ws_completed_dt' => NULL));
+                $this->add_log($ws->ws_id, NULL, 'Shipment Reopened', 'Completed', 'Running', '');
+            }
+            $message = 'Step marked Pending.';
+        }
+        elseif ($action === 'start')
         {
             $this->db->where('wt_id', $t->wt_id)->update(TBL_WF_TASK, array('wt_status' => 'In Progress', 'wt_start_dt' => $now, 'update_uid' => $uid, 'update_date' => $now));
             $this->add_log($ws->ws_id, $t->wt_id, 'Started', $t->wt_status, 'In Progress', $reason);

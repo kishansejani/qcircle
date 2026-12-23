@@ -118,6 +118,7 @@
                                     <a href="<?php echo base_url('bulk-pack-local'); ?>" class="dropdown-item">Bulk Pack - Local</a>
                                     <a href="<?php echo base_url('retail-pack-export'); ?>" class="dropdown-item">Retail Pack - Export</a>
                                     <a href="<?php echo base_url('bulk-pack-export'); ?>" class="dropdown-item">Bulk Pack - Export</a>
+                                    <a href="<?php echo base_url('import'); ?>" class="dropdown-item">Import</a>
                                 </div>  
                             </div>
                         </li> 
@@ -249,6 +250,7 @@
                                 <a href="<?php echo base_url('bulk-pack-local'); ?>" class="dropdown-item">Bulk Pack - Local</a>
                                 <a href="<?php echo base_url('retail-pack-export'); ?>" class="dropdown-item">Retail Pack - Export</a>
                                 <a href="<?php echo base_url('bulk-pack-export'); ?>" class="dropdown-item">Bulk Pack - Export</a>
+                                <a href="<?php echo base_url('import'); ?>" class="dropdown-item">Import</a>
                             </div>
                         </li>
 <?php } ?>

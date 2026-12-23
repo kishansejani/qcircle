@@ -63,3 +63,17 @@ if ( ! function_exists('wf_dt'))
         return date($time ? 'd-m-Y h:i A' : 'd-m-Y', strtotime($value));
     }
 }
+
+if ( ! function_exists('wf_person_code'))
+{
+    function wf_person_code($name)
+    {
+        $map = array(
+            'alind'  => '0018',
+            'dhaval' => '0019',
+            'sanket' => '0020',
+        );
+        $key = strtolower(trim((string) $name));
+        return isset($map[$key]) ? $map[$key] : '';
+    }
+}

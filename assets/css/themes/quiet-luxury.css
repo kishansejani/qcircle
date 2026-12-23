@@ -753,3 +753,49 @@ body.auth-body-bg,
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
 }
+
+/* Workflow Progress, Steps, Borders & Text (Zero Blue, Full Theme Sync) */
+.progress {
+    background-color: var(--theme-page-bg) !important;
+    border: 1px solid var(--theme-card-border) !important;
+}
+
+.progress-bar,
+.wf-bar {
+    background-color: var(--theme-accent-color) !important;
+}
+
+.wf-head {
+    border-color: var(--theme-card-border) !important;
+    color: var(--theme-font-color) !important;
+}
+
+.wf-head h4,
+.wf-progress-big small,
+.wf-done-text {
+    color: var(--theme-font-color) !important;
+}
+
+.wf-steps,
+.wf-steps th,
+.wf-steps td {
+    border-color: var(--theme-table-border) !important;
+    color: var(--theme-table-text) !important;
+}
+
+.wf-steps .wf-phase td {
+    background-color: var(--theme-table-header-bg) !important;
+    color: var(--theme-table-header-text) !important;
+    border-bottom: 1px solid var(--theme-table-header-border) !important;
+}
+
+.wf-no {
+    border-color: var(--theme-accent-color) !important;
+    color: var(--theme-font-color) !important;
+}
+
+.wf-steps tr.wf-eff-completed .wf-no {
+    background-color: var(--theme-accent-color) !important;
+    border-color: var(--theme-accent-color) !important;
+    color: var(--theme-font-color) !important;
+}

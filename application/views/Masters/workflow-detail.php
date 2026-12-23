@@ -1,3 +1,4 @@
+<link href="<?php echo base_url(); ?>assets/css/workflow.css?v=<?php echo @filemtime(FCPATH.'assets/css/workflow.css'); ?>" rel="stylesheet" type="text/css" />
     <div class="main-content">
         <div class="page-content">
             <div class="container-fluid">
@@ -9,7 +10,6 @@
                                 <ol class="breadcrumb m-0">
                                     <li class="breadcrumb-item"><a href="javascript: void(0);">Agriculture</a></li>
                                     <li class="breadcrumb-item"><a href="<?php echo base_url($mod['slug']); ?>"><?php echo html_escape($heading); ?></a></li>
-                                    <li class="breadcrumb-item active"><?php echo html_escape($ws->ws_no); ?></li>
                                 </ol>
                             </div>
                         </div>
@@ -19,129 +19,85 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-body">
-                                <?php $this->load->view('Masters/workflow-tabs'); ?>
                                 <?php $total = count($tasks); $pct = $total ? round(($done / $total) * 100) : 0; ?>
                                 <div class="wf-head" data-ws="<?php echo (int) $ws->ws_id; ?>">
                                     <div class="wf-head-top">
                                         <div>
-                                            <h4 class="mb-1"><?php echo html_escape($ws->ws_no); ?> <?php echo wf_badge($ws->ws_status); ?></h4>
                                             <?php if($ws->ws_status === 'Completed') { ?><div class="wf-done-text font-weight-bold"><?php echo html_escape($mod['done_label']); ?></div><?php } ?>
-                                            <?php if($ws->ws_status === 'Cancelled') { ?><div class="text-danger">Cancelled: <?php echo html_escape($ws->ws_cancel_reason); ?></div><?php } ?>
                                         </div>
                                         <div class="wf-head-btns">
                                             <a href="<?php echo base_url($mod['slug']); ?>" class="btn btn-primary">Back</a>
-                                            <button type="button" class="btn btn-primary" id="wf-history">History</button>
-<?php if($can_cancel) { ?>
-                                            <button type="button" class="btn btn-primary" id="wf-cancel">Cancel Shipment</button>
-<?php } ?>
                                         </div>
                                     </div>
-                                    <div class="wf-facts">
-                                        <div><span>Buyer</span><b><?php echo html_escape($ws->ws_buyer); ?></b></div>
-                                        <div><span><?php echo $is_export ? 'Country' : 'Place'; ?></span><b><?php echo html_escape($ws->ws_country); ?></b></div>
-                                        <div><span>Product</span><b><?php echo html_escape($product_name); ?></b></div>
-                                        <div><span>Quantity</span><b><?php echo html_escape(rtrim(rtrim(number_format((float) $ws->ws_qty, 2, '.', ''), '0'), '.') . ' ' . $ws->ws_unit); ?></b></div>
-<?php if($is_export) { ?>
-                                        <div><span>Containers</span><b><?php echo (int) $ws->ws_containers; ?></b></div>
-<?php } ?>
-                                        <div><span>Date</span><b><?php echo date('d-m-Y', strtotime($ws->ws_date)); ?></b></div>
-                                        <div><span>Created by</span><b><?php echo html_escape($creator ? $creator->s_name : ''); ?></b></div>
-                                    </div>
-                                    <div class="wf-progress-big">
+                                    <div class="wf-progress-big mt-2">
                                         <div class="progress"><div class="progress-bar wf-bar" style="width:<?php echo $pct; ?>%"></div></div>
-                                        <small><?php echo (int) $done; ?> of <?php echo (int) $total; ?> steps completed (<?php echo $pct; ?>%)</small>
+                                        <small>Progress: <?php echo $pct; ?>%</small>
                                     </div>
                                 </div>
 
+                                <style>
+                                    .wf-toggle-switch .square-switch input[switch="bool"] + label { width: 78px; height: 22px; font-size: 10.5px; line-height: 20px; }
+                                    .wf-toggle-switch .square-switch input[switch="bool"] + label:before { line-height: 20px; right: 6px; }
+                                    .wf-toggle-switch .square-switch input[switch="bool"] + label:after { width: 16px; height: 16px; top: 2px; left: 3px; }
+                                    .wf-toggle-switch .square-switch input[switch="bool"]:checked + label:before { left: 6px; right: auto; }
+                                    .wf-toggle-switch .square-switch input[switch="bool"]:checked + label:after { left: 58px; }
+                                    .wf-doc-btn { font-size: 18px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+                                </style>
                                 <div class="table-responsive wf-steps-wrap">
                                 <table class="table table-bordered wf-steps">
                                     <thead>
                                         <tr>
-                                            <th>#</th>
                                             <th>Step</th>
                                             <th>Responsible</th>
-                                            <th>Status</th>
-                                            <th>Files</th>
                                             <th class="text-center">Done</th>
-                                            <th class="text-center">Verified</th>
-                                            <th class="text-center">Details</th>
+                                            <th>Date &amp; Time</th>
+                                            <th class="text-center">Document</th>
                                         </tr>
                                     </thead>
                                     <tbody>
 <?php
-$phase = '';
 foreach($tasks as $t)
 {
     $p = $perms[$t->wt_id];
-    if($t->wt_phase !== $phase)
-    {
-        $phase = $t->wt_phase;
-        echo '<tr class="wf-phase"><td colspan="8">' . html_escape($phase) . '</td></tr>';
-    }
-    $done_on = in_array($t->wt_status, array('Submitted', 'Completed'), TRUE);
-    $verified_on = $t->wt_status === 'Completed';
-    $who = $t->s_name ? $t->s_code . ' - ' . $t->s_name : 'Not assigned (' . $t->wt_person . ')';
+    $is_complete = ($t->wt_status === 'Completed');
+    $emp_code = wf_person_code($t->wt_person);
+    $who = $emp_code !== '' ? $emp_code : ($t->s_code ? $t->s_code : $t->wt_person);
+    $done_dt = ($is_complete && !empty($t->wt_complete_dt)) ? wf_dt($t->wt_complete_dt) : '-';
+    $need_doc = ($t->wt_doc_required === 'Yes');
+    $file_id = !empty($t->first_file_id) ? (int) $t->first_file_id : 0;
 ?>
-                                        <tr class="wf-row wf-eff-<?php echo strtolower(str_replace(' ', '-', $t->eff)); ?>" id="step-<?php echo (int) $t->wt_id; ?>" data-id="<?php echo (int) $t->wt_id; ?>">
-                                            <td data-label="#"><span class="wf-no"><?php echo sprintf('%02d', $t->wt_no); ?></span></td>
+                                        <tr class="wf-row wf-eff-<?php echo $is_complete ? 'completed' : 'pending'; ?>" id="step-<?php echo (int) $t->wt_id; ?>" data-id="<?php echo (int) $t->wt_id; ?>">
                                             <td data-label="Step"><b><?php echo html_escape($t->wt_name); ?></b>
-<?php if($t->wt_doc_label) { ?>
-                                                <small class="d-block text-muted"><?php echo html_escape($t->wt_doc_label); ?><?php echo $t->wt_doc_required === 'Yes' ? ' <span class="text-danger">(required)</span>' : ''; ?></small>
+<?php if($need_doc && $t->wt_doc_label) { ?>
+                                                <small class="d-block text-muted"><?php echo html_escape($t->wt_doc_label); ?> <span class="text-danger">(required)</span></small>
 <?php } ?>
                                             </td>
                                             <td data-label="Responsible"><?php echo html_escape($who); ?></td>
-                                            <td data-label="Status"><?php echo wf_badge($t->eff); ?></td>
-                                            <td data-label="Files"><?php echo (int) $t->files > 0 ? '<i class="bx bx-file"></i> ' . (int) $t->files : '-'; ?></td>
                                             <td data-label="Done" class="text-center">
-                                                <div class="<?php echo ($p['done'] ? '' : 'disable_div'); ?>">
+                                                <div class="wf-toggle-switch <?php echo ($p['toggle'] ? '' : 'disable_div'); ?>">
                                                     <div class="square-switch">
-                                                        <input type="checkbox" id="done<?php echo (int) $t->wt_id; ?>" class="wf-done" switch="bool" data-id="<?php echo (int) $t->wt_id; ?>" data-reason="<?php echo $p['reason_needed'] ? '1' : '0'; ?>" <?php echo $done_on ? 'checked' : ''; ?> <?php echo ($p['done'] ? '' : 'disabled'); ?> />
-                                                        <label for="done<?php echo (int) $t->wt_id; ?>" data-on-label="Yes" data-off-label="No"></label>
+                                                        <input type="checkbox" id="wfToggle<?php echo (int) $t->wt_id; ?>" class="wf-toggle" switch="bool" data-id="<?php echo (int) $t->wt_id; ?>" <?php echo $is_complete ? 'checked' : ''; ?> <?php echo ($p['toggle'] ? '' : 'disabled'); ?> />
+                                                        <label for="wfToggle<?php echo (int) $t->wt_id; ?>" data-on-label="Done" data-off-label="Pending"></label>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td data-label="Verified" class="text-center">
-                                                <div class="<?php echo ($p['approve'] ? '' : 'disable_div'); ?>">
-                                                    <div class="square-switch">
-                                                        <input type="checkbox" id="verify<?php echo (int) $t->wt_id; ?>" class="wf-verify" switch="bool" data-id="<?php echo (int) $t->wt_id; ?>" <?php echo $verified_on ? 'checked' : ''; ?> <?php echo ($p['approve'] ? '' : 'disabled'); ?> />
-                                                        <label for="verify<?php echo (int) $t->wt_id; ?>" data-on-label="Yes" data-off-label="No"></label>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td data-label="Details" class="text-center">
-                                                <a href="javascript:void(0);" class="edit_btn wf-open" data-id="<?php echo (int) $t->wt_id; ?>" title="Open"><i class="bx bx-show"></i></a>
+                                            <td data-label="Date &amp; Time"><?php echo html_escape($done_dt); ?></td>
+                                            <td data-label="Document" class="text-center">
+<?php if($need_doc) { ?>
+    <?php if($file_id > 0) { ?>
+                                                <a href="<?php echo base_url($mod['slug'] . '/file/' . $file_id); ?>" target="_blank" class="edit_btn wf-doc-btn" title="Open Document"><i class="bx bx-file"></i></a>
+    <?php } else { ?>
+                                                <label for="wfFile<?php echo (int) $t->wt_id; ?>" class="edit_btn wf-doc-btn mb-0" title="Upload Document"><i class="bx bx-upload"></i></label>
+                                                <input type="file" id="wfFile<?php echo (int) $t->wt_id; ?>" class="d-none wf-direct-file" data-id="<?php echo (int) $t->wt_id; ?>" accept=".pdf,.jpg,.jpeg,.png" />
+    <?php } ?>
+<?php } else { ?>
+                                                -
+<?php } ?>
                                             </td>
                                         </tr>
 <?php } ?>
                                     </tbody>
                                 </table>
-                                </div>
-
-                                <div class="modal fade" id="wfStepModal" tabindex="-1" role="dialog" aria-hidden="true">
-                                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title mt-0 font-size-18" id="wfStepTitle"></h5>
-                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                            </div>
-                                            <div class="modal-body" id="wfStepBody"></div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="modal fade" id="wfHistoryModal" tabindex="-1" role="dialog" aria-hidden="true">
-                                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title mt-0 font-size-18">History - <?php echo html_escape($ws->ws_no); ?></h5>
-                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="wf-note"><p>Every action on this shipment is recorded here: who did it, when, on which step and why. It cannot be edited.</p></div>
-                                                <div id="wfHistoryBody"></div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </div>
                             </div>
                         </div>

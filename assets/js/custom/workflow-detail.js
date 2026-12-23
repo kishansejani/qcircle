@@ -49,6 +49,38 @@ function wfWithReason(needed, title, go) {
     }
 }
 
+$(document).on('click', '.wf-direct-upload-btn', function () {
+    var id = $(this).data('id');
+    $(this).closest('td').find('.wf-direct-file').trigger('click');
+});
+
+$(document).on('change', '.wf-direct-file', function () {
+    var input = this;
+    if (!input.files || !input.files.length) return;
+    var id = $(input).data('id');
+    var fd = new FormData();
+    fd.append('wt_id', id);
+    fd.append('wf_file', input.files[0]);
+    fd.append('reason', '');
+    wfPost(CONTROLLER + '/task_upload', fd, function (r) {
+        wfNotify(r.status == 'ok' ? 'ok' : 'not', r.message);
+        if (r.status == 'ok') {
+            setTimeout(function () { location.reload(); }, 500);
+        } else {
+            $(input).val('');
+        }
+    }, function () {
+        $(input).val('');
+    });
+});
+
+$(document).on('change', '.wf-toggle', function () {
+    var box = $(this);
+    var id = box.data('id');
+    var action = box.is(':checked') ? 'toggle_complete' : 'toggle_pending';
+    wfRun(id, action, '');
+});
+
 $(document).on('change', '.wf-done', function () {
     var box = $(this);
     var id = box.data('id');
