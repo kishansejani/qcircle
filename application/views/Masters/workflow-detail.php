@@ -20,16 +20,13 @@
                         <div class="card">
                             <div class="card-body">
                                 <?php $total = count($tasks); $pct = $total ? round(($done / $total) * 100) : 0; ?>
-                                <div class="wf-head" data-ws="<?php echo (int) $ws->ws_id; ?>">
-                                    <div class="wf-head-top">
-                                        <div></div>
-                                        <div class="wf-head-btns">
-                                            <a href="<?php echo base_url($mod['slug']); ?>" class="btn btn-primary">Back</a>
-                                        </div>
-                                    </div>
-                                    <div class="wf-progress-big mt-2">
+                                <div class="wf-head d-flex align-items-center justify-content-between" data-ws="<?php echo (int) $ws->ws_id; ?>" style="padding: 12px 16px; gap: 16px; margin-bottom: 14px;">
+                                    <div class="wf-progress-big flex-grow-1" style="margin: 0;">
                                         <div class="progress"><div class="progress-bar wf-bar" style="width:<?php echo $pct; ?>%"></div></div>
                                         <small>Progress: <?php echo $pct; ?>%</small>
+                                    </div>
+                                    <div class="wf-head-btns">
+                                        <a href="<?php echo base_url($mod['slug']); ?>" class="btn btn-primary">Back</a>
                                     </div>
                                 </div>
 
@@ -59,7 +56,8 @@ foreach($tasks as $t)
     $p = $perms[$t->wt_id];
     $is_complete = ($t->wt_status === 'Completed');
     $emp_code = wf_person_code($t->wt_person);
-    $who = $emp_code !== '' ? $emp_code : ($t->s_code ? $t->s_code : $t->wt_person);
+    $person_name = trim((string) $t->wt_person) !== '' ? $t->wt_person : $t->s_name;
+    $who = ($emp_code !== '' ? $emp_code : $t->s_code) . ($person_name ? ' - ' . $person_name : '');
     $done_dt = ($is_complete && !empty($t->wt_complete_dt)) ? wf_dt($t->wt_complete_dt) : '-';
     $need_doc = ($t->wt_doc_required === 'Yes');
     $file_id = !empty($t->first_file_id) ? (int) $t->first_file_id : 0;
