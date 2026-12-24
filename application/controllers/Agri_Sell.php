@@ -66,7 +66,15 @@ class Agri_Sell extends CI_Controller
     {
         $product_id = (int) $this->input->post('as_product_id');
         $qty = trim((string) $this->input->post('as_qty'));
-        $spec = trim((string) $this->input->post('as_specification'));
+        $spec_payload = array(
+            'moisture'     => trim((string) $this->input->post('as_spec_moisture')),
+            'decoloration' => trim((string) $this->input->post('as_spec_decoloration')),
+            'broken'       => trim((string) $this->input->post('as_spec_broken')),
+            'impurity'     => trim((string) $this->input->post('as_spec_impurity')),
+            'size'         => trim((string) $this->input->post('as_spec_size')),
+        );
+        $has_spec = implode('', $spec_payload) !== '';
+        $spec = $has_spec ? json_encode($spec_payload) : trim((string) $this->input->post('as_specification'));
         $rate = trim((string) $this->input->post('as_rate'));
         $country_id = (int) $this->input->post('as_country_id');
         $state_id = (int) $this->input->post('as_state_id');
@@ -81,9 +89,9 @@ class Agri_Sell extends CI_Controller
         {
             deny_json('Quantity is required.');
         }
-        if ($rate === '' || !is_numeric($rate) || (float) $rate < 0)
+        if ($rate === '' || !is_numeric($rate) || (float) $rate < 25 || (float) $rate > 300)
         {
-            deny_json('Please enter a valid Rate.');
+            deny_json('Please select a valid Rate (25 to 300).');
         }
         if ($country_id <= 0 || $state_id <= 0 || $city_id <= 0)
         {

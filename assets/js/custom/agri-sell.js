@@ -38,9 +38,9 @@ function reload_table() {
 }
 
 function resetDropzones() {
-    $('.sell-dropzone[data-target="as_image1"]').html('<i class="bx bx-cloud-upload"></i><span class="dz-text">Drop Image I or click</span>');
-    $('.sell-dropzone[data-target="as_image2"]').html('<i class="bx bx-cloud-upload"></i><span class="dz-text">Drop Image II or click</span>');
-    $('.sell-dropzone[data-target="as_video"]').html('<i class="bx bx-video-plus"></i><span class="dz-text">Drop Video or click</span>');
+    $('.sell-dropzone[data-target="as_image1"]').html('<i class="bx bx-cloud-upload"></i><span class="dz-text">Upload Image I</span>');
+    $('.sell-dropzone[data-target="as_image2"]').html('<i class="bx bx-cloud-upload"></i><span class="dz-text">Upload Image II</span>');
+    $('.sell-dropzone[data-target="as_video"]').html('<i class="bx bx-video-plus"></i><span class="dz-text">Upload Video</span>');
 }
 
 function previewDropzoneFile(input, file) {
@@ -172,6 +172,8 @@ function add_data() {
     resetDropzones();
     $('[name="as_id"]').val('');
     setSelectValue('as_product_id', '');
+    setSelectValue('as_rate', '');
+    $('[name="as_spec_moisture"], [name="as_spec_decoloration"], [name="as_spec_broken"], [name="as_spec_impurity"], [name="as_spec_size"]').val('');
     loadStates('', '', '');
     $('#prev_report').html('');
     $(".modal-title").html('Add Sell');
@@ -194,8 +196,22 @@ function edit_data(id) {
             $('[name="as_id"]').val(data.as_id);
             setSelectValue('as_product_id', data.as_product_id);
             $('[name="as_qty"]').val(data.as_qty);
-            $('[name="as_specification"]').val(data.as_specification);
-            $('[name="as_rate"]').val(data.as_rate);
+
+            var specObj = null;
+            if (data.as_specification) {
+                try {
+                    var parsed = JSON.parse(data.as_specification);
+                    if (parsed && typeof parsed === 'object') specObj = parsed;
+                } catch (e) {}
+            }
+            $('[name="as_spec_moisture"]').val(specObj && specObj.moisture ? specObj.moisture : '');
+            $('[name="as_spec_decoloration"]').val(specObj && specObj.decoloration ? specObj.decoloration : '');
+            $('[name="as_spec_broken"]').val(specObj && specObj.broken ? specObj.broken : '');
+            $('[name="as_spec_impurity"]').val(specObj && specObj.impurity ? specObj.impurity : '');
+            $('[name="as_spec_size"]').val(specObj && specObj.size ? specObj.size : '');
+
+            var rateVal = (data.as_rate !== null && data.as_rate !== '') ? String(parseFloat(data.as_rate)) : '';
+            setSelectValue('as_rate', rateVal);
 
             var cEl = document.getElementById('as_country_id');
             if (cEl) {
@@ -216,7 +232,7 @@ function edit_data(id) {
 
             var base = BASEURL + 'assets/docs/';
             if (data.as_report) {
-                $('#prev_report').html('<a href="' + base + encodeURIComponent(data.as_report) + '" target="_blank"><i class="bx bxs-file-pdf"></i> Open Report PDF</a>');
+                $('#prev_report').html('<a href="' + base + encodeURIComponent(data.as_report) + '" target="_blank"><i class="bx bxs-file-pdf"></i> Open Report</a>');
             }
             if (data.as_image1) {
                 var i1 = base + encodeURIComponent(data.as_image1);

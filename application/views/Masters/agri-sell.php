@@ -35,20 +35,43 @@
             <?php echo form_dropdown('as_product_id', array('' => 'Select Product') + $agri_product_array, '', 'class="form-control" required id="as_product_id" tabindex="1"'); ?>
         </div>
         <div class="form-group col-12 col-md-4">
-            <?php echo form_label('Quantity', 'as_qty'); ?>
+            <?php echo form_label('Quantity [Per Kilogram]', 'as_qty'); ?>
             <?php echo form_input(array('name' => 'as_qty', 'id' => 'as_qty', 'class' => 'form-control', 'required' => 'required', 'placeholder' => 'e.g. 100 Kg', 'tabindex' => '2')); ?>
         </div>
         <div class="form-group col-12 col-md-4">
             <?php echo form_label('Rate', 'as_rate'); ?>
-            <?php echo form_input(array('name' => 'as_rate', 'id' => 'as_rate', 'type' => 'number', 'step' => '0.01', 'min' => '0', 'class' => 'form-control', 'required' => 'required', 'placeholder' => 'Enter Rate', 'tabindex' => '3')); ?>
+            <?php
+                $rate_options = array('' => 'Select Rate');
+                for ($r = 25; $r <= 300; $r += 0.5) {
+                    $val = (fmod($r, 1) == 0.0) ? (string)(int)$r : number_format($r, 1, '.', '');
+                    $rate_options[$val] = $val;
+                }
+                echo form_dropdown('as_rate', $rate_options, '', 'class="form-control" required id="as_rate" tabindex="3"');
+            ?>
         </div>
-        <div class="form-group col-12 col-md-6">
-            <?php echo form_label('Specification', 'as_specification'); ?>
-            <?php echo form_input(array('name' => 'as_specification', 'id' => 'as_specification', 'class' => 'form-control', 'placeholder' => 'Enter Specification', 'tabindex' => '4')); ?>
+        <div class="form-group col-12 col-md-4">
+            <?php echo form_label('Specification I: Moisture [Percentage]', 'as_spec_moisture'); ?>
+            <?php echo form_input(array('name' => 'as_spec_moisture', 'id' => 'as_spec_moisture', 'class' => 'form-control', 'placeholder' => 'Enter Moisture (%)', 'tabindex' => '4')); ?>
         </div>
-        <div class="form-group col-12 col-md-6">
-            <?php echo form_label('Report (PDF)', 'as_report'); ?>
-            <input type="file" name="as_report" id="as_report" class="form-control" accept=".pdf,application/pdf" tabindex="5" />
+        <div class="form-group col-12 col-md-4">
+            <?php echo form_label('Specification II: Decoloration [Percentage]', 'as_spec_decoloration'); ?>
+            <?php echo form_input(array('name' => 'as_spec_decoloration', 'id' => 'as_spec_decoloration', 'class' => 'form-control', 'placeholder' => 'Enter Decoloration (%)', 'tabindex' => '5')); ?>
+        </div>
+        <div class="form-group col-12 col-md-4">
+            <?php echo form_label('Specification III: Broken [Percentage]', 'as_spec_broken'); ?>
+            <?php echo form_input(array('name' => 'as_spec_broken', 'id' => 'as_spec_broken', 'class' => 'form-control', 'placeholder' => 'Enter Broken (%)', 'tabindex' => '6')); ?>
+        </div>
+        <div class="form-group col-12 col-md-4">
+            <?php echo form_label('Specification IV: Impurity [Percentage]', 'as_spec_impurity'); ?>
+            <?php echo form_input(array('name' => 'as_spec_impurity', 'id' => 'as_spec_impurity', 'class' => 'form-control', 'placeholder' => 'Enter Impurity (%)', 'tabindex' => '7')); ?>
+        </div>
+        <div class="form-group col-12 col-md-4">
+            <?php echo form_label('Specification V: Size [Millimetre]', 'as_spec_size'); ?>
+            <?php echo form_input(array('name' => 'as_spec_size', 'id' => 'as_spec_size', 'class' => 'form-control', 'placeholder' => 'Enter Size (mm)', 'tabindex' => '8')); ?>
+        </div>
+        <div class="form-group col-12 col-md-4">
+            <?php echo form_label('Report', 'as_report'); ?>
+            <input type="file" name="as_report" id="as_report" class="form-control" accept=".pdf,application/pdf" tabindex="9" />
             <small id="prev_report" class="d-block mt-1"></small>
         </div>
         <div class="form-group col-12 col-md-4">
@@ -65,8 +88,8 @@
         </div>
         <style>
             .sell-dropzone {
-                border: 2px dashed var(--theme-card-border, #D6C9B8);
-                background-color: var(--theme-page-bg, #F5F0E8);
+                border: 2px dashed var(--theme-font-color, #1E1A14) !important;
+                background-color: color-mix(in srgb, var(--theme-font-color, #1E1A14) 4%, var(--theme-card-bg, #FCFBF8)) !important;
                 border-radius: 8px;
                 padding: 12px 10px;
                 text-align: center;
@@ -81,12 +104,13 @@
             }
             .sell-dropzone:hover,
             .sell-dropzone.is-dragover {
-                border-color: var(--theme-accent-color, #C5A059);
-                background-color: var(--theme-card-bg, #FCFBF8);
+                border-color: var(--theme-font-color, #1E1A14) !important;
+                background-color: color-mix(in srgb, var(--theme-font-color, #1E1A14) 10%, var(--theme-card-bg, #FCFBF8)) !important;
             }
             .sell-dropzone i {
                 font-size: 26px;
-                color: var(--theme-accent-color, #C5A059);
+                color: var(--theme-font-color, #1E1A14);
+                opacity: 0.85;
                 margin-bottom: 4px;
             }
             .sell-dropzone .dz-text {
@@ -118,7 +142,7 @@
             <?php echo form_label('Upload Image I', 'as_image1'); ?>
             <label for="as_image1" class="sell-dropzone mb-0" data-target="as_image1">
                 <i class="bx bx-cloud-upload"></i>
-                <span class="dz-text">Drop Image I or click</span>
+                <span class="dz-text">Upload Image I</span>
             </label>
             <input type="file" name="as_image1" id="as_image1" class="d-none sell-dz-input" accept="image/*" tabindex="9" />
         </div>
@@ -126,7 +150,7 @@
             <?php echo form_label('Upload Image II', 'as_image2'); ?>
             <label for="as_image2" class="sell-dropzone mb-0" data-target="as_image2">
                 <i class="bx bx-cloud-upload"></i>
-                <span class="dz-text">Drop Image II or click</span>
+                <span class="dz-text">Upload Image II</span>
             </label>
             <input type="file" name="as_image2" id="as_image2" class="d-none sell-dz-input" accept="image/*" tabindex="10" />
         </div>
@@ -134,7 +158,7 @@
             <?php echo form_label('Upload Video', 'as_video'); ?>
             <label for="as_video" class="sell-dropzone mb-0" data-target="as_video">
                 <i class="bx bx-video-plus"></i>
-                <span class="dz-text">Drop Video or click</span>
+                <span class="dz-text">Upload Video</span>
             </label>
             <input type="file" name="as_video" id="as_video" class="d-none sell-dz-input" accept="video/*" tabindex="11" />
         </div>
