@@ -111,6 +111,34 @@ class Workflow extends CI_Controller
     public function index($code)
     {
         $this->module($code);
+        $latest = $this->db->query(
+            'SELECT ws_id FROM ' . TBL_WF_SHIPMENT . " WHERE ws_type = ? AND publish = '1' ORDER BY ws_id DESC LIMIT 1",
+            array($code)
+        )->row();
+        if ( ! $latest)
+        {
+            $products = $this->Common->agri_product_array(1, 'array');
+            $first_pid = $products ? (int) key($products) : 1;
+            $ws_id = $this->wf->create_shipment($code, array(
+                'ws_buyer' => $this->mod['name'],
+                'ws_country' => $this->mod['export'] ? 'India' : NULL,
+                'ws_product_id' => $first_pid,
+                'ws_qty' => 1,
+                'ws_unit' => 'Kg',
+                'ws_containers' => $this->mod['export'] ? 1 : NULL,
+                'ws_date' => date('Y-m-d'),
+            ), 1);
+            if ($ws_id)
+            {
+                $this->detail($code, $ws_id);
+                return;
+            }
+        }
+        else
+        {
+            $this->detail($code, (int) $latest->ws_id);
+            return;
+        }
         $data = $this->page_data('shipments', $this->mod['name']);
         $data['extra_js'] = array('workflow-common', 'workflow-list');
         $data['button_title'] = 'Add New';

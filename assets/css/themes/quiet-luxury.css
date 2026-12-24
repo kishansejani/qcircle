@@ -799,3 +799,15 @@ body.auth-body-bg,
     border-color: var(--theme-accent-color) !important;
     color: var(--theme-font-color) !important;
 }
+
+/* Workflow Document Upload & Open Icons */
+.wf-doc-btn,
+.wf-doc-btn i {
+    color: var(--theme-link-color, #1E1A14) !important;
+    transition: color 0.15s ease;
+}
+
+.wf-doc-btn:hover,
+.wf-doc-btn:hover i {
+    color: var(--theme-link-hover-color, #C5A059) !important;
+}

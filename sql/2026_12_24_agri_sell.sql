@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS `agri_sell` (
+  `as_id` int(11) NOT NULL AUTO_INCREMENT,
+  `as_product_id` int(11) NOT NULL,
+  `as_qty` varchar(100) NOT NULL,
+  `as_specification` text DEFAULT NULL,
+  `as_report` varchar(255) DEFAULT NULL,
+  `as_rate` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `as_location` varchar(255) DEFAULT NULL,
+  `as_country_id` int(11) DEFAULT NULL,
+  `as_state_id` int(11) DEFAULT NULL,
+  `as_city_id` int(11) DEFAULT NULL,
+  `as_image1` varchar(255) DEFAULT NULL,
+  `as_image2` varchar(255) DEFAULT NULL,
+  `as_video` varchar(255) DEFAULT NULL,
+  `as_confirm` enum('No','Yes') NOT NULL DEFAULT 'No',
+  `add_uid` int(11) DEFAULT NULL,
+  `add_date` datetime DEFAULT NULL,
+  `update_uid` int(11) DEFAULT NULL,
+  `update_date` datetime DEFAULT NULL,
+  `publish` tinyint(1) NOT NULL DEFAULT 1,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`as_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

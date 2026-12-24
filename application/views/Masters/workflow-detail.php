@@ -22,9 +22,7 @@
                                 <?php $total = count($tasks); $pct = $total ? round(($done / $total) * 100) : 0; ?>
                                 <div class="wf-head" data-ws="<?php echo (int) $ws->ws_id; ?>">
                                     <div class="wf-head-top">
-                                        <div>
-                                            <?php if($ws->ws_status === 'Completed') { ?><div class="wf-done-text font-weight-bold"><?php echo html_escape($mod['done_label']); ?></div><?php } ?>
-                                        </div>
+                                        <div></div>
                                         <div class="wf-head-btns">
                                             <a href="<?php echo base_url($mod['slug']); ?>" class="btn btn-primary">Back</a>
                                         </div>
@@ -67,11 +65,7 @@ foreach($tasks as $t)
     $file_id = !empty($t->first_file_id) ? (int) $t->first_file_id : 0;
 ?>
                                         <tr class="wf-row wf-eff-<?php echo $is_complete ? 'completed' : 'pending'; ?>" id="step-<?php echo (int) $t->wt_id; ?>" data-id="<?php echo (int) $t->wt_id; ?>">
-                                            <td data-label="Step"><b><?php echo html_escape($t->wt_name); ?></b>
-<?php if($need_doc && $t->wt_doc_label) { ?>
-                                                <small class="d-block text-muted"><?php echo html_escape($t->wt_doc_label); ?> <span class="text-danger">(required)</span></small>
-<?php } ?>
-                                            </td>
+                                            <td data-label="Step"><b><?php echo html_escape($t->wt_name); ?></b></td>
                                             <td data-label="Responsible"><?php echo html_escape($who); ?></td>
                                             <td data-label="Done" class="text-center">
                                                 <div class="wf-toggle-switch <?php echo ($p['toggle'] ? '' : 'disable_div'); ?>">

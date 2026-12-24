@@ -111,6 +111,7 @@
                             <div class="dropdown-menu" aria-labelledby="topnav-item"> 
                                 <div class="dropdown">  
                                     <a href="<?php echo base_url('order-master'); ?>" class="dropdown-item">Order</a>  
+                                    <a href="<?php echo base_url('agri-sell'); ?>" class="dropdown-item">Sell</a>
                                     <a href="<?php echo base_url('pulses-quality'); ?>" class="dropdown-item">Pulses - Quality</a>  
                                     <a href="<?php echo base_url('milk-quality'); ?>" class="dropdown-item">Milk - Quality</a>  
                                     <a href="<?php echo base_url('delivery-master'); ?>" class="dropdown-item">Delivery</a>    
@@ -246,6 +247,7 @@
                                 <div class="arrow-down"></div>
                             </a>
                             <div class="dropdown-menu" aria-labelledby="topnav-agri">
+                                <a href="<?php echo base_url('agri-sell'); ?>" class="dropdown-item">Sell</a>
                                 <a href="<?php echo base_url('retail-pack-local'); ?>" class="dropdown-item">Retail Pack - Local</a>
                                 <a href="<?php echo base_url('bulk-pack-local'); ?>" class="dropdown-item">Bulk Pack - Local</a>
                                 <a href="<?php echo base_url('retail-pack-export'); ?>" class="dropdown-item">Retail Pack - Export</a>

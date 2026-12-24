@@ -74,9 +74,21 @@ class Workflow_Model extends CI_Model
 
     public function with_effective($tasks)
     {
+        $blocked = FALSE;
         foreach ($tasks as $t)
         {
-            $t->eff = $t->wt_status === 'Locked' ? 'Pending' : $t->wt_status;
+            if ($blocked)
+            {
+                $t->eff = 'Locked';
+            }
+            else
+            {
+                $t->eff = ($t->wt_status === 'Locked') ? 'Pending' : $t->wt_status;
+                if ($t->wt_doc_required === 'Yes' && $t->wt_status !== 'Completed')
+                {
+                    $blocked = TRUE;
+                }
+            }
         }
         return $tasks;
     }
@@ -261,7 +273,7 @@ class Workflow_Model extends CI_Model
         $admin = is_admin_user();
         $mine = (int) $t->wt_s_id === $this->uid();
         $staff = $mine || $admin;
-        $p['toggle'] = $staff;
+        $p['toggle'] = $staff && $t->eff !== 'Locked';
         if ($ws->ws_status === 'Completed')
         {
             $p['reopen'] = $admin && $t->wt_status === 'Completed';

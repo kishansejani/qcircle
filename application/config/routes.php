@@ -998,3 +998,7 @@ foreach (array('RL' => 'retail-pack-local', 'BL' => 'bulk-pack-local', 'RE' => '
     $route[$wf_slug . '/(:any)/(:num)'] = 'Workflow/$1/' . $wf_code . '/$2';
     $route[$wf_slug . '/(:any)'] = 'Workflow/$1/' . $wf_code;
 }
+
+$route['agri-sell'] = 'Agri_Sell/index';
+$route['agri-sell/(:any)/(:any)'] = 'Agri_Sell/$1/$2';
+$route['agri-sell/(:any)'] = 'Agri_Sell/$1';
