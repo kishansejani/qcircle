@@ -64,7 +64,7 @@ foreach($tasks as $t)
     $file_id = !empty($t->first_file_id) ? (int) $t->first_file_id : 0;
 ?>
                                         <tr class="wf-row wf-eff-<?php echo $is_complete ? 'completed' : 'pending'; ?>" id="step-<?php echo (int) $t->wt_id; ?>" data-id="<?php echo (int) $t->wt_id; ?>">
-                                            <td data-label="Step"><?php echo html_escape($t->wt_name); ?></td>
+                                            <td data-label="Step"><?php echo html_escape(preg_replace('/\s*-\s*Agent$/i', '', $t->wt_name)); ?></td>
                                             <td data-label="Responsible - Identification"><?php echo html_escape($resp_id); ?></td>
                                             <td data-label="Responsible - Name"><?php echo html_escape($resp_name); ?></td>
                                             <td data-label="Status" class="text-center">
