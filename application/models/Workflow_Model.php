@@ -272,7 +272,8 @@ class Workflow_Model extends CI_Model
         if ( ! $ws || ! in_array($ws->ws_status, array('Running', 'Completed'), TRUE)) return $p;
         $admin = is_admin_user();
         $mine = (int) $t->wt_s_id === $this->uid();
-        $staff = $mine || $admin;
+        $is_agent_step = (stripos((string) $t->wt_name, 'Agent') !== FALSE);
+        $staff = $is_agent_step ? $mine : ($mine || $admin);
         $p['toggle'] = $staff && $t->eff !== 'Locked';
         if ($ws->ws_status === 'Completed')
         {
@@ -289,7 +290,7 @@ class Workflow_Model extends CI_Model
         $p['resume'] = $eff === 'On Hold';
         $p['reopen'] = $admin && $t->wt_status === 'Completed';
         $p['assign'] = $admin && $t->wt_status !== 'Completed';
-        $p['upload'] = $staff && ($open || ($admin && $eff === 'Submitted'));
+        $p['upload'] = $staff && ($t->eff !== 'Locked');
         $p['remarks'] = $staff && ! in_array($eff, array('Completed', 'Locked'), TRUE);
         $p['reason_needed'] = $admin && ! $mine;
         return $p;

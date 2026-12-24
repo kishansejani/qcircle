@@ -81,9 +81,11 @@ foreach($tasks as $t)
 <?php if($need_doc) { ?>
     <?php if($file_id > 0) { ?>
                                                 <a href="<?php echo base_url($mod['slug'] . '/file/' . $file_id); ?>" target="_blank" class="edit_btn wf-doc-btn" title="Open Document"><i class="bx bx-file"></i></a>
-    <?php } else { ?>
+    <?php } elseif($p['upload']) { ?>
                                                 <label for="wfFile<?php echo (int) $t->wt_id; ?>" class="edit_btn wf-doc-btn mb-0" title="Upload Document"><i class="bx bx-upload"></i></label>
                                                 <input type="file" id="wfFile<?php echo (int) $t->wt_id; ?>" class="d-none wf-direct-file" data-id="<?php echo (int) $t->wt_id; ?>" accept=".pdf,.jpg,.jpeg,.png" />
+    <?php } else { ?>
+                                                -
     <?php } ?>
 <?php } else { ?>
                                                 -
