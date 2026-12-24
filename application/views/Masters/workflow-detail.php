@@ -40,9 +40,11 @@
                                     <thead>
                                         <tr>
                                             <th>Step</th>
-                                            <th>Responsible</th>
-                                            <th class="text-center">Done</th>
-                                            <th>Date &amp; Time</th>
+                                            <th>Responsible - Identification</th>
+                                            <th>Responsible - Name</th>
+                                            <th class="text-center">Status</th>
+                                            <th>Date</th>
+                                            <th>Time</th>
                                             <th class="text-center">Document</th>
                                         </tr>
                                     </thead>
@@ -53,16 +55,19 @@ foreach($tasks as $t)
     $p = $perms[$t->wt_id];
     $is_complete = ($t->wt_status === 'Completed');
     $emp_code = wf_person_code($t->wt_person);
-    $person_name = trim((string) $t->wt_person) !== '' ? $t->wt_person : $t->s_name;
-    $who = ($emp_code !== '' ? $emp_code : $t->s_code) . ($person_name ? ' - ' . $person_name : '');
-    $done_dt = ($is_complete && !empty($t->wt_complete_dt)) ? wf_dt($t->wt_complete_dt) : '-';
+    $resp_id = $emp_code !== '' ? $emp_code : ($t->s_code ? $t->s_code : '-');
+    $resp_name = trim((string) $t->wt_person) !== '' ? $t->wt_person : ($t->s_name ? $t->s_name : '-');
+    $has_dt = ($is_complete && !empty($t->wt_complete_dt) && strpos((string) $t->wt_complete_dt, '0000') !== 0);
+    $done_date = $has_dt ? date('d-m-Y', strtotime($t->wt_complete_dt)) : '-';
+    $done_time = $has_dt ? date('h:i A', strtotime($t->wt_complete_dt)) : '-';
     $need_doc = ($t->wt_doc_required === 'Yes');
     $file_id = !empty($t->first_file_id) ? (int) $t->first_file_id : 0;
 ?>
                                         <tr class="wf-row wf-eff-<?php echo $is_complete ? 'completed' : 'pending'; ?>" id="step-<?php echo (int) $t->wt_id; ?>" data-id="<?php echo (int) $t->wt_id; ?>">
-                                            <td data-label="Step"><b><?php echo html_escape($t->wt_name); ?></b></td>
-                                            <td data-label="Responsible"><?php echo html_escape($who); ?></td>
-                                            <td data-label="Done" class="text-center">
+                                            <td data-label="Step"><?php echo html_escape($t->wt_name); ?></td>
+                                            <td data-label="Responsible - Identification"><?php echo html_escape($resp_id); ?></td>
+                                            <td data-label="Responsible - Name"><?php echo html_escape($resp_name); ?></td>
+                                            <td data-label="Status" class="text-center">
                                                 <div class="wf-toggle-switch <?php echo ($p['toggle'] ? '' : 'disable_div'); ?>">
                                                     <div class="square-switch">
                                                         <input type="checkbox" id="wfToggle<?php echo (int) $t->wt_id; ?>" class="wf-toggle" switch="bool" data-id="<?php echo (int) $t->wt_id; ?>" <?php echo $is_complete ? 'checked' : ''; ?> <?php echo ($p['toggle'] ? '' : 'disabled'); ?> />
@@ -70,7 +75,8 @@ foreach($tasks as $t)
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td data-label="Date &amp; Time"><?php echo html_escape($done_dt); ?></td>
+                                            <td data-label="Date"><?php echo html_escape($done_date); ?></td>
+                                            <td data-label="Time"><?php echo html_escape($done_time); ?></td>
                                             <td data-label="Document" class="text-center">
 <?php if($need_doc) { ?>
     <?php if($file_id > 0) { ?>

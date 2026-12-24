@@ -73,7 +73,16 @@ if ( ! function_exists('wf_person_code'))
             'dhaval' => '0019',
             'sanket' => '0020',
         );
-        $key = strtolower(trim((string) $name));
-        return isset($map[$key]) ? $map[$key] : '';
+        $parts = preg_split('/\s*[,\/&]\s*|\s+and\s+/i', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+        $codes = array();
+        foreach ($parts as $part)
+        {
+            $key = strtolower(trim($part));
+            if (isset($map[$key]))
+            {
+                $codes[] = $map[$key];
+            }
+        }
+        return implode(', ', $codes);
     }
 }
