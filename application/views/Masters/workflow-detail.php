@@ -20,13 +20,10 @@
                         <div class="card">
                             <div class="card-body">
                                 <?php $total = count($tasks); $pct = $total ? round(($done / $total) * 100) : 0; ?>
-                                <div class="wf-head d-flex align-items-center justify-content-between" data-ws="<?php echo (int) $ws->ws_id; ?>" style="padding: 12px 16px; gap: 16px; margin-bottom: 14px;">
-                                    <div class="wf-progress-big flex-grow-1" style="margin: 0;">
+                                <div class="wf-head" data-ws="<?php echo (int) $ws->ws_id; ?>" style="padding: 12px 16px; margin-bottom: 14px;">
+                                    <div class="wf-progress-big" style="margin: 0;">
                                         <div class="progress"><div class="progress-bar wf-bar" style="width:<?php echo $pct; ?>%"></div></div>
                                         <small>Progress: <?php echo $pct; ?>%</small>
-                                    </div>
-                                    <div class="wf-head-btns">
-                                        <a href="<?php echo base_url($mod['slug']); ?>" class="btn btn-primary">Back</a>
                                     </div>
                                 </div>
 
