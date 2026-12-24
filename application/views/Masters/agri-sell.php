@@ -87,7 +87,7 @@
             <?php echo form_dropdown('as_city_id', array('' => 'Select City'), '', 'class="form-control" required id="as_city_id" tabindex="8"'); ?>
         </div>
         <style>
-            .sell-dropzone {
+            #form label.sell-dropzone {
                 border: 2px dashed var(--theme-font-color, #1E1A14) !important;
                 background-color: color-mix(in srgb, var(--theme-font-color, #1E1A14) 4%, var(--theme-card-bg, #FCFBF8)) !important;
                 border-radius: 8px;
@@ -102,9 +102,19 @@
                 justify-content: center;
                 overflow: hidden;
             }
-            .sell-dropzone:hover,
-            .sell-dropzone.is-dragover {
-                border-color: var(--theme-font-color, #1E1A14) !important;
+            #form .form-control::placeholder {
+                color: var(--theme-font-color, #1E1A14) !important;
+                opacity: 0.75;
+            }
+            #as_report {
+                display: flex;
+                align-items: center;
+                padding: 5px 10px;
+                line-height: normal;
+            }
+            #form label.sell-dropzone:hover,
+            #form label.sell-dropzone.is-dragover {
+                border: 2px dashed var(--theme-font-color, #1E1A14) !important;
                 background-color: color-mix(in srgb, var(--theme-font-color, #1E1A14) 10%, var(--theme-card-bg, #FCFBF8)) !important;
             }
             .sell-dropzone i {
