@@ -95,8 +95,8 @@ function setSelectValue(id, val) {
 }
 
 function loadStates(countryId, selectedStateId, selectedCityId) {
-    $('#as_state_id').html('<option value="">Select State</option>');
-    $('#as_city_id').html('<option value="">Select City</option>');
+    $('#as_state_id').html('<option value=""></option>');
+    $('#as_city_id').html('<option value=""></option>');
     setSelectValue('as_state_id', '');
     setSelectValue('as_city_id', '');
     if (!countryId) return;
@@ -122,7 +122,7 @@ function loadStates(countryId, selectedStateId, selectedCityId) {
 }
 
 function loadCities(stateId, selectedCityId) {
-    $('#as_city_id').html('<option value="">Select City</option>');
+    $('#as_city_id').html('<option value=""></option>');
     setSelectValue('as_city_id', '');
     if (!stateId) return;
     $.ajax({
