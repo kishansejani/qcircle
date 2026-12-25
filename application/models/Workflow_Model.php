@@ -61,8 +61,79 @@ class Workflow_Model extends CI_Model
         return (int) $touched === 0 && (int) $files === 0;
     }
 
+    private function sync_steps($ws_id)
+    {
+        $ws = $this->shipment($ws_id);
+        if ( ! $ws) return;
+        $mod = wf_module($ws->ws_type);
+        if ( ! $mod || empty($mod['steps'])) return;
+
+        $steps = $mod['steps'];
+        $existing = $this->db->query('SELECT wt_id, wt_no, wt_name FROM ' . TBL_WF_TASK . ' WHERE ws_id = ? ORDER BY wt_no', array((int) $ws_id))->result();
+
+        // Fast path: if count and step names match in order, nothing to sync
+        if (count($existing) === count($steps))
+        {
+            $match = TRUE;
+            foreach ($steps as $i => $st)
+            {
+                if ($existing[$i]->wt_name !== $st['name'] || (int) $existing[$i]->wt_no !== ($i + 1))
+                {
+                    $match = FALSE;
+                    break;
+                }
+            }
+            if ($match) return;
+        }
+
+        $by_name = array();
+        foreach ($existing as $row)
+        {
+            $by_name[$row->wt_name] = $row;
+        }
+
+        $valid_names = array();
+        foreach ($steps as $st)
+        {
+            $valid_names[$st['name']] = TRUE;
+        }
+
+        // Remove steps no longer in workflow_steps.php
+        foreach ($existing as $row)
+        {
+            if ( ! isset($valid_names[$row->wt_name]))
+            {
+                $this->db->delete(TBL_WF_TASK, array('wt_id' => (int) $row->wt_id));
+            }
+        }
+
+        // Update wt_no for kept steps and insert any newly added steps
+        $people = array();
+        foreach ($steps as $i => $st)
+        {
+            $no = $i + 1;
+            if (isset($by_name[$st['name']]))
+            {
+                if ((int) $by_name[$st['name']]->wt_no !== $no)
+                {
+                    $this->db->where('wt_id', (int) $by_name[$st['name']]->wt_id)->update(TBL_WF_TASK, array('wt_no' => $no));
+                }
+            }
+            else
+            {
+                if ( ! array_key_exists($st['person'], $people)) $people[$st['person']] = $this->resolve_person($st['person']);
+                $this->db->insert(TBL_WF_TASK, array(
+                    'ws_id' => (int) $ws_id, 'wt_no' => $no, 'wt_phase' => $st['phase'], 'wt_name' => $st['name'], 'wt_kind' => $st['kind'],
+                    'wt_doc_label' => $st['doc'] === '' ? NULL : $st['doc'], 'wt_doc_required' => $st['required'],
+                    'wt_person' => $st['person'], 'wt_s_id' => $people[$st['person']], 'wt_status' => 'Locked',
+                ));
+            }
+        }
+    }
+
     public function tasks($ws_id)
     {
+        $this->sync_steps($ws_id);
         return $this->db->query(
             'SELECT t.*, s.s_name, s.s_code, '
             . '(SELECT COUNT(*) FROM ' . TBL_WF_FILE . " f WHERE f.wt_id = t.wt_id AND f.publish = '1') AS files, "

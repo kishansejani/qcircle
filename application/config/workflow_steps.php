@@ -108,7 +108,6 @@ if ( ! function_exists('wf_build_export'))
         $s[] = wf_step($p5, 'Clearing Agent [Hand Over]', 'Alind', 'Document', 'Handover Note');
         $s[] = wf_step($p5, 'Checklist - Agent', 'Alind', 'Document', 'Agent Checklist', 'Yes');
         $s[] = wf_step($p5, 'Draft Bill Loading - Agent', 'Alind', 'Document', 'Draft BL', 'Yes');
-        $s[] = wf_step($p5, 'Payment I [Terminal Charges] - Agent', 'Sanket', 'Payment', 'Payment Receipt / UTR', 'Yes');
         $s[] = wf_step($p5, 'Final Bill Loading - Agent', 'Alind', 'Document', 'Final BL', 'Yes');
         $s[] = wf_step($p5, 'Arrival Notice - Agent', 'Alind', 'Document', 'Arrival Notice', 'Yes');
         $s[] = wf_step($p5, 'Payment II [Shipping Line] - Agent', 'Sanket', 'Payment', 'Payment Receipt / UTR', 'Yes');
@@ -130,9 +129,6 @@ if ( ! function_exists('wf_build_import'))
             wf_step($p1, 'Commercial Invoice [Exporter]', 'Alind', 'Document', 'Commercial Invoice', 'Yes'),
             wf_step($p1, 'Packing List [Exporter]', 'Alind', 'Document', 'Packing List', 'Yes'),
             wf_step($p1, 'Bill [Export]', 'Alind', 'Document', 'Bill of Export'),
-            wf_step($p1, 'Origin Certificate [Exporter]', 'Alind', 'Document', 'Certificate of Origin', 'Yes'),
-            wf_step($p1, 'Phytosanitary Certification [Exporter]', 'Alind', 'Document', 'Phytosanitary Certificate', 'Yes'),
-            wf_step($p1, 'Fumigation Certification [Exporter]', 'Alind', 'Document', 'Fumigation Certificate', 'Yes'),
             wf_step($p1, 'Seaway Bill Loading [Exporter]', 'Alind', 'Document', 'Seaway Bill of Lading', 'Yes'),
             wf_step($p1, 'Least Developed Country Certification [Exporter]', 'Alind', 'Document', 'LDC Certificate'),
             wf_step($p2, 'Good Service Tax [Importer]', 'Alind', 'Document', 'GST Certificate'),
