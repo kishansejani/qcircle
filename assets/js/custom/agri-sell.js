@@ -59,6 +59,11 @@ function previewDropzoneFile(input, file) {
     }
 }
 
+$(document).on('change', '#as_report', function () {
+    var name = (this.files && this.files[0]) ? this.files[0].name : '';
+    $('#prev_report').text(name);
+});
+
 $(document).on('change', '.sell-dz-input', function () {
     if (this.files && this.files[0]) {
         previewDropzoneFile(this, this.files[0]);
