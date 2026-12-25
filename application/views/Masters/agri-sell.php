@@ -70,11 +70,6 @@
             <?php echo form_input(array('name' => 'as_spec_size', 'id' => 'as_spec_size', 'class' => 'form-control', 'tabindex' => '8')); ?>
         </div>
         <div class="form-group col-12 col-md-6">
-            <?php echo form_label('Report', 'as_report'); ?>
-            <input type="file" name="as_report" id="as_report" class="form-control" accept=".pdf,application/pdf" tabindex="9" />
-            <small id="prev_report" class="d-block mt-1"></small>
-        </div>
-        <div class="form-group col-12 col-md-6">
             <?php echo form_label('Country', 'as_country_id'); ?>
             <?php echo form_dropdown('as_country_id', array('' => '') + $country_array, '', 'class="form-control" required id="as_country_id" tabindex="6"'); ?>
         </div>
@@ -114,23 +109,6 @@
             .modal-header .close {
                 color: var(--theme-font-color, #987C16) !important;
             }
-            #as_report {
-                display: flex;
-                align-items: center;
-                padding: 5px 10px;
-                line-height: normal;
-                color: transparent !important;
-            }
-            #as_report::file-selector-button,
-            #as_report::-webkit-file-upload-button {
-                color: var(--theme-font-color, #987C16);
-                border: 1px solid var(--theme-font-color, #987C16);
-                background: transparent;
-                border-radius: 4px;
-                padding: 3px 12px;
-                cursor: pointer;
-                font-family: inherit;
-            }
             #form label.sell-dropzone:hover,
             #form label.sell-dropzone.is-dragover {
                 border: 2px dashed var(--theme-font-color, #1E1A14) !important;
@@ -167,6 +145,31 @@
                 vertical-align: middle !important;
             }
         </style>
+        <div class="w-100"></div>
+        <div class="form-group col-12 col-md-6">
+            <label for="as_report" class="sell-dropzone mb-0" data-target="as_report">
+                <span class="dz-text">Upload Report</span>
+            </label>
+            <input type="file" name="as_report" id="as_report" class="d-none sell-dz-input" accept=".pdf,application/pdf" tabindex="9" />
+        </div>
+        <div class="form-group col-12 col-md-6">
+            <label for="as_image1" class="sell-dropzone mb-0" data-target="as_image1">
+                <span class="dz-text">Upload Image I</span>
+            </label>
+            <input type="file" name="as_image1" id="as_image1" class="d-none sell-dz-input" accept="image/*" tabindex="10" />
+        </div>
+        <div class="form-group col-12 col-md-6">
+            <label for="as_image2" class="sell-dropzone mb-0" data-target="as_image2">
+                <span class="dz-text">Upload Image II</span>
+            </label>
+            <input type="file" name="as_image2" id="as_image2" class="d-none sell-dz-input" accept="image/*" tabindex="11" />
+        </div>
+        <div class="form-group col-12 col-md-6">
+            <label for="as_video" class="sell-dropzone mb-0" data-target="as_video">
+                <span class="dz-text">Upload Video</span>
+            </label>
+            <input type="file" name="as_video" id="as_video" class="d-none sell-dz-input" accept="video/*" tabindex="12" />
+        </div>
         <div class="col-12 mt-2 mb-1">
             <?php echo form_button(array('type' => 'submit', 'id' => 'submit', 'class' => 'btn btn-primary waves-effect waves-light', 'content' => 'Save', 'tabindex' => '10')); ?>
             <button class="btn btn-danger waves-effect waves-light ml-2" type="button" data-dismiss="modal" id="cancelForm" tabindex="11">Cancel</button>

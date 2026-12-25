@@ -38,16 +38,20 @@ function reload_table() {
 }
 
 function resetDropzones() {
-    $('.sell-dropzone[data-target="as_image1"]').html('<i class="bx bx-cloud-upload"></i><span class="dz-text">Upload Image I</span>');
-    $('.sell-dropzone[data-target="as_image2"]').html('<i class="bx bx-cloud-upload"></i><span class="dz-text">Upload Image II</span>');
-    $('.sell-dropzone[data-target="as_video"]').html('<i class="bx bx-video-plus"></i><span class="dz-text">Upload Video</span>');
+    $('.sell-dropzone[data-target="as_report"]').html('<span class="dz-text">Upload Report</span>');
+    $('.sell-dropzone[data-target="as_image1"]').html('<span class="dz-text">Upload Image I</span>');
+    $('.sell-dropzone[data-target="as_image2"]').html('<span class="dz-text">Upload Image II</span>');
+    $('.sell-dropzone[data-target="as_video"]').html('<span class="dz-text">Upload Video</span>');
 }
 
 function previewDropzoneFile(input, file) {
     var id = input.id;
     var dz = $('.sell-dropzone[data-target="' + id + '"]');
     if (!file) return;
-    if (file.type && file.type.indexOf('image/') === 0) {
+    if (id === 'as_report' || (file.type && file.type === 'application/pdf')) {
+        var pdfUrl = URL.createObjectURL(file);
+        dz.html('<a href="' + pdfUrl + '" target="_blank" class="dz-text" onclick="event.stopPropagation();">You click on that</a>');
+    } else if (file.type && file.type.indexOf('image/') === 0) {
         var reader = new FileReader();
         reader.onload = function (e) {
             dz.html('<img src="' + e.target.result + '" class="dz-thumb" alt="Preview" /><span class="dz-text mt-1">' + $('<div>').text(file.name).html() + '</span>');
@@ -58,11 +62,6 @@ function previewDropzoneFile(input, file) {
         dz.html('<video src="' + url + '" class="dz-thumb" muted playsinline preload="metadata"></video><span class="dz-text mt-1">' + $('<div>').text(file.name).html() + '</span>');
     }
 }
-
-$(document).on('change', '#as_report', function () {
-    var name = (this.files && this.files[0]) ? this.files[0].name : '';
-    $('#prev_report').text(name);
-});
 
 $(document).on('change', '.sell-dz-input', function () {
     if (this.files && this.files[0]) {
@@ -237,7 +236,8 @@ function edit_data(id) {
 
             var base = BASEURL + 'assets/docs/';
             if (data.as_report) {
-                $('#prev_report').html('<a href="' + base + encodeURIComponent(data.as_report) + '" target="_blank"><i class="bx bxs-file-pdf"></i> Open Report</a>');
+                var rUrl = base + encodeURIComponent(data.as_report);
+                $('.sell-dropzone[data-target="as_report"]').html('<a href="' + rUrl + '" target="_blank" class="dz-text" onclick="event.stopPropagation();">You click on that</a>');
             }
             if (data.as_image1) {
                 var i1 = base + encodeURIComponent(data.as_image1);
