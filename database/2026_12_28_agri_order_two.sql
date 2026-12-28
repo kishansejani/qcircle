@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS `agri_order_two` (
+  `ao_id` int(11) NOT NULL AUTO_INCREMENT,
+  `ao_country_id` int(11) DEFAULT NULL,
+  `ao_state_id` int(11) DEFAULT NULL,
+  `ao_city_id` int(11) DEFAULT NULL,
+  `ao_lease` varchar(255) DEFAULT NULL,
+  `ao_quadrant` varchar(100) DEFAULT NULL,
+  `ao_winter_product_id` int(11) DEFAULT NULL,
+  `ao_winter_income` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `ao_summer_product_id` int(11) DEFAULT NULL,
+  `ao_summer_income` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `ao_monsoon_product_id` int(11) DEFAULT NULL,
+  `ao_monsoon_income` decimal(12,2) NOT NULL DEFAULT 0.00,
+  `ao_feedback` text DEFAULT NULL,
+  `add_uid` int(11) DEFAULT NULL,
+  `add_date` datetime DEFAULT NULL,
+  `update_uid` int(11) DEFAULT NULL,
+  `update_date` datetime DEFAULT NULL,
+  `publish` tinyint(1) NOT NULL DEFAULT 1,
+  `status` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`ao_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
